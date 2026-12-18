@@ -253,6 +253,8 @@ header .back{margin-left:-12px;margin-right:-4px}
 .stg tr.out td,.stg tr.st td{height:28px;font-size:14px}.stg tr.out td{color:var(--navy);font-weight:700}
 .stg td.short{background:#fdf1f1;color:var(--red);font-weight:700}.stg td.e{background:#fafbfd}
 .stg td[data-stock]{cursor:pointer}
+.stg tr>*:first-child{border-left:0}.stg tr>*:last-child{border-right:0}
+.stg th{padding:0 10px 0 6px}.stg .jl{display:flex;justify-content:space-between}.stg .jl i{font-style:normal}
 .szb{display:inline-block;min-width:44px;text-align:center;padding:2px 8px;border-radius:8px;background:#eef2f9;color:var(--navy);font-weight:700}
 .pinlg{font-size:12px;font-weight:700;color:var(--navy);margin:10px 0 2px;padding-left:2px}.needt tr.pinlgr td{text-align:left;font-size:12px;font-weight:700;color:var(--navy);background:#f3f6fb;padding:4px 6px}
 .needt{table-layout:fixed;font-size:14px}.npin{display:flex;align-items:center;gap:6px}.npin img{flex:0 0 auto;width:24px;height:24px;object-fit:contain}.npin .pinx{flex:0 0 auto;width:18px;height:18px}.needt td,.needt th{text-align:center}.needt td.nm{text-align:left}
@@ -1081,13 +1083,14 @@ function stockGrid(items, pinOf){
   const cell = (i, size) => { if (!i) return null; const pc = pinOf[i.id], n = stockOf(i.id), o = out.get(i.id)||0, lf = left.get(i.id)||0;
     const nm = size ? sizeOf(i.name)[1] : pc ? i.name.replace(/^핀\s*·\s*/, '').replace(/^(한글|영어)\s*/, '') : i.name;
     return {i, pc, n, o, short: n < lf || n <= 0, nm}; };
+  const J = t => `<span class="jl">${[...t.replace(/\s/g,'')].map(c => `<i>${c}</i>`).join('')}</span>`;
   const tbl = (cs, per, size) => { while (cs.length < per) cs.push(null);
     const tap = c => c && isAdmin() ? ` data-stock="${c.i.id}" role="button" aria-label="${esc(c.i.name)} 입고·조정"` : '';
     return `<table class="stg${size?' sz':''}">
       ${size ? '' : `<tr class="pic"><th></th>${cs.map(c => c ? `<td${tap(c)}>${itemPic(c.i, c.pc)}</td>` : '<td class="e"></td>').join('')}</tr>`}
-      <tr class="nm"><th>${size?'사이즈':'물품'}</th>${cs.map(c => c ? `<td${tap(c)}><span>${esc(c.nm)}</span></td>` : '<td class="e"></td>').join('')}</tr>
-      <tr class="out"><th>이번 주</th>${cs.map(c => c ? `<td>${c.o}</td>` : '<td class="e"></td>').join('')}</tr>
-      <tr class="st"><th>재고</th>${cs.map(c => c ? `<td class="${c.short?'short':''}">${c.n}</td>` : '<td class="e"></td>').join('')}</tr></table>`; };
+      <tr class="nm"><th>${J(size?'사이즈':'물품')}</th>${cs.map(c => c ? `<td${tap(c)}><span>${esc(c.nm)}</span></td>` : '<td class="e"></td>').join('')}</tr>
+      <tr class="out"><th>${J('이번 주')}</th>${cs.map(c => c ? `<td>${c.o}</td>` : '<td class="e"></td>').join('')}</tr>
+      <tr class="st"><th>${J('재고')}</th>${cs.map(c => c ? `<td class="${c.short?'short':''}">${c.n}</td>` : '<td class="e"></td>').join('')}</tr></table>`; };
   return `<p class="muted small" style="margin:0 0 4px">이번 주 = ${md(wk)} 주에 달성해 나가는 수량 (현황판에서 주를 바꿀 수 있습니다). 재고가 모자라면 빨갛게 표시됩니다.${isAdmin()?' 그림이나 이름을 누르면 입고·조정합니다.':''}</p>`
     + groups.map(([title, its, per, size]) => { const cs = its.map(i => cell(i, size)), chunks = [];
       for (let k = 0; k < cs.length; k += per) chunks.push(tbl(cs.slice(k, k+per), per, size));
