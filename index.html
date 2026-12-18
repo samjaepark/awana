@@ -123,6 +123,8 @@ h3{font-size:16px;margin:14px 0 8px}
 .tbl tr>:first-child{border-left:0}.tbl tr>:last-child{border-right:0}
 .tbl td.nm{text-align:center;font-weight:600;white-space:nowrap}
 .tbl td.lbl{text-align:left;padding-top:3px;padding-bottom:3px}
+.tbl tr.gsec td{text-align:left;background:#eef2f9;color:var(--navy);font-size:14px;padding:7px 8px;border-left:0;border-right:0}.tbl tr.gsec td span{font-size:12px;color:var(--sub);font-weight:500;margin-left:4px}
+.tbl tr.gsub th{background:#f7f8fb;font-size:14px;font-weight:700;color:var(--ink);padding:8px 4px}
 .tbl tr.gtot th{background:var(--navy);color:#fff;border-color:var(--navy);padding:13px 4px;font-size:16px;font-weight:800;letter-spacing:-.3px}.tbl tr.gtot th:first-child{font-size:14px}
 .tbl tr.gtot th small{display:block;font-size:10.5px;font-weight:700;opacity:.9;margin-bottom:1px}
 .tbl tr.gtot th.rk1{background:#e0a800;border-color:#e0a800}.tbl tr.gtot th.rk2{background:#8c99ad;border-color:#8c99ad}.tbl tr.gtot th.rk3{background:#b07a4a;border-color:#b07a4a}.tbl tr.gtot th.rk4{background:#5b6b85;border-color:#5b6b85}
@@ -1628,6 +1630,8 @@ function viewGame(arg){
       const p = gamePts(date, club, t, ofExtra(row)), own = pts(scoreRaw(date,club,row,t), type);
       return `<td style="padding:2px"><button class="sc ${p<0?'neg':''}" data-sc="${esc(row)}|${t}|${type}" aria-label="${esc(label)} ${t} ${p}점">${p ? p.toLocaleString() : '<span class="scz">·</span>'}${p !== own && own ? `<br><span class="small">종목 밖 ${own}</span>` : ''}</button></td>`; }).join('')}</tr>`; }).join('');
   const auto = AUTO_ROWS.map(([f,label,unit]) => `<tr><td class="nm lbl" style="white-space:normal"><span class="lm">${label}</span><span class="ls">자동 ${autoPts(f)}점</span></td>${CLASSES.map(t => { const n = weekAuto(date,club,t)[f]; return `<td>${n?n+unit+'<br><span class="small">'+(n*autoPts(f)).toLocaleString()+'</span>':'0'}</td>`; }).join('')}</tr>`).join('');
+  const sec = (a, b) => `<tr class="gsec"><td colspan="${CLASSES.length+1}"><b>${a}</b> <span>${b}</span></td></tr>`;
+  const sub = (a, f) => `<tr class="gsub"><th>${a}</th>${CLASSES.map(t => `<th>${f(t).toLocaleString()}</th>`).join('')}</tr>`;
   const tv = CLASSES.map(t => teamTotal(date,club,t)), rkOf = v => 1 + tv.filter(x => x > v).length;
   const tot = `<tr class="gtot"><th>합계</th>${tv.map(v => `<th class="${v ? 'rk'+rkOf(v) : ''}">${v ? `<small>${rkOf(v)}등</small>` : ''}${v.toLocaleString()}</th>`).join('')}</tr>`;
   const pp = a => a.map((v,i) => +v ? `${i+1}등 ${v}` : '').filter(Boolean).join(' · ');
@@ -1640,7 +1644,7 @@ function viewGame(arg){
     <label class="fld" style="margin-top:0"><span>주일 날짜</span><input type="date" id="gDate" value="${date}"></label>
     <div class="chips">${['SP','TT'].map(c => chip(CLUBS[c], c===club, `data-gclub="${c}"`)).join('')}</div>
     <p class="muted small" style="margin:0">단체전: ${pp(cfg.team)}점. 개인전: ${pp(cfg.indiv)}점을 이긴 아이가 나올 때마다 더합니다. 다섯 세기는 잘 듣는 팀에 ${cfg.five.join(' 또는 ')}점을 더합니다. 응원·특별 점수는 숫자로 넣습니다. 출석·단복·워크북 지참·핸드북 암송·말씀 암송은 그 주의 기록으로 자동 계산됩니다.</p></section>
-  <section class="p"><h2>${mdw(date)} · ${CLUBS[club]} 자세히</h2><div class="scroll"><table class="tbl eq">${th}${body}${auto}${tot}</table></div>
+  <section class="p"><h2>${mdw(date)} · ${CLUBS[club]} 자세히</h2><div class="scroll"><table class="tbl eq">${th}${sec('게임 점수', '경기 후 받은 점수')}${body}${sub('게임 소계', t => gamePts(date,club,t))}${sec('핸드북 점수', '출석·핸드북으로 얻는 점수')}${auto}${sub('핸드북 소계', t => bookPts(date,club,t))}${tot}</table></div>
     <div style="display:flex;justify-content:center;gap:8px;margin-top:8px"><button class="cbtn give on" id="shGame" aria-label="결과 카톡으로 보내기" title="카톡으로 보내기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4C7 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9L6.5 20l3.6-2.2c.6.1 1.2.2 1.9.2 5 0 9-3.1 9-7s-4-7-9-7z"/></svg></button><button class="cbtn give" id="cpGame" aria-label="결과 복사" title="복사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></div></section>
   <section class="p"><h2>이번 주 달란트 · ${CLUBS[club]}</h2>
     <p class="muted small" style="margin:0 0 4px">1등 팀 출석 어린이 ${cfg.talFirst}, 2등 팀 ${cfg.talSecond}, 말씀 암송 1편 ${cfg.talMem}달란트</p>
