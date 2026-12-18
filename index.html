@@ -136,6 +136,12 @@ h3{font-size:16px;margin:14px 0 8px}
 .rkn{display:inline-block;height:20px;line-height:20px;font-size:12px;color:#8a94a3}.rk1{font-weight:800;color:var(--ink)}.rkv{color:var(--sub)}
 .btn.hold{background:#e8833a;border-color:#e8833a;color:#fff}
 .cbtn{flex:0 0 auto;width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;padding:0;margin-left:4px;background:#fff;border:1.5px solid var(--line);color:var(--sub)}.cbtn svg{width:16px;height:16px}
+.vmb{width:30px;height:30px}.vmb svg{width:16px;height:16px}
+.vpick{display:grid;grid-template-columns:1fr;max-height:55vh;overflow:auto;border-top:1px solid var(--line)}
+.vpick button{display:flex;align-items:center;gap:10px;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line);padding:10px 4px;font:inherit;font-size:15px;color:var(--ink);min-height:44px}
+.vpick b{flex:0 0 26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:var(--sub)}
+.vpick span{flex:1}.vpick i{font-style:normal;font-size:12px;color:var(--green)}
+.vpick button.on b{background:var(--green);border-color:var(--green);color:#fff}
 .cbtn.give{border-color:var(--navy);color:var(--navy)}.cbtn.give.on{background:var(--navy);color:#fff}
 .cbtn.hold{border-color:#e8833a;color:#e8833a}.cbtn.hold.on{background:#e8833a;color:#fff}
 .tag.tg-빨강{background:#fde4e4;color:#c62828}.tag.tg-파랑{background:#e1ebfa;color:#1d4f9c}.tag.tg-노랑{background:#fff3c4;color:#8a6500}.tag.tg-초록{background:#def3e4;color:#1e7b3c}
@@ -792,12 +798,20 @@ function viewTeachers(){
   return `<section class="p"><h2>코치 암송 ${list.length}명</h2>
     <a href="#menu" class="small" style="color:var(--sub)">‹ 메뉴</a>
     <p class="muted small">코치도 말씀을 암송하면 구절 핀을 받습니다. 이름만 저장합니다.</p>
-    <div class="btns">${isAdmin()?'<button class="btn pri" id="addTc">코치 등록</button><button class="btn" id="bulkTc">일괄 등록 (엑셀)</button>':''}</div></section>
-  <section class="p"><div class="lab" style="margin-top:0">코치 시작 학기</div>${semChips(semGroups(list), U.tSem, 'data-tsem')}</section>
-  <section class="p">${semGroups(list.filter(t => !U.tSem || (t.regDate ? semOf(t.regDate) : '') === U.tSem)).map(([k,l]) => `<h3 class="semh">${semLabel(k)} 시작 <span class="muted">${l.length}명</span></h3>` + l.map(t => `<a class="row" href="#student/${t.id}" style="color:inherit;text-decoration:none"><div class="grow"><span class="name">${esc(t.name)}</span>${t.cls?` <span class="tag t-${t.cls}">${t.cls}반</span>`:''}${coachYears(t)?` <span class="tag">${coachYears(t)}년차</span>`:''}
-      <div class="small muted">한글 ${doneCount(t.id,'MEM',memCells('K'))}/${memList('K').length} · 영어 ${doneCount(t.id,'MEM',memCells('E'))}/${memList('E').length}${pendingOf(t).length?' · 핀 지급 대상 '+pendingOf(t).length:''}</div></div><span aria-hidden="true">›</span></a>`).join('')).join('') || '<div class="empty">등록된 코치가 없습니다.</div>'}</section>
+    ${isAdmin()?`<div style="display:flex;justify-content:center;gap:8px;margin-top:12px"><button class="cbtn give on" id="addTc" aria-label="코치 등록" title="코치 등록" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="4"/><path d="M3 21c0-3.9 3.1-7 7-7s7 3.1 7 7M19 8v6M16 11h6"/></svg></button><button class="cbtn give" id="bulkTc" aria-label="일괄 등록 (엑셀)" title="일괄 등록 (엑셀)" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></button></div>`:''}</section>
+  <section class="p">${list.slice().sort((a,b) => (a.grade||'Z').localeCompare(b.grade||'Z') || (CLASSES.indexOf(a.cls)+1||9) - (CLASSES.indexOf(b.cls)+1||9) || byName(a,b)).map(t => `<div class="row"><div class="grow"><a class="name" href="#student/${t.id}" style="color:inherit;text-decoration:none">${esc(t.name)}</a>${t.cls?` <span class="tag t-${t.cls}">${t.cls}반</span>`:''}${coachYears(t)?` <span class="tag">${coachYears(t)}년차</span>`:''}
+      <div class="small muted">한글 ${doneCount(t.id,'MEM',memCells('K'))}/${memList('K').length} · 영어 ${doneCount(t.id,'MEM',memCells('E'))}/${memList('E').length}${pendingOf(t).length?' · 핀 지급 대상 '+pendingOf(t).length:''}</div></div><button class="cbtn give vmb" data-tmem="${t.id}" aria-label="${esc(t.name)} 말씀 암송 기록" title="말씀 암송 기록"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h6a3 3 0 0 1 3 3v12a2.5 2.5 0 0 0-2.5-2.5H3z"/><path d="M21 5h-6a3 3 0 0 0-3 3v12a2.5 2.5 0 0 1 2.5-2.5H21z"/></svg></button></div>`).join('') || '<div class="empty">등록된 코치가 없습니다.</div>'}</section>
   ${all.length?`<section class="p"><h2>코치 핀 지급 대상 <span class="muted">${all.length}개</span></h2>${all.map(awardRow).join('')}</section>`:''}
   ${isAdmin() && gone.length ? `<section class="p"><h3 style="margin-top:0">쉬는 코치 ${gone.length}명</h3>${gone.map(s => `<a class="row" href="#student/${s.id}" style="color:inherit">${esc(s.name)}</a>`).join('')}</section>`:''}`;
+}
+function memPick(sid){
+  const st = stu(sid), L = U.tmLang || 'K';
+  const d = dlg(`<h2>${esc(st.name)} · 말씀 암송</h2>
+    <div style="display:flex;align-items:center;margin-bottom:8px"><p class="muted small" style="margin:0;flex:1">외운 구절을 누르세요. 다시 누르면 날짜를 고치거나 취소합니다.</p><div class="ltog" role="group" aria-label="암송 언어">${[['K','한글'],['E','EN']].map(([l,n]) => `<button class="${L===l?'on':''}" data-pl="${l}" aria-pressed="${L===l}">${n}</button>`).join('')}</div></div>
+    <div class="vpick">${memCells(L).map((c,i) => { const r = getRec(sid,'MEM',c); return `<button class="${r?'on':''}" data-pc="${c}"><b>${i+1}</b><span>${esc(memList(L)[i]||'')}</span>${r?`<i>${md(r)}</i>`:''}</button>`; }).join('')}</div>
+    <div class="btns"><button class="btn" data-close style="flex:1">닫기</button></div>`);
+  d.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => { U.tmLang = b.dataset.pl; closeDlg(); memPick(sid); });
+  d.querySelectorAll('[data-pc]').forEach(b => b.onclick = () => { const c = b.dataset.pc; closeDlg(); if (getRec(sid,'MEM',c)) cellTap(sid,'MEM',c); else { setRec(sid,'MEM',c,today()); memPick(sid); } });
 }
 function teacherForm(t){
   t = t || {club:'TC', cls:'', grade:'', gender:'', regDate:today(), active:'1', current:'MEM', order:'MEM'};
@@ -2685,6 +2699,7 @@ $('#view').addEventListener('click', async e => {
   if (d.hand) return setHanded(d.hand);
   if (d.hold) return holdDlg(d.hold);
   if (d.ssem !== undefined){ U.stSem = d.ssem; return render(true); }
+  if (d.tmem){ memPick(d.tmem); return; }
   if (d.tsem !== undefined){ U.tSem = d.tsem; return render(true); }
   if (d.hpin){ U.hPin = d.hpin === '1'; return render(true); }
   if (d.hcls){ U.hCls = d.hcls; return render(true); }
