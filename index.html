@@ -25,6 +25,7 @@ header .hbtn:not(.back){min-width:32px;width:32px;min-height:40px;padding:0;marg
 header h1{font-size:19px;margin:0;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header .role{font-size:13px;background:rgba(255,255,255,.16);padding:3px 9px;border-radius:99px}
 header .busy{font-size:13px;opacity:.85}
+.hlogo{height:26px;width:auto;border-radius:5px;margin-right:8px;vertical-align:middle;position:relative;top:-1px}
 .hbtn{background:none;border:0;color:#fff;min-width:44px;min-height:44px;border-radius:var(--r);font-size:14px}
 #btnSet{display:inline-flex;align-items:center;justify-content:center}header #btnSet.on{background:#fff;color:var(--navy);border-radius:50%;min-width:28px;min-height:28px;width:28px;height:28px;margin:0 2px 0 -4px}
 main{max-width:760px;margin:0 auto}
@@ -345,6 +346,7 @@ nav a{position:relative}
   <h1 id="ttl">어와나 클럽</h1>
   <span class="busy" id="busy" aria-live="polite"></span>
   <span class="role" id="role" hidden></span>
+  <button class="hbtn" id="btnShare" aria-label="이 앱 공유하기" title="이 앱 공유하기" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
   <button class="hbtn" id="btnXls" aria-label="엑셀로 받기" title="엑셀로 받기" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></button>
   <button class="hbtn" id="btnReload" aria-label="새로고침" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
   <button class="hbtn" id="btnSet" aria-label="설정" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -2571,11 +2573,12 @@ function render(keepScroll){
   $('#view').innerHTML = html;
   $('#nav').hidden = false; $('#btnSet').hidden = false; $('#btnReload').hidden = false;
   $('#role').hidden = false; $('#role').textContent = isAdmin() ? '관리자' : '코치';
-  $('#ttl').textContent = '어와나 · ' + (titles[p] || '오늘 수업');
+  if (p === 'about') $('#ttl').innerHTML = '<img class="hlogo" src="img/logo.png" alt="Awana Clubs 로고">AWANA'; else $('#ttl').textContent = '어와나 · ' + (titles[p] || '오늘 수업');
   const st0 = p === 'student' && isTC(stu(arg));
   const tab = p === 'student' ? (U.cardFrom === '#today' ? 'today' : 'menu') : ['board','items','settings','meet','students','teachers','photos','coachatt','hand','print'].includes(p) ? 'menu' : p;
   const parent = backOf(p, arg, st0); $('#btnBack').hidden = !parent; $('#btnBack').dataset.go = parent || '';
   $('#btnXls').hidden = !TAB_EXPORTS[p];
+  $('#btnShare').hidden = p !== 'about';
   if (p === 'photos') fillThumbs();
   if (p === 'about') fillAbout();
   const canEd = isAdmin() && EDIT_PANEL[p] && !(p === 'verse' && arg);
@@ -2614,6 +2617,11 @@ $('#btnSet').onclick = () => {
   if (p === 'meet' && meeting(U.mid)) return meetForm(meeting(U.mid));
   if (p === 'student' && stu(arg)) return isTC(stu(arg)) ? teacherForm(Object.assign({}, stu(arg))) : studentForm(Object.assign({}, stu(arg)));
   location.hash = '#settings';
+};
+$('#btnShare').onclick = async () => {
+  const url = location.origin + location.pathname;
+  if (navigator.share){ try { await navigator.share({title:'어와나 클럽', text:'어와나 클럽 앱', url}); return; } catch(e){ if (e.name === 'AbortError') return; } }
+  copyText('어와나 클럽 앱\n' + url, '공유 창을 열 수 없어 주소를 복사했습니다. 카톡에 붙여 넣으세요');
 };
 $('#btnReload').onclick = async () => { busy(1); try { await loadAll(); toast('새로 불러왔습니다'); } catch(e){ toast(e.message); } finally { busy(-1); } };
 
