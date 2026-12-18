@@ -266,6 +266,7 @@ header .back{margin-left:-12px;margin-right:-4px}
 .stg th{padding:0 10px 0 6px}.stg .jl{display:flex;justify-content:space-between}.stg .jl i{font-style:normal}
 .szb{display:inline-block;min-width:44px;text-align:center;padding:2px 8px;border-radius:8px;background:#eef2f9;color:var(--navy);font-weight:700}
 .pinlg{font-size:12px;font-weight:700;color:var(--navy);margin:10px 0 2px;padding-left:2px}.needt tr.pinlgr td{height:30px;text-align:left;font-size:13px;font-weight:700;color:var(--navy);background:#f3f6fb;padding:4px 6px}
+.stkbtn{display:flex;align-items:center;gap:8px;margin:14px 0 0;padding:0 14px;height:48px;border-radius:12px;background:var(--navy);color:#fff;font-size:15px;font-weight:700;text-decoration:none}.stkbtn:active{opacity:.85}
 .needt{table-layout:fixed;font-size:16px}.needt th{font-size:14px;height:34px}.needt td{height:42px}.needt td.nm{font-size:15px}.needt .npin img{width:28px;height:28px}.npin{display:flex;align-items:center;gap:6px}.npin img{flex:0 0 auto;width:24px;height:24px;object-fit:contain}.npin .pinx{flex:0 0 auto;width:18px;height:18px}.needt td,.needt th{text-align:center}.needt td.nm{text-align:left}
 .awt tr.awtot td{background:#f3f6fb;font-weight:700;border-top:2px solid #b9cbe8;font-size:13px}
 .nmk{display:inline-flex;align-items:center;gap:5px;color:inherit;text-decoration:none;font-weight:600}.nmk svg{flex:0 0 auto;width:18px;height:18px;color:var(--navy)}
@@ -1019,13 +1020,14 @@ function viewBoard(){
   const club = U.bCls.split('-')[0];
   const all = [...activeStudents(), ...activeTeachers()].flatMap(pendingOf);
   const mine = all.filter(t => clsKey(stu(t.sid)) === U.bCls);
-  return rsvpTotal(rsvpDate()) + `<section class="p"><h2>성취기록카드</h2><div class="btns" style="margin:0 0 8px"><a class="btn" href="#items" style="text-decoration:none;display:flex;align-items:center;justify-content:center">물품 재고·지급 기록</a></div>${clsChips(U.bCls,'data-bcls')}
+  return rsvpTotal(rsvpDate()) + `<section class="p"><h2>성취기록카드</h2>${clsChips(U.bCls,'data-bcls')}
     <p class="muted small" style="margin:0 0 6px">현재 핸드북 기준 통과한 칸 수입니다. 진할수록 많이 마쳤습니다.</p>
     ${progTable(U.bCls)}</section>
   <section class="p"><h2>받아야 할 물품 <span class="muted">· 주간</span></h2>
     <label class="fld" style="margin-top:0"><span>주일 날짜 (그 주에 달성한 것만 보입니다)</span><input type="date" id="awWeek" value="${U.awWeek || lastSunday()}"></label>
     <p class="muted small" style="margin:0">그 주에 출석·암송·핸드북 칸이 채워져 달성한 보석·뺏지·핀입니다. 이미 지급한 것은 흐리게 보입니다.</p>
-    <h3 style="margin:14px 0 0">준비할 물품 <span class="muted small">필요 / 재고</span></h3>${needSummary()}</section>
+    <h3 style="margin:14px 0 0">준비할 물품 <span class="muted small">필요 / 재고</span></h3>${needSummary()}
+    <a class="stkbtn" href="#items"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>물품 재고 · 지급 기록 보기</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left:auto"><path d="M9 6l6 6-6 6"/></svg></a></section>
   ${awardTable('SP')}${awardTable('TT')}
   ${weekSection(U.bCls.split('-')[0], weekOf(lastSunday()))}
   ${attStats()}`;
