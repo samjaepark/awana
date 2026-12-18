@@ -635,9 +635,24 @@ function clearCache(){ Object.keys(localStorage).filter(k => k.startsWith('awana
 async function loadAll(){
   const seq = saveSeq, j = await api('load');
   if (seq !== saveSeq || savePending){ while (savePending) await new Promise(r => setTimeout(r, 300)); return loadAll(); }   // 불러오는 동안 저장한 것이 있으면 저장이 끝난 뒤 한 번 더
-  writeCache(j);
+  writeCache(j); lastLoad = Date.now();
   applyData(j); render(S.fromCache); S.fromCache = false;
 }
+/* 자동 새로고침: 다른 앱에 갔다가 돌아오면(30초 이상 지났을 때) 서버의 최신 기록을 조용히 다시 받습니다.
+   입력 중이거나 창이 열려 있으면 건너뜁니다. 보던 자리는 그대로 둡니다. */
+let lastLoad = 0, autoBusy = false;
+async function autoReload(){
+  if (document.hidden || autoBusy || !S.loaded || savePending || Date.now() - lastLoad < 30000) return;
+  const a = document.activeElement;
+  if ($('#ov') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
+  autoBusy = true;
+  try { const seq = saveSeq, j = await api('load');
+    if (seq !== saveSeq || savePending || $('#ov')) return;
+    writeCache(j); lastLoad = Date.now(); applyData(j); render(true);
+  } catch(e){} finally { autoBusy = false; }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) autoReload(); });
+window.addEventListener('focus', autoReload);
 function applyData(j){
   S.role = j.role; localStorage.setItem('awana.role', j.role);
   S.students = j.students; S.awards = j.awards; S.items = j.items; S.stock = j.stock; S.settings = j.settings||{};
