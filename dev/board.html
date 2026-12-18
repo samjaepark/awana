@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>어와나 앱 시안</title>
+<style>body{margin:0;padding:16px;background:#e9edf3;font-family:sans-serif}h1{font-size:20px;margin:0 0 12px}
+.g{display:grid;grid-template-columns:repeat(3,375px);gap:20px}figure{margin:0}figcaption{font-weight:700;margin:0 0 6px}
+iframe{width:375px;height:740px;border:0;border-radius:18px;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.15)}</style></head>
+<body><h1>어와나 클럽 앱 시안 (휴대폰 화면, 시험 데이터)</h1><div class="g" id="g"></div>
+<script>
+const A='/?api='+encodeURIComponent(location.origin+'/api');
+const S=[['달력 (첫 화면)','#cal'],['참석 회신 · 전체 취합','#rsvp'],['현황판 · 출석 통계·그래프','#board'],['출석','#att'],['체육 · 최종 점수표','#game'],['학생 목록 (6학년부터)','#students'],['코치 출석표','#coachatt'],['어와나 소개','#about'],['핸드북','#today'],['메뉴','#menu']];
+document.getElementById('g').innerHTML=S.map(([n,h])=>`<figure><figcaption>${n}</figcaption><iframe src="${A}${h}"></iframe></figure>`).join('');
+</script></body></html>
