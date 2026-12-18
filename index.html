@@ -250,7 +250,7 @@ header .back{margin-left:-12px;margin-right:-4px}
 .stg tr.nm td{height:34px;font-size:11.5px;font-weight:600;line-height:1.3}
 .stg tr.nm td span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
 .stg.sz tr.nm td{height:28px;font-size:13px;font-weight:700;color:var(--navy);background:#f5f7fb}
-.stg tr.out td,.stg tr.st td{height:28px;font-size:14px}.stg tr.out td{color:var(--navy);font-weight:700}
+.stg tr.out td,.stg tr.stk-r td{height:28px;font-size:14px}.stg tr.out td{color:var(--navy);font-weight:700}
 .stg td.short{background:#fdf1f1;color:var(--red);font-weight:700}.stg td.e{background:#fafbfd}
 .stg td[data-stock]{cursor:pointer}
 .stg tr>*:first-child{border-left:0}.stg tr>*:last-child{border-right:0}
@@ -1090,7 +1090,7 @@ function stockGrid(items, pinOf){
       ${size ? '' : `<tr class="pic"><th></th>${cs.map(c => c ? `<td${tap(c)}>${itemPic(c.i, c.pc)}</td>` : '<td class="e"></td>').join('')}</tr>`}
       <tr class="nm"><th>${J(size?'사이즈':'물품')}</th>${cs.map(c => c ? `<td${tap(c)}><span>${esc(c.nm)}</span></td>` : '<td class="e"></td>').join('')}</tr>
       <tr class="out"><th>${J('이번 주')}</th>${cs.map(c => c ? `<td>${c.o}</td>` : '<td class="e"></td>').join('')}</tr>
-      <tr class="st"><th>${J('재고')}</th>${cs.map(c => c ? `<td class="${c.short?'short':''}">${c.n}</td>` : '<td class="e"></td>').join('')}</tr></table>`; };
+      <tr class="stk-r"><th>${J('재고')}</th>${cs.map(c => c ? `<td class="${c.short?'short':''}">${c.n}</td>` : '<td class="e"></td>').join('')}</tr></table>`; };
   return `<p class="muted small" style="margin:0 0 4px">이번 주 = ${md(wk)} 주에 달성해 나가는 수량 (현황판에서 주를 바꿀 수 있습니다). 재고가 모자라면 빨갛게 표시됩니다.${isAdmin()?' 그림이나 이름을 누르면 입고·조정합니다.':''}</p>`
     + groups.map(([title, its, per, size]) => { const cs = its.map(i => cell(i, size)), chunks = [];
       for (let k = 0; k < cs.length; k += per) chunks.push(tbl(cs.slice(k, k+per), per, size));
