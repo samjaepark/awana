@@ -1671,7 +1671,8 @@ function rsvpTotal(date){
   const tr = ALL_CLS.map(k => { const l = clsStudents(k), c = rsvpCount(date, l), p = l.filter(s => S.recite.get(date+'|'+s.id)).length, a = l.filter(s => S.att.get(s.id+'|'+date) === '○').length;
     return {k, n:l.length, ...c, p, a}; });
   const sum = f => tr.reduce((n,r) => n + r[f], 0);
-  const coaches = activeTeachers().length;
+  // 간식용 코치 수 = 반 코치 중 출석(○) 체크한 사람 + 반이 없는 코치(커맨더·회계 등, 항상 포함)
+  const cFixed = activeTeachers().filter(t => !t.cls).length, cChecked = activeTeachers().filter(t => t.cls && S.att.get(t.id+'|'+date) === '○').length, coaches = cChecked + cFixed;
   const cAtt = l => ({n:l.length, p:l.filter(t => S.att.get(t.id+'|'+date) === '○').length});
   const coachOf = k => cAtt(activeTeachers().filter(t => t.grade+'-'+t.cls === k)), coachNone = cAtt(activeTeachers().filter(t => !ALL_CLS.includes(t.grade+'-'+t.cls))), coachAll = cAtt(activeTeachers());
   const byVerse = {};
@@ -1685,7 +1686,7 @@ function rsvpTotal(date){
       return `<tr class="${ci?'c2':'c1'}">${ci?'':`<td class="nm" rowspan="2"><span class="cdot d-${x}"></span>${x}</td>`}<td class="cb">${c==='SP'?'SP':'T&amp;T'}</td><td class="co">${ct.p}</td><td>${r.n}</td><td>${r['참석']}</td><td>${r['불참']}</td><td>${r.none}</td><td>${r.p}</td>${anyAtt?`<td>${r.a}</td>`:''}</tr>`; }).join('')).join('')}
     ${coachNone.p?`<tr><td class="nm" style="color:var(--sub)">미배정</td><td class="cb">코치</td><td class="co">${coachNone.p}</td><td colspan="${anyAtt?6:5}"></td></tr>`:''}
     <tr class="tot"><th colspan="2">합계</th><th>${coachAll.p}</th><th>${sum('n')}</th><th>${sum('참석')}</th><th>${sum('불참')}</th><th>${sum('none')}</th><th>${sum('p')}</th>${anyAtt?`<th>${sum('a')}</th>`:''}</tr></tbody></table></div>
-    <p class="small" style="margin:8px 0 0">간식 준비: 참석 <b>${sum('참석')}명</b> + 미회신 ${sum('none')}명 + 코치 ${coaches}명 = 최대 <b>${sum('참석')+sum('none')+coaches}개</b></p>
+    <p class="small" style="margin:8px 0 0">간식 준비: 참석 <b>${sum('참석')}명</b> + 미회신 ${sum('none')}명 + 코치 ${cChecked}명${cFixed?` + 반 미배정 코치 ${cFixed}명`:''} = 최대 <b>${sum('참석')+sum('none')+coaches}개</b></p>
     <h3>암송핀 도전 구절별</h3>
     ${pinRows.map(([v,ns]) => `<div class="row"><div class="grow"><b>${esc(v)}</b><div class="small muted">${ns.map(esc).join(', ')}</div></div><b>${ns.length}개</b></div>`).join('') || '<p class="muted small">이번 주 암송핀 도전자가 없습니다.</p>'}</section>`;
 }
