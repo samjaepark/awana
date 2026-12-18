@@ -1019,7 +1019,7 @@ function viewBoard(){
   const club = U.bCls.split('-')[0];
   const all = [...activeStudents(), ...activeTeachers()].flatMap(pendingOf);
   const mine = all.filter(t => clsKey(stu(t.sid)) === U.bCls);
-  return rsvpTotal(rsvpDate()) + `<section class="p"><h2>현황판</h2><div class="btns" style="margin:0 0 8px"><a class="btn" href="#items" style="text-decoration:none;display:flex;align-items:center;justify-content:center">물품 재고·지급 기록</a></div>${clsChips(U.bCls,'data-bcls')}
+  return rsvpTotal(rsvpDate()) + `<section class="p"><h2>성취기록카드</h2><div class="btns" style="margin:0 0 8px"><a class="btn" href="#items" style="text-decoration:none;display:flex;align-items:center;justify-content:center">물품 재고·지급 기록</a></div>${clsChips(U.bCls,'data-bcls')}
     <p class="muted small" style="margin:0 0 6px">현재 핸드북 기준 통과한 칸 수입니다. 진할수록 많이 마쳤습니다.</p>
     ${progTable(U.bCls)}</section>
   <section class="p"><h2>받아야 할 물품 <span class="muted">· 주간</span></h2>
