@@ -1953,7 +1953,7 @@ function rsvpTotal(date){
     <tr class="tot"><th colspan="2">합계</th><th>${coachAll.p}</th><th>${sum('n')}</th><th>${sum('참석')}</th><th>${sum('불참')}</th><th>${sum('none')}</th><th>${sum('p')}</th>${anyAtt?`<th>${sum('a')}</th>`:''}</tr></tbody></table></div>
     <p class="small" style="margin:8px 0 0">간식 준비: 참석 <b>${sum('참석')}명</b> + 미회신 ${sum('none')}명 + 코치 ${cChecked}명${cFixed?` + 반 미배정 코치 ${cFixed}명`:''} = 최대 <b>${sum('참석')+sum('none')+coaches}개</b></p>
     <h3>암송핀 도전 구절별</h3>
-    ${pinRows.map(([v,ns]) => `<div class="row"><div class="grow"><b>${esc(v)}</b><div class="small muted">${ns.map(esc).join(', ')}</div></div><b>${ns.length}개</b></div>`).join('') || '<p class="muted small">이번 주 암송핀 도전자가 없습니다.</p>'}</section>`;
+    ${pinRows.map(([v,ns]) => `<div class="row"><div class="grow"><b>${esc(v)}</b><div class="small muted">${ns.map(esc).join(', ')}</div></div><b>${ns.length}명</b></div>`).join('') || '<p class="muted small">이번 주 암송핀 도전자가 없습니다.</p>'}</section>`;
 }
 function reasonDlg(sid){
   const d = dlg(`<h2>${esc(stu(sid).name)} 불참</h2><p class="muted small">사유를 고르거나 직접 쓰세요. 없으면 비워 두세요.</p>
