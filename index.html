@@ -267,6 +267,7 @@ header .back{margin-left:-12px;margin-right:-4px}
 .szb{display:inline-block;min-width:44px;text-align:center;padding:2px 8px;border-radius:8px;background:#eef2f9;color:var(--navy);font-weight:700}
 .pinlg{font-size:12px;font-weight:700;color:var(--navy);margin:10px 0 2px;padding-left:2px}.needt tr.pinlgr td{height:30px;text-align:left;font-size:13px;font-weight:700;color:var(--navy);background:#f3f6fb;padding:4px 6px}
 .stkbtn{display:flex;align-items:center;gap:8px;margin:14px 0 0;padding:0 14px;height:48px;border-radius:12px;background:var(--navy);color:#fff;font-size:15px;font-weight:700;text-decoration:none}.stkbtn:active{opacity:.85}
+.needt b.lack{white-space:nowrap;font-size:14px}
 .needt{table-layout:fixed;font-size:16px}.needt th{font-size:14px;height:34px}.needt td{height:42px}.needt td.nm{font-size:15px}.needt .npin img{width:28px;height:28px}.npin{display:flex;align-items:center;gap:6px}.npin img{flex:0 0 auto;width:24px;height:24px;object-fit:contain}.npin .pinx{flex:0 0 auto;width:18px;height:18px}.needt td,.needt th{text-align:center}.needt td.nm{text-align:left}
 .awt tr.awtot td{background:#f3f6fb;font-weight:700;border-top:2px solid #b9cbe8;font-size:13px}
 .nmk{display:inline-flex;align-items:center;gap:5px;color:inherit;text-decoration:none;font-weight:600}.nmk svg{flex:0 0 auto;width:18px;height:18px;color:var(--navy)}
@@ -1065,9 +1066,9 @@ function needSummary(){
   const pinOf = Object.fromEntries(Object.entries(S.settings.pinItems||{}).map(([c, id]) => [id, c.slice(1)]));
   const rows = [...need].map(([id, n]) => [itemName(id), n, stockOf(id), pinOf[id]]).sort((a,b) => (a[2]-a[1]) - (b[2]-b[1]) || a[0].localeCompare(b[0],'ko'));
   if (!rows.length && !none.size) return '<p class="muted small" style="margin:8px 0 0">이 주에 새로 준비할 물품이 없습니다.</p>';
-  return `<div class="scroll" style="margin-top:10px"><table class="tbl needt"><tr class="fhd"><th style="width:46%">물품</th><th>필요</th><th>재고</th><th>남음</th></tr>
+  return `<div class="scroll" style="margin-top:10px"><table class="tbl needt"><tr class="fhd"><th style="width:42%">물품</th><th>필요</th><th>재고</th><th style="width:24%">남음</th></tr>
     ${(() => { const other = rows.filter(r => !r[3]), byL = L => rows.filter(r => r[3] && r[3][0] === L);
-      const one = ([nm, n, st, pc]) => `<tr class="${st < n ? 'short' : ''}"><td class="nm">${pc ? `<span class="npin">${PIN_IMG.has(pc) ? `<img src="img/pins/${pc}.webp" alt="" loading="lazy">` : '<i class="pinx"></i>'}<span>${esc(nm.replace(/^핀\s*·\s*/, '').replace(/^(한글|영어)\s*/, ''))}</span></span>` : esc(nm)}</td><td><b>${n}</b></td><td>${st}</td><td>${st < n ? `<b>${st-n} 부족</b>` : st-n}</td></tr>`;
+      const one = ([nm, n, st, pc]) => `<tr class="${st < n ? 'short' : ''}"><td class="nm">${pc ? `<span class="npin">${PIN_IMG.has(pc) ? `<img src="img/pins/${pc}.webp" alt="" loading="lazy">` : '<i class="pinx"></i>'}<span>${esc(nm.replace(/^핀\s*·\s*/, '').replace(/^(한글|영어)\s*/, ''))}</span></span>` : esc(nm)}</td><td><b>${n}</b></td><td>${st}</td><td>${st < n ? `<b class="lack">${st-n} 부족</b>` : st-n}</td></tr>`;
       return other.map(one).join('') + [['K','암송핀 · 한글'],['E','암송핀 · 영어']].map(([L,lab]) => byL(L).length ? `<tr class="pinlgr"><td colspan="4">${lab}</td></tr>` + byL(L).map(one).join('') : '').join(''); })()}
     ${[...none].map(([nm, n]) => `<tr><td class="nm">${esc(nm)} <span class="small muted">(물품 연결 안 됨)</span></td><td><b>${n}</b></td><td>-</td><td>-</td></tr>`).join('')}</table></div>
     <p class="muted small" style="margin:6px 0 0">필요 = 이 주에 달성했지만 아직 지급하지 않은 수. 재고는 물품 탭의 재고와 같습니다. 지급하면 재고에서 빠집니다.</p>`;
