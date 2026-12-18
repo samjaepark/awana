@@ -138,6 +138,7 @@ h3{font-size:16px;margin:14px 0 8px}
 .cbtn{flex:0 0 auto;width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;padding:0;margin-left:4px;background:#fff;border:1.5px solid var(--line);color:var(--sub)}.cbtn svg{width:16px;height:16px}
 .vmb{width:30px;height:30px}.vmb svg{width:16px;height:16px}
 .vpick{display:grid;grid-template-columns:1fr;max-height:55vh;overflow:auto;border-top:1px solid var(--line)}
+.vpick button[hidden]{display:none}
 .vpick button{display:flex;align-items:center;gap:10px;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line);padding:10px 4px;font:inherit;font-size:15px;color:var(--ink);min-height:44px}
 .vpick b{flex:0 0 26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:var(--sub)}
 .vpick span{flex:1}.vpick i{font-style:normal;font-size:12px;color:var(--green)}
@@ -365,7 +366,7 @@ nav a{position:relative}
 <nav id="nav" hidden>
   <a href="#about" data-t="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle class="f" cx="12" cy="12" r="9.5"/><path class="k" d="M12 11v5.5M12 7.6h.01"/></svg>어와나</a>
   <a href="#cal" data-t="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect class="f" x="3.5" y="5" width="17" height="16" rx="2.5"/><path class="k" d="M3.5 10h17"/><path d="M8 3v4M16 3v4"/></svg>달력</a>
-  <a href="#rsvp" data-t="rsvp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle class="f" cx="12" cy="12" r="9.5"/><path class="k" d="M8.5 12l2.5 2.5 4.5-5"/></svg>회신</a>
+  <a href="#rsvp" data-t="rsvp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle class="f" cx="12" cy="12" r="9.5"/><path class="k" d="M8.5 12l2.5 2.5 4.5-5"/></svg>출석</a>
   <a href="#game" data-t="game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path class="f" d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M8 21h8M12 14v7M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>경기</a>
   <a href="#today" data-t="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path class="f" d="M5 19.5V4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/><path class="k" d="M9.5 10l2 2 3.5-3.5"/></svg>핸드북</a>
   <a href="#verse" data-t="verse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path class="f" d="M3 5h6a3 3 0 0 1 3 3v12a2.5 2.5 0 0 0-2.5-2.5H3z"/><path class="f" d="M21 5h-6a3 3 0 0 0-3 3v12a2.5 2.5 0 0 1 2.5-2.5H21z"/></svg>말씀암송</a>
@@ -1209,11 +1210,16 @@ function reciteForm(){
   const list = clsStudents(U.cls);
   const d = dlg(`<h2>암송핀 도전 추가</h2>
     <label class="fld"><span>이름</span><select id="cS">${list.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label>
-    <label class="fld"><span>암송 구절 (한글 또는 영어)</span><input id="cV" maxlength="80" list="memDL" placeholder="고린도전서 13장"><datalist id="memDL">${[...memList('K'), ...memList('E')].map(r => `<option value="${esc(r)}">`).join('')}</datalist></label><p class="muted small">목록에서 고르거나 직접 쓰세요. 통과하면 학생 카드의 [암송 말씀]에서 칸을 누릅니다.</p><div class="err" id="cE"></div>
+    <div style="display:flex;align-items:center;margin:10px 0 6px"><span class="lab" style="margin:0;flex:1">암송 구절</span><div class="ltog" role="group" aria-label="암송 언어">${[['K','한글'],['E','EN']].map(([l,n]) => `<button class="${l==='K'?'on':''}" data-rl="${l}" aria-pressed="${l==='K'}">${n}</button>`).join('')}</div></div>
+    <div class="vpick" id="cV" style="max-height:42vh">${['K','E'].map(L => memList(L).map((t,i) => `<button data-rv="${esc(t)}" data-lang="${L}" ${L==='E'?'hidden':''}><b>${i+1}</b><span>${esc(t)}</span></button>`).join('')).join('')}</div>
+    <p class="muted small">도전할 구절을 고르세요. 통과하면 학생 카드의 [암송 말씀]에서 칸을 누릅니다.</p><div class="err" id="cE"></div>
     <div class="btns"><button class="btn" data-close>닫기</button><button class="btn pri" id="cA">추가</button></div>`);
+  let verse = '';
+  d.querySelectorAll('[data-rl]').forEach(b => b.onclick = () => { d.querySelectorAll('[data-rl]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); d.querySelectorAll('[data-rv]').forEach(x => x.hidden = x.dataset.lang !== b.dataset.rl); });
+  d.querySelectorAll('[data-rv]').forEach(b => b.onclick = () => { verse = b.dataset.rv; d.querySelectorAll('[data-rv]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); d.querySelector('#cE').textContent = ''; });
   d.querySelector('#cA').onclick = () => {
-    const sid = d.querySelector('#cS').value, verse = d.querySelector('#cV').value.trim();
-    if (!verse){ d.querySelector('#cE').textContent = '암송 구절을 입력하세요.'; return; }
+    const sid = d.querySelector('#cS').value;
+    if (!verse){ d.querySelector('#cE').textContent = '암송 구절을 고르세요.'; return; }
     closeDlg(); setRecite(sid, verse);
   };
 }
@@ -2575,7 +2581,7 @@ function render(keepScroll){
   if (!S.loaded) return;
   const sy = window.scrollY;
   const [p, arg] = (location.hash.slice(1) || 'about').split('/');
-  const titles = {print:'출력', hand:'실물 전달 확인', about:'어와나 소개', cal:'달력', rsvp:'참석 회신', coachatt:'코치 출석표', today:'핸드북', meet:'공지', game:'경기', students:'등록', student:'학생 카드', board:'현황판', items:'물품', settings:'설정', menu:'메뉴', verse:'말씀 암송', teachers:'코치 암송', photos:'사진첩'};
+  const titles = {print:'출력', hand:'실물 전달 확인', about:'어와나 소개', cal:'달력', rsvp:'출석', coachatt:'코치 출석표', today:'핸드북', meet:'공지', game:'경기', students:'등록', student:'학생 카드', board:'현황판', items:'물품', settings:'설정', menu:'메뉴', verse:'말씀 암송', teachers:'코치 암송', photos:'사진첩'};
   let html;
   switch(p){
     case 'cal': html = viewCal(); break;
