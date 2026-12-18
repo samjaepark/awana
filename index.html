@@ -384,6 +384,24 @@ nav a{position:relative}
   .pc.sp{page:spc;margin:0}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+/* ===== 표 기준 (앱 전체): 제목 줄 34px·13px, 일반 줄 40px·15px. 그림이나 두 줄 내용이 있는 줄만 더 높아집니다 ===== */
+@media screen{
+.tbl tr>th,.tct tr>th,.stg tr>th{font-size:13px;height:34px;padding-top:3px;padding-bottom:3px;line-height:1.25}
+.tbl tr>td,.tct tr>td{font-size:15px;height:40px;padding-top:3px;padding-bottom:3px;line-height:1.3}
+.tbl td .small,.tbl td small,.tct td small{font-size:12px}
+.tbl tr.gtot th{height:44px}
+.tbl tr.gsub th,.tbl tr.gsec td,.needt tr.pinlgr td{height:34px;font-size:13px}
+.tbl tr.gsub th{font-size:15px}
+.awt th,.awt tr.fhd th,.gemt tr.gh th{font-size:13px}
+.prog th{white-space:nowrap;font-size:12px;letter-spacing:-.4px;padding-left:1px;padding-right:1px}.prog td.small{font-size:12px;line-height:1.2;word-break:keep-all}.awt .awn .nmk{font-size:15px}.awt tr.awtot td{font-size:14px}
+.needt td,.needt td.nm{font-size:15px}.needt b.lack{font-size:14px}
+.tct td.n a{font-size:15px}
+.stg tr.pic td{height:48px}
+.stg tr.nm td,.stg tr.out td,.stg tr.stk-r td{height:40px}
+.stg tr.nm td{font-size:13px;line-height:1.25}
+.stg.sz tr.nm td{font-size:13px;height:34px}
+.stg tr.out td,.stg tr.stk-r td{font-size:15px}
+}
 </style>
 </head>
 <script>
@@ -2456,11 +2474,11 @@ function progTable(k){
   const club = k.split('-')[0], list = clsStudents(k);
   if (!list.length) return '<div class="empty">이 반에 등록된 학생이 없습니다.</div>';
   const nm = st => `<td class="nm"><a class="nmk" href="#student/${st.id}" aria-label="${esc(st.name)} 학생 카드 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 17c.6-1.8 2-2.8 3.5-2.8s2.9 1 3.5 2.8M15 10h3M15 14h3"/></svg>${esc(st.name)}</a></td>`;
-  if (club === 'SP') return `<div class="scroll"><table class="tbl"><thead><tr><th>이름</th><th>핸드북</th><th>입단</th><th>승급</th><th>빨강</th><th>초록</th><th>복습</th><th>워크북</th></tr></thead><tbody>${list.map(st => {
+  if (club === 'SP') return `<div class="scroll"><table class="tbl prog"><thead><tr><th>이름</th><th>핸드북</th><th>입단</th><th>승급</th><th>빨강</th><th>초록</th><th>복습</th><th>워크북</th></tr></thead><tbody>${list.map(st => {
       const b = curBook(st), sp = BOOKS[b].kind === 'sp', cnt = cells => sp ? doneCount(st.id,b,cells) : 0;
       const cols = [[doneCount(st.id,'SPE',E_CELLS),6],[cnt(P_CELLS),8],[cnt(GEM('R')),16],[cnt(GEM('G')),16],[sp?cnt(RV[b].map(t=>'V'+t)):0, sp?RV[b].length:1],[cnt(rng(1,4).flatMap(WB_CELLS)),20]];
       return `<tr>${nm(st)}<td class="small">${esc(BOOKS[b].name)}</td>${cols.map(([n,of]) => `<td class="${heat(n,of)}">${n}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>`;
-  return `<div class="scroll"><table class="tbl"><thead><tr><th>이름</th><th>권</th>${rng(1,8).map(s => `<th>${s}</th>`).join('')}<th>S</th><th>G</th></tr></thead><tbody>${list.map(st => {
+  return `<div class="scroll"><table class="tbl prog"><thead><tr><th>이름</th><th>권</th>${rng(1,8).map(s => `<th>${s}</th>`).join('')}<th>S</th><th>G</th></tr></thead><tbody>${list.map(st => {
       const b = curBook(st), tt = BOOKS[b].kind === 'tt';
       const cells = rng(1,8).map(s => { const n = tt ? doneCount(st.id,b,STAGE(s)) : 0; return `<td class="${heat(n,7)}">${n||''}</td>`; }).join('');
       const sv = tt ? rng(1,8).filter(s => getRec(st.id,b,`T${s}S`)).length : 0;
