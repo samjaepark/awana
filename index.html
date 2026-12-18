@@ -72,6 +72,7 @@ h3{font-size:16px;margin:14px 0 8px}
 .row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
 .row .grow{flex:1;min-width:0}
+.row.rr{box-sizing:border-box;min-height:54px;padding:6px 0}.row.rr .name{line-height:1.3}.row.rr .small{line-height:1.3;margin-top:1px}
 .row.tlr{padding:6px 0}.tlr .tag{margin-left:2px;vertical-align:1px}.tlw{margin-top:1px;font-size:12px;line-height:1.2;color:var(--sub)}
 .name{font-size:17px;font-weight:600}
 .tag{font-size:12px;color:var(--sub);background:var(--bg);padding:2px 7px;border-radius:99px;margin-left:4px;white-space:nowrap}
@@ -1638,13 +1639,13 @@ function viewRsvp(){
   const date = rsvpDate(), k = U.cls, list = clsStudents(k), m = meeting(date), c = rsvpCount(date, list);
   const rows = list.map(s => {
     const r = S.rsvp.get(date+'|'+s.id) || {};
-    return `<div class="row"><div class="grow"><div class="name">${esc(s.name)} <span class="small muted">${gradeLabel(s.grade)}</span></div>${r.status==='불참'?`<div class="small" style="color:var(--red)">사유: ${esc(r.reason||'-')}</div>`:''}${S.recite.get(date+'|'+s.id)?`<div class="small" style="color:var(--navy)">암송핀 도전: ${esc(S.recite.get(date+'|'+s.id))}</div>`:''}</div>
+    return `<div class="row rr"><div class="grow"><div class="name">${esc(s.name)} <span class="small muted">${gradeLabel(s.grade)}</span></div>${r.status==='불참'?`<div class="small" style="color:var(--red)">사유: ${esc(r.reason||'-')}</div>`:''}${S.recite.get(date+'|'+s.id)?`<div class="small" style="color:var(--navy)">암송핀 도전: ${esc(S.recite.get(date+'|'+s.id))}</div>`:''}</div>
       <button class="rs y ${r.status==='참석'?'on':''}" data-rsvp="${s.id}" data-st="참석" aria-pressed="${r.status==='참석'}" aria-label="${esc(s.name)} 참석" title="참석"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></button>
       <button class="rs n ${r.status==='불참'?'on':''}" data-rsvp="${s.id}" data-st="불참" aria-pressed="${r.status==='불참'}" aria-label="${esc(s.name)} 불참" title="불참"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
   }).join('');
   const coaches = activeTeachers().filter(t => t.grade+'-'+t.cls === k);
   const cRows = coaches.map(t => { const a = S.att.get(t.id+'|'+date) || '';
-    return `<div class="row"><div class="grow"><div class="name">${esc(t.name)} <span class="tag">코치</span></div>${a==='○'?'<div class="small" style="color:var(--green)">출석</div>':a==='X'?'<div class="small" style="color:var(--red)">결석</div>':'<div class="small muted">출석 미체크</div>'}</div>
+    return `<div class="row rr"><div class="grow"><div class="name">${esc(t.name)} <span class="tag">코치</span></div>${a==='○'?'<div class="small" style="color:var(--green)">출석</div>':a==='X'?'<div class="small" style="color:var(--red)">결석</div>':'<div class="small muted">출석 미체크</div>'}</div>
       <button class="rs y ${a==='○'?'on':''}" data-catt="${t.id}" data-m="○" data-cdate="${date}" aria-pressed="${a==='○'}" aria-label="${esc(t.name)} 코치 출석" title="출석"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></button>
       <button class="rs n ${a==='X'?'on':''}" data-catt="${t.id}" data-m="X" data-cdate="${date}" aria-pressed="${a==='X'}" aria-label="${esc(t.name)} 코치 결석" title="결석"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`; }).join('');
   const rc = list.filter(s => S.recite.get(date+'|'+s.id));
@@ -1658,7 +1659,7 @@ function viewRsvp(){
     <p class="muted small" style="margin:0 0 6px">[불참]을 누르면 사유(감기, 여행 등)를 고를 수 있습니다. 같은 단추를 다시 누르면 지워집니다.</p>
     ${rows || '<div class="empty">이 반에 등록된 학생이 없습니다.</div>'}
     <h3>암송핀 도전</h3>
-    ${rc.map(s => `<div class="row"><div class="grow"><b>${esc(s.name)}</b> / ${esc(S.recite.get(date+'|'+s.id))}</div><button class="rs del" data-unrecite="${s.id}" aria-label="${esc(s.name)} 도전 빼기" title="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 12h12"/></svg></button></div>`).join('') || '<p class="muted small">아직 도전자가 없습니다.</p>'}
+    ${rc.map(s => `<div class="row rr"><div class="grow"><b>${esc(s.name)}</b> / ${esc(S.recite.get(date+'|'+s.id))}</div><button class="rs del" data-unrecite="${s.id}" aria-label="${esc(s.name)} 도전 빼기" title="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 12h12"/></svg></button></div>`).join('') || '<p class="muted small">아직 도전자가 없습니다.</p>'}
     <div style="display:flex;justify-content:center;gap:8px;margin-top:12px">
       ${list.length ? `<button class="cbtn give" id="addRecite" aria-label="암송핀 도전 추가" title="암송핀 도전 추가" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>` : ''}
       <button class="cbtn give on" id="shRsvp" aria-label="반 명단 카톡으로 보내기" title="반 명단 카톡으로 보내기" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4C7 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9L6.5 20l3.6-2.2c.6.1 1.2.2 1.9.2 5 0 9-3.1 9-7s-4-7-9-7z"/></svg></button>
