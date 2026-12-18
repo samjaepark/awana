@@ -305,7 +305,7 @@ function activeAwards_() {
 }
 
 /* ---------- 시트 도우미 ---------- */
-function book_() { return SpreadsheetApp.getActiveSpreadsheet(); }
+function book_() { return SpreadsheetApp.openById('1DIyDNo-UQXtlLtRH7ShlnRmtD0FpIE2czIZEVVlMcfQ'); }
 
 function ensureSheets_() {
   var ss = book_();
@@ -374,7 +374,7 @@ function norm_(v) {
 function photoFolder_() {
   var props = PropertiesService.getScriptProperties(), id = props.getProperty('PHOTO_FOLDER');
   if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
-  var parents = DriveApp.getFileById(SpreadsheetApp.getActiveSpreadsheet().getId()).getParents();
+  var parents = DriveApp.getFileById(SpreadsheetApp.openById('1DIyDNo-UQXtlLtRH7ShlnRmtD0FpIE2czIZEVVlMcfQ').getId()).getParents();
   var f = (parents.hasNext() ? parents.next() : DriveApp.getRootFolder()).createFolder('어와나 사진첩');
   props.setProperty('PHOTO_FOLDER', f.getId());
   return f;

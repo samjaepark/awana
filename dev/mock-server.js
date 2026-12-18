@@ -25,7 +25,7 @@ function Sheet(name) {
 }
 const props = {};
 const ctx = {
-  SpreadsheetApp: { getActiveSpreadsheet: () => ({
+  SpreadsheetApp: { openById: () => ctx.SpreadsheetApp.getActiveSpreadsheet(), getActiveSpreadsheet: () => ({
     getSheetByName: n => sheets[n] || null,
     getId: () => 'SHEET',
     insertSheet: n => (sheets[n] = Sheet(n)) }) },
