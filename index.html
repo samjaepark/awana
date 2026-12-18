@@ -2545,14 +2545,27 @@ function backOf(p, arg, tc){
   if (['board','items','settings','verse','teachers','photos','coachatt','print'].includes(p)) return '#menu';
   return '';
 }
-$('#btnBack').onclick = () => { location.hash = $('#btnBack').dataset.go || '#menu'; };
+/* 뒤로: 앱 안에서 들어온 화면이면 그 화면으로(보던 자리 그대로), 아니면 위 단계로 */
+const NAV = { stack: [], pos: {} };
+const hashKey = h => (h || '').replace(/^#/, '') || 'about';
+$('#btnBack').onclick = () => { if (NAV.stack.length > 1) history.back(); else location.hash = $('#btnBack').dataset.go || '#menu'; };
 $('#btnXls').onclick = () => { const p = (location.hash.slice(1) || 'about').split('/')[0], ks = TAB_EXPORTS[p]; if (!ks) return;
   if (ks.length === 1) return runExport(ks);
   const d = dlg(`<h2>엑셀로 받기</h2><p class="muted small">이 화면에서 받을 수 있는 항목입니다.</p>${ks.map(k => `<label class="chk prow"><input type="checkbox" data-xk="${k}" checked> ${EXPORTS[k].name}</label>`).join('')}
     <div class="btns"><button class="btn" data-close>닫기</button><button class="btn pri" id="xGo">엑셀로 받기</button></div>`);
   d.querySelector('#xGo').onclick = () => { const sel = [...d.querySelectorAll('[data-xk]:checked')].map(i => i.dataset.xk); closeDlg(); runExport(sel, sel.length === 1 ? '' : (titles0[p] || p)); }; };
 const titles0 = {board:'현황판', game:'체육', coachatt:'코치출석', items:'물품', students:'학생', student:'학생', today:'핸드북'};
-window.addEventListener('hashchange', () => { U.ed = ''; if (!publicId() && S.token && !S.loaded) start(); else render(); });
+window.addEventListener('hashchange', e => {
+  U.ed = '';
+  const from = hashKey(new URL(e.oldURL).hash), to = hashKey(location.hash);
+  NAV.pos[from] = window.scrollY;
+  if (!NAV.stack.length) NAV.stack.push(from);
+  const back = NAV.stack.length > 1 && NAV.stack[NAV.stack.length - 2] === to;
+  if (back) NAV.stack.pop(); else NAV.stack.push(to);
+  if (!publicId() && S.token && !S.loaded) return start();
+  render();
+  if (back && NAV.pos[to] != null) { const y = NAV.pos[to]; window.scrollTo(0, y); requestAnimationFrame(() => window.scrollTo(0, y)); }
+});
 $('#btnSet').onclick = () => {
   const [p, arg] = (location.hash.slice(1) || 'about').split('/');
   if (isAdmin() && EDIT_PANEL[p] && !(p === 'verse' && arg)){ U.ed = U.ed === p ? '' : p; render(); return; }
