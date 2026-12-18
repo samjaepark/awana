@@ -1019,7 +1019,7 @@ function viewBoard(){
   const club = U.bCls.split('-')[0];
   const all = [...activeStudents(), ...activeTeachers()].flatMap(pendingOf);
   const mine = all.filter(t => clsKey(stu(t.sid)) === U.bCls);
-  return `<section class="p"><h2>현황판</h2><div class="btns" style="margin:0 0 8px"><a class="btn" href="#items" style="text-decoration:none;display:flex;align-items:center;justify-content:center">물품 재고·지급 기록</a></div>${clsChips(U.bCls,'data-bcls')}
+  return rsvpTotal(rsvpDate()) + `<section class="p"><h2>현황판</h2><div class="btns" style="margin:0 0 8px"><a class="btn" href="#items" style="text-decoration:none;display:flex;align-items:center;justify-content:center">물품 재고·지급 기록</a></div>${clsChips(U.bCls,'data-bcls')}
     <p class="muted small" style="margin:0 0 6px">현재 핸드북 기준 통과한 칸 수입니다. 진할수록 많이 마쳤습니다.</p>
     ${progTable(U.bCls)}</section>
   <section class="p"><h2>받아야 할 물품 <span class="muted">· 주간</span></h2>
@@ -1943,8 +1943,7 @@ function viewRsvp(){
 
       <button class="cbtn give on" id="shRsvp" aria-label="반 명단 카톡으로 보내기" title="반 명단 카톡으로 보내기" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4C7 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9L6.5 20l3.6-2.2c.6.1 1.2.2 1.9.2 5 0 9-3.1 9-7s-4-7-9-7z"/></svg></button>
       <button class="cbtn give" id="cpRsvp" aria-label="명단 복사" title="명단 복사" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button>
-    </div></section>
-  ${rsvpTotal(date)}`;
+    </div></section>`;
 }
 /* 관리자: 반 전체 취합 (간식·핀 준비용) */
 function rsvpTotal(date){
