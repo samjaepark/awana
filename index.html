@@ -325,6 +325,20 @@ nav a{position:relative}
 }
 </style>
 </head>
+<script>
+/* 카톡 안에서 열리면 휴대폰 기본 인터넷 창(크롬·사파리 등)으로 다시 엽니다. 그래야 카톡과 앱을 번갈아 볼 수 있습니다. */
+(function(){
+  if (!/KAKAOTALK/i.test(navigator.userAgent)) return;
+  location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
+  // 바깥 창이 열리지 않은 경우를 위한 안내 (잠시 뒤 화면 위에 띄움)
+  setTimeout(function(){
+    var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:9999;background:#1f3a68;color:#fff;padding:10px 12px;border-radius:10px;font-size:14px;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,.25)';
+    d.innerHTML = '카톡 안에서 열렸습니다. 오른쪽 아래(아이폰은 오른쪽 위) <b>⋮</b> 또는 <b>공유</b> 단추 → <b>다른 브라우저로 열기</b>를 누르면 카톡과 앱을 함께 쓸 수 있습니다. <span style="float:right;font-weight:700;padding-left:8px;cursor:pointer" onclick="this.parentNode.remove()">닫기</span>';
+    if (document.body) document.body.appendChild(d);
+  }, 1500);
+})();
+</script>
 <body>
 <header>
   <button class="hbtn back" id="btnBack" aria-label="뒤로" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
