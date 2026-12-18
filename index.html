@@ -1248,7 +1248,7 @@ const DEF_GAMES = {
   SP:['단거리 달리기 (개인)','콩주머니 릴레이','볼 릴레이','풍선 터뜨리기','이인삼각/캥거루 점프','핀 쓰러뜨리기','스파키 훌라후프 릴레이'],
   TT:['단거리 이어달리기','콩주머니 릴레이','볼 릴레이','스피드 스택스','티앤티 농구','2인 3각','4각 줄다리기','소방관 달리기']
 };
-const gameCfg = () => { const c = Object.assign({team:[400,200,0,0], indiv:[100,50,0,0], five:[100,200], uniform:50, carry:50, att:50, sec:50, mem:300, talMem:5, talFirst:2, talSecond:1}, S.settings.gamePts||{}); delete c.rank; return c; };
+const gameCfg = () => { const c = Object.assign({team:[400,200,100,50], indiv:[100,50,0,0], five:[100,200], uniform:50, carry:50, att:50, sec:50, mem:300, talMem:5, talFirst:2, talSecond:1}, S.settings.gamePts||{}); delete c.rank; return c; };
 const gamesOf = club => ((S.settings.games||{})[club]) || DEF_GAMES[club];
 const INDIV = /\s*\(개인\)\s*$/;
 function gameRows(club){
