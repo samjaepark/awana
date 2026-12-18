@@ -227,6 +227,15 @@ header .back{margin-left:-12px;margin-right:-4px}
 .rd2 .rdb{background:#6a4bb5}.rd3 .rdb{background:#0f7f6e}
 .rd2 .tbl tr.fhd th{background:#ece6f8;color:#4a3390;border-bottom-color:#cbbdec}.rd3 .tbl tr.fhd th{background:#ddf2ee;color:#0b5e52;border-bottom-color:#a9dbd2}
 .rd2 .tbl tr:last-child th{background:#f5f1fc}.rd3 .tbl tr:last-child th{background:#eef8f6}
+.awt{table-layout:fixed;font-size:13px}.awt th,.awt td{text-align:center;padding:4px 1px;vertical-align:middle}
+.awt tr.fhd th{font-size:11.5px;line-height:1.2;padding:6px 1px}
+.awt td.awk{font-size:12px;font-weight:700;border-right:1px solid var(--line)}.awt td.awn{text-align:left;padding-left:3px;font-size:13px;word-break:keep-all;overflow-wrap:anywhere}
+.awt td.z{color:#c3c9d3}.awc{background:none;border:0;padding:2px;font:inherit;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;gap:2px}
+.awd{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:14px;color:#fff;font-weight:800;font-size:15px;padding:0 5px}
+.gem{width:38px;height:33px;display:block}
+.pin{display:flex;flex-direction:column;align-items:center;width:100%}.pin img{width:34px;height:34px;object-fit:contain}.pin small{font-size:9px;line-height:1.15;color:var(--sub);word-break:keep-all}
+.pinx{display:block;width:22px;height:22px;border-radius:50%;background:#c99400}
+.awt tr.awtot td{background:#f3f6fb;font-weight:700;border-top:2px solid #b9cbe8;font-size:13px}
 .nmk{display:inline-flex;align-items:center;gap:5px;color:inherit;text-decoration:none;font-weight:600}.nmk svg{flex:0 0 auto;width:18px;height:18px;color:var(--navy)}
 .tbl tr.fr1 td,.tbl tr.fr1 th{background:#fff4cc}.tbl tr.fr2 td,.tbl tr.fr2 th{background:#eef1f6}
 .medal{display:inline-flex;width:24px;height:24px;border-radius:50%;align-items:center;justify-content:center;font-weight:800;color:#fff}.medal.g{background:#e0a800}.medal.s{background:#8c99ad}.calg .sat,.calg .sat b{color:#2457a8}
@@ -961,10 +970,46 @@ function viewBoard(){
   return `<section class="p"><h2>현황판</h2><div class="btns" style="margin:0 0 8px"><a class="btn" href="#items" style="text-decoration:none;display:flex;align-items:center;justify-content:center">물품 재고·지급 기록</a></div>${clsChips(U.bCls,'data-bcls')}
     <p class="muted small" style="margin:0 0 6px">현재 핸드북 기준 통과한 칸 수입니다. 진할수록 많이 마쳤습니다.</p>
     ${progTable(U.bCls)}</section>
+  ${awardTable('SP')}${awardTable('TT')}
   <section class="p"><h2>지급 대상 <span class="muted">· ${clsLabel((U.bCls))} ${mine.length}개 (전체 ${all.length}개)</span></h2>
     ${mine.map(awardRow).join('') || '<p class="muted small">이 반에는 지금 지급할 상이 없습니다.</p>'}</section>
   ${weekSection(U.bCls.split('-')[0], weekOf(lastSunday()))}
   ${attStats()}`;
+}
+
+/* 현황판: 받아야 할 물품 표 (스팍스·티엔티) */
+const AW_COLS = {SP:[['entry','입단<br>뺏지'],['rank','승급<br>뺏지'],['gem_red','빨강<br>보석'],['gem_green','초록<br>보석'],['review','복습'],['workbook','워크<br>북'],['pin','암송핀']],
+                 TT:[['entry','Start<br>Zone'],['gem_tt','T&amp;T<br>보석'],['silver','Silver'],['gold','Gold'],['complete','완성'],['pin','암송핀']]};
+const AW_CLR = {entry:'#5b6778', rank:'#2457a8', review:'#8a63c9', workbook:'#e08a1e', silver:'#8f9aa8', gold:'#c99400', complete:'#16202e'};
+const GEM_CLR = {gem_red:['#e8434a','#a51f26'], gem_green:['#35b463','#1c7a3f'], gem_tt:['#1fa4c9','#0d6c8a']};
+const PIN_IMG = new Set('K1 K2 K3 K4 K5 K6 K7 K8 K9 K10 K11 K12 K13 K14 K15 K16 K17 K18 K19 K20 K21 K22 K28 E1 E2 E3 E4 E5 E6 E7 E8 E9 E10 E11 E12 E14 E21'.split(' '));
+function gemSvg(type, n){
+  const [a,b] = GEM_CLR[type];
+  return `<svg class="gem" viewBox="0 0 32 28" aria-hidden="true"><path d="M8 2h16l6 8-14 16L2 10z" fill="${a}"/><path d="M2 10h28L16 26z" fill="${b}"/><path d="M8 2l4 8 4-8 4 8 4-8M12 10l4 16 4-16" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1"/><text x="16" y="17" text-anchor="middle" font-size="15" font-weight="900" fill="#fff" stroke="rgba(0,0,0,.45)" stroke-width="1.2" paint-order="stroke">${n}</text></svg>`;
+}
+function awardTable(club){
+  const cols = AW_COLS[club];
+  const rows = ALL_CLS.filter(k => k.startsWith(club+'-')).map(k => [k, clsStudents(k).map(s => [s, pendingOf(s).filter(t => cols.some(c => c[0] === t.type))]).filter(([,l]) => l.length)]).filter(([,l]) => l.length);
+  const tot = Object.fromEntries(cols.map(([c]) => [c, 0]));
+  const body = rows.map(([k, list]) => list.map(([s, l], i) => {
+    const tds = cols.map(([c]) => { const my = l.filter(t => t.type === c); tot[c] += my.length;
+      if (!my.length) return '<td class="z">·</td>';
+      if (c === 'pin') return `<td class="pinc"><button class="awc" data-aw="${s.id}|pin">${my.map(t => { const m = t.key.match(/\|M([KE])(\d+)$/), id = m ? m[1]+m[2] : '';
+        return `<span class="pin">${PIN_IMG.has(id) ? `<img src="img/pins/${id}.webp" alt="" loading="lazy" decoding="async">` : '<i class="pinx"></i>'}<small>${esc(m ? (memList(m[1])[m[2]-1]||'') : t.detail)}</small></span>`; }).join('')}</button></td>`;
+      return `<td><button class="awc" data-aw="${s.id}|${c}" aria-label="${esc(s.name)} ${esc(AWARD_NAME[c])} ${my.length}개">${GEM_CLR[c] ? gemSvg(c, my.length) : `<span class="awd" style="background:${AW_CLR[c]}">${my.length}</span>`}</button></td>`; }).join('');
+    const x = k.split('-')[1];
+    return `<tr>${i ? '' : `<td class="awk t-${x}" rowspan="${list.length}">${x}</td>`}<td class="awn"><a class="nmk" href="#student/${s.id}">${esc(s.name)}</a></td>${tds}</tr>`; }).join('')).join('');
+  return `<section class="p"><h2>${CLUBS[club]} <span class="muted">· 받아야 할 물품</span></h2>
+    ${body ? `<div class="scroll"><table class="tbl awt"><tr class="fhd"><th>반</th><th>이름</th>${cols.map(([c,n]) => `<th class="${c==='pin'?'pinh':''}">${n}</th>`).join('')}</tr>${body}
+      <tr class="awtot"><td colspan="2">합계 (준비할 수)</td>${cols.map(([c]) => `<td>${tot[c]}</td>`).join('')}</tr></table></div>
+      <p class="muted small" style="margin:6px 0 0">숫자 = 받을 개수. 칸을 누르면 무엇인지 보입니다. 이름을 누르면 학생 카드로 갑니다.</p>` : '<p class="muted small">지금 받아야 할 물품이 없습니다.</p>'}</section>`;
+}
+function awDetail(sid, type){
+  const st = stu(sid), l = pendingOf(st).filter(t => t.type === type);
+  dlg(`<h2>${esc(st.name)} · ${esc(AWARD_NAME[type])} ${l.length}개</h2>
+    ${l.map(t => { const m = t.key.match(/\|M([KE])(\d+)$/), id = m ? m[1]+m[2] : '';
+      return `<div class="row">${type==='pin' && PIN_IMG.has(id) ? `<img src="img/pins/${id}.webp" alt="" style="width:44px;height:44px;object-fit:contain">` : ''}<div class="grow">${esc(t.detail)}${t.date?`<div class="small muted">${md(t.date)} 완료</div>`:''}</div></div>`; }).join('')}
+    <div class="btns"><a class="btn" href="#student/${sid}" style="flex:1;text-decoration:none;display:flex;align-items:center;justify-content:center" data-close>학생 카드</a><button class="btn pri" data-close style="flex:1">닫기</button></div>`);
 }
 
 /* ===== 15. 화면: 물품 ===== */
@@ -2717,6 +2762,7 @@ $('#view').addEventListener('click', async e => {
   if (d.hold) return holdDlg(d.hold);
   if (d.ssem !== undefined){ U.stSem = d.ssem; return render(true); }
   if (d.tmem){ memPick(d.tmem); return; }
+  if (d.aw){ const [sid, ty] = d.aw.split('|'); awDetail(sid, ty); return; }
   if (d.tsem !== undefined){ U.tSem = d.tsem; return render(true); }
   if (d.hpin){ U.hPin = d.hpin === '1'; return render(true); }
   if (d.hcls){ U.hCls = d.hcls; return render(true); }
