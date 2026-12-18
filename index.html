@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#1b3a6b">
 <title>어와나 클럽</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
 <style>
 :root{--navy:#2457a8;--ink:#16202e;--sub:#5b6778;--line:#d5dbe4;--bg:#eef1f5;--white:#fff;
@@ -15,7 +16,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.5;padding-bottom:76px}
+body{margin:0;font-family:'Pretendard Variable',Pretendard,-apple-system,"Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.5;padding-bottom:84px}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid #f2b705;outline-offset:2px}
@@ -172,13 +173,13 @@ header .back{margin-left:-12px;margin-right:-4px}
 .ring b{font-size:15px;color:#1d2a44;letter-spacing:-.3px;word-break:keep-all}.ring small{font-size:11px;color:#5a6577;margin-top:2px;word-break:keep-all;line-height:1.25}
 .about .verse{position:relative;background:#f6f8fc;border-left:4px solid var(--navy);padding:16px 16px 14px;border-radius:8px;font-family:'Gowun Batang',serif;container-type:inline-size}
 .about .verse p{margin:0;line-height:1.45}
-.about .verse .vk{font-size:14px;color:var(--sub);font-family:Pretendard,sans-serif;font-weight:600;letter-spacing:.5px;margin-bottom:6px}
+.about .verse .vk{font-size:14px;color:var(--sub);font-family:'Pretendard Variable',Pretendard,sans-serif;font-weight:600;letter-spacing:.5px;margin-bottom:6px}
 .about .verse .vq{font-size:min(27px,5.95cqw);font-weight:700;color:#1d2a44;white-space:nowrap;width:max-content;max-width:100%;margin:0 auto !important;letter-spacing:-.3px}
 .about .verse .ve{margin-top:6px;font-size:20px;line-height:1.2;width:max-content;margin-left:auto !important;margin-right:auto !important;font-weight:700;font-style:italic;letter-spacing:-.3px;white-space:nowrap;color:#2457a8;opacity:.32}
-.about .verse .vb{position:relative;margin:16px auto 0;padding:14px 4px 0;max-width:30em;text-align:center;font-family:Pretendard,sans-serif;font-size:15px;line-height:1.7;color:#3a4558;word-break:keep-all}
+.about .verse .vb{position:relative;margin:16px auto 0;padding:14px 4px 0;max-width:30em;text-align:center;font-family:'Pretendard Variable',Pretendard,sans-serif;font-size:15px;line-height:1.7;color:#3a4558;word-break:keep-all}
 .about .verse .vb::before{content:'';position:absolute;top:0;left:50%;width:36px;height:2px;margin-left:-18px;background:#c9d3e3;border-radius:1px}
 .about .verse .vb em{font-style:normal;font-weight:700;color:#1d2a44}
-.about .verse .vr{font-family:Pretendard,sans-serif;font-size:13px;font-weight:400;color:#2f6fbf;margin-top:12px;text-align:right}
+.about .verse .vr{font-family:'Pretendard Variable',Pretendard,sans-serif;font-size:13px;font-weight:400;color:#2f6fbf;margin-top:12px;text-align:right}
 .about .goal{font-size:18px;font-weight:800}
 .aimg{display:block;margin:6px 0 10px}.aimg img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:8px;background:#f2f4f7;min-height:30px}
 .aimgb{display:block;width:100%;border:0;background:none;padding:0;cursor:zoom-in}
@@ -232,8 +233,11 @@ header .back{margin-left:-12px;margin-right:-4px}
 .h0{background:#fff}.h1{background:#e6f2ea}.h2{background:#bfe0cb}.h3{background:#8cc7a3}.h4{background:#23784a;color:#fff}
 /* 아래 메뉴 */
 nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-nav a{flex:1 1 0;min-width:0;text-align:center;padding:8px 0 10px;min-height:56px;color:var(--sub);text-decoration:none;font-size:12.5px;letter-spacing:-.3px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-nav a svg{width:22px;height:22px}
+nav a{flex:1 1 0;min-width:0;text-align:center;padding:9px 0 10px;min-height:62px;color:#3a4352;text-decoration:none;font-size:13px;letter-spacing:-.4px;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+nav a svg{width:28px;height:28px;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+nav a.on{font-weight:700}
+nav a.on svg .f{fill:#2457a8}
+nav a.on svg .k{stroke:#fff;stroke-width:2.2}
 nav a.on{color:var(--navy)}
 nav a.on::before{content:"";position:absolute;top:0;width:36px;height:3px;background:var(--navy);border-radius:0 0 3px 3px}
 nav a{position:relative}
@@ -353,13 +357,13 @@ nav a{position:relative}
 </header>
 <main id="view"></main>
 <nav id="nav" hidden>
-  <a href="#about" data-t="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>어와나</a>
-  <a href="#cal" data-t="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>달력</a>
-  <a href="#rsvp" data-t="rsvp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l2 2 4-4"/><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>회신</a>
-  <a href="#game" data-t="game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>경기</a>
-  <a href="#today" data-t="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 8l2 2 4-4"/></svg>핸드북</a>
-  <a href="#verse" data-t="verse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/></svg>말씀암송</a>
-  <a href="#menu" data-t="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>메뉴</a>
+  <a href="#about" data-t="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle class="f" cx="12" cy="12" r="9.5"/><path class="k" d="M12 11v5.5M12 7.6h.01"/></svg>어와나</a>
+  <a href="#cal" data-t="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect class="f" x="3.5" y="5" width="17" height="16" rx="2.5"/><path class="k" d="M3.5 10h17"/><path d="M8 3v4M16 3v4"/></svg>달력</a>
+  <a href="#rsvp" data-t="rsvp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle class="f" cx="12" cy="12" r="9.5"/><path class="k" d="M8.5 12l2.5 2.5 4.5-5"/></svg>회신</a>
+  <a href="#game" data-t="game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path class="f" d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M8 21h8M12 14v7M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>경기</a>
+  <a href="#today" data-t="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path class="f" d="M5 19.5V4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/><path class="k" d="M9.5 10l2 2 3.5-3.5"/></svg>핸드북</a>
+  <a href="#verse" data-t="verse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path class="f" d="M3 5h6a3 3 0 0 1 3 3v12a2.5 2.5 0 0 0-2.5-2.5H3z"/><path class="f" d="M21 5h-6a3 3 0 0 0-3 3v12a2.5 2.5 0 0 1 2.5-2.5H21z"/></svg>말씀암송</a>
+  <a href="#menu" data-t="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect class="f" x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect class="f" x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect class="f" x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect class="f" x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>메뉴</a>
 </nav>
 <div id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden></button></div>
 <div id="print"></div>

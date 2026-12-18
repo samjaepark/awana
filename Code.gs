@@ -305,9 +305,9 @@ function activeAwards_() {
 }
 
 /* ---------- 시트 도우미 ---------- */
-function book_() { return SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById('1DIyDNo-UQXtlLtRH7ShlnRmtD0FpIE2czIZEVVlMcfQ'); }
+var BOOK_; function book_() { return BOOK_ || (BOOK_ = SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById('1DIyDNo-UQXtlLtRH7ShlnRmtD0FpIE2czIZEVVlMcfQ')); }
 
-function ensureSheets_() {
+var ENSURED_; function ensureSheets_() { if (ENSURED_) return; ENSURED_ = true;
   var ss = book_();
   Object.keys(TABLES).forEach(function (k) {
     var t = TABLES[k];
@@ -319,8 +319,8 @@ function ensureSheets_() {
   });
 }
 
-function sheet_(k) {
-  var sh = book_().getSheetByName(TABLES[k].name);
+var SH_ = {}; function sheet_(k) {
+  var sh = SH_[k] || (SH_[k] = book_().getSheetByName(TABLES[k].name));
   if (!sh) { ensureSheets_(); sh = book_().getSheetByName(TABLES[k].name); }
   return sh;
 }
