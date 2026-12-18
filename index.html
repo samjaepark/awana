@@ -233,7 +233,7 @@ header .back{margin-left:-12px;margin-right:-4px}
 .awt tr.fhd th{font-size:11.5px;line-height:1.2;padding:6px 1px}
 .awt td.awk{font-size:12px;font-weight:700;border-right:1px solid var(--line)}.awt td.awn{text-align:left;padding-left:3px;font-size:13px;word-break:keep-all;overflow-wrap:anywhere}
 .awt td.z{color:#c3c9d3}.awc{background:none;border:0;padding:2px;font:inherit;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;gap:2px}
-.awd{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:14px;color:#fff;font-weight:800;font-size:15px;padding:0 5px}
+.awn2{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:14px;color:#fff;font-weight:800;font-size:15px;padding:0 5px}
 .gem{width:38px;height:33px;display:block}
 .gemt .gem{width:100%;max-width:26px;height:auto;aspect-ratio:32/28;margin:0 auto}.gemt .awc{width:100%;justify-content:center}.awc.gv{opacity:.3}.gemt td{padding:3px 0}.gemt tr.gh th{color:#fff;font-size:11px;padding:3px 0}.gemt tr.gh th:first-child{background:#fff}
 .bkh{display:flex;align-items:center;gap:6px;margin:14px 0 6px;font-size:14px}.bkh .gem{width:22px;height:19px;display:inline-block}
@@ -1147,7 +1147,7 @@ function awardTable(club){
       if (!my.length) return '<td class="z">·</td>';
       if (c === 'pin') return `<td class="pinc"><button class="awc ${gv}" data-aw="${s.id}|pin">${my.map(t => { const m = t.key.match(/\|M([KE])(\d+)$/), id = m ? m[1]+m[2] : '';
         return `<span class="pin">${PIN_IMG.has(id) ? `<img src="img/pins/${id}.webp" alt="" loading="lazy" decoding="async">` : '<i class="pinx"></i>'}<small>${esc(m ? (memList(m[1])[m[2]-1]||'') : t.detail)}</small></span>`; }).join('')}</button></td>`;
-      return `<td><button class="awc ${gv}" data-aw="${s.id}|${c}" aria-label="${esc(s.name)} ${esc(AWARD_NAME[c])} ${my.length}개">${GEM_CLR[c] ? gemSvg(c, my.length) : `<span class="awd" style="background:${AW_CLR[c]}">${my.length}</span>`}</button></td>`; }).join('');
+      return `<td><button class="awc ${gv}" data-aw="${s.id}|${c}" aria-label="${esc(s.name)} ${esc(AWARD_NAME[c])} ${my.length}개">${GEM_CLR[c] ? gemSvg(c, my.length) : `<span class="awn2" style="background:${AW_CLR[c]}">${my.length}</span>`}</button></td>`; }).join('');
     return `<tr><td class="awn"><a class="nmk" href="#student/${s.id}">${clsDot(s)}${esc(s.name)}</a></td>${tds}</tr>`; }).join('')).join('');
   return gemTables(club) + `<section class="p"><h2>${CLUBS[club]} <span class="muted">· 뺏지·메달·암송핀</span></h2>
     ${body ? `<div class="scroll"><table class="tbl awt"><tr class="fhd"><th>이름</th>${cols.map(([c,n]) => `<th class="${c==='pin'?'pinh':''}">${n}</th>`).join('')}</tr>${body}
