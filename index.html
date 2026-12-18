@@ -562,14 +562,25 @@ async function api(action, body){
   if (!j.ok){ if (j.relogin) logout(true); const e = new Error(j.error||'오류'); e.data = j; throw e; }
   return j;
 }
+let saveSeq = 0, savePending = 0;   // 불러오는 중에 저장한 것이 있으면 저장이 끝난 뒤 다시 불러오기 위해
 async function save(action, body){
-  busy(1);
-  try { return await api(action, body); }
-  catch(e){ toast('저장하지 못했습니다: '+e.message); await loadAll(); throw e; }
+  busy(1); saveSeq++; savePending++;
+  try { const r = await api(action, body); savePending--; return r; }
+  catch(e){ savePending--; toast('저장하지 못했습니다: '+e.message); await loadAll(); throw e; }
   finally { busy(-1); }
 }
+/* 빠른 시작: 지난번에 받은 기록을 이 휴대폰에 보관해 두었다가 앱을 열면 먼저 보여 주고, 그사이 최신 기록을 받아 바꿉니다. */
+const CACHE_KEY = () => 'awana.cache|' + API;
+function readCache(){ try { return JSON.parse(localStorage.getItem(CACHE_KEY()) || 'null'); } catch(e){ return null; } }
+function writeCache(j){ try { localStorage.setItem(CACHE_KEY(), JSON.stringify(j)); } catch(e){ try { localStorage.removeItem(CACHE_KEY()); } catch(_){} } }
+function clearCache(){ Object.keys(localStorage).filter(k => k.startsWith('awana.cache|')).forEach(k => localStorage.removeItem(k)); }
 async function loadAll(){
-  const j = await api('load');
+  const seq = saveSeq, j = await api('load');
+  if (seq !== saveSeq || savePending){ while (savePending) await new Promise(r => setTimeout(r, 300)); return loadAll(); }   // 불러오는 동안 저장한 것이 있으면 저장이 끝난 뒤 한 번 더
+  writeCache(j);
+  applyData(j); render(S.fromCache); S.fromCache = false;
+}
+function applyData(j){
   S.role = j.role; localStorage.setItem('awana.role', j.role);
   S.students = j.students; S.awards = j.awards; S.items = j.items; S.stock = j.stock; S.settings = j.settings||{};
   S.rec = new Map(j.records.map(r => [r[0]+'|'+r[1]+'|'+r[2], r[3]]));
@@ -583,7 +594,6 @@ async function loadAll(){
   S.photos = (j.photos||[]).map(r => ({id:r[0], date:r[1], caption:r[2], thumb:r[3], full:r[4], by:r[5]})).filter(p => !String(p.caption).startsWith('about:'));   // 어와나 소개 그림은 사진첩에서 뺌
   S.scores = new Map((j.scores||[]).map(r => [r.slice(0,4).join('|'), r[4]]));
   S.loaded = true;
-  render();
 }
 
 /* ===== 8. 공통 UI ===== */
@@ -1094,7 +1104,7 @@ function rsvpText(date, k){
   const rc = list.filter(s => S.recite.get(date+'|'+s.id));
   rc.forEach((s,i) => L.push(`${i+1}.${s.name} /${S.recite.get(date+'|'+s.id)}`));
   L.push(`${rc.length+1}.`);
-  if (m) L.push('', '공지 보기: '+noticeLink(m.id));
+  L.push('', '참석 회신 입력: ' + location.href.split('#')[0] + '#rsvp/' + encodeURIComponent(k) + '/' + date);
   return L.join('\n');
 }
 function rsvpCount(mid, list){
@@ -1853,7 +1863,7 @@ const ttBooks = () => `<div class="bks"><div class="bk-sz"><span class="bk-cap">
   <div class="bk-clubs"><div class="bk-club"><span class="bk-cap">3–4학년</span><b>어드벤처 클럽</b><div class="bk-row">${BK('adv1','어드벤처 1권')}${BK('adv2','어드벤처 2권')}</div></div>
   <div class="bk-club"><span class="bk-cap">5–6학년</span><b>챌린지 클럽</b><div class="bk-row">${BK('ch1','챌린지 1권')}${BK('ch2','챌린지 2권')}</div></div></div></div>`;
 const AIMG = (n, alt, cls) => { const ov = aboutOv(n), ed = U.ed === 'about' && isAdmin();
-  return `<div class="aimg ${cls||''}"><button class="aimgb" data-zoom="${n}" data-alt="${esc(alt)}" aria-label="${esc(alt)} 크게 보기"><img ${ov?`data-aimg="${n}" src="${thumbs.get(ov.full)||''}"`:`src="img/about/a${String(n).padStart(2,'0')}.png"`} alt="${esc(alt)}" loading="lazy"></button>
+  return `<div class="aimg ${cls||''}"><button class="aimgb" data-zoom="${n}" data-alt="${esc(alt)}" aria-label="${esc(alt)} 크게 보기"><img loading="lazy" decoding="async" ${ov?`data-aimg="${n}" src="${thumbs.get(ov.full)||''}"`:`src="img/about/a${String(n).padStart(2,'0')}.png"`} alt="${esc(alt)}" loading="lazy"></button>
     ${ed?`<div class="aed"><button class="btn sm" data-aact="swap|${n}">교체</button><button class="btn sm" data-aact="crop|${n}">자르기</button>${ov?`<button class="btn sm" data-aact="reset|${n}">원래대로</button>`:''}</div>`:''}</div>`; };
 const NUMC = ['#9aae3c','#7f9cc0','#e8b53f','#e08a22','#cf6e62','#9a9a9a'];
 const numCards = list => `<ol class="ncards">${list.map((t,i) => `<li><span class="nc" style="background:${NUMC[i%6]}">${String(i+1).padStart(2,'0')}</span><p>${esc(t)}</p></li>`).join('')}</ol>`;
@@ -2289,7 +2299,7 @@ async function loggedIn(j, by){
 }
 function logout(silent){
   S.token = ''; S.role = ''; S.loaded = false;
-  localStorage.removeItem('awana.tok'); localStorage.removeItem('awana.role');
+  localStorage.removeItem('awana.tok'); localStorage.removeItem('awana.role'); clearCache();
   if (!silent) toast('로그아웃했습니다');
   viewLogin();
 }
@@ -2552,7 +2562,7 @@ function render(keepScroll){
   switch(p){
     case 'cal': html = viewCal(); break;
     case 'about': html = viewAbout(); setTimeout(fitVerse); Promise.all([document.fonts.load('700 30px "Gowun Batang"','부끄러울'), document.fonts.load('italic 700 20px "Gowun Batang"','Approved')]).then(fitVerse, fitVerse); break;
-    case 'rsvp': html = viewRsvp(); break;
+    case 'rsvp': if (arg){ const [ak, ad] = decodeURIComponent(location.hash.slice(1)).split('/').slice(1); if (ALL_CLS.includes(ak)) U.cls = ak; if (/^\d{4}-\d{2}-\d{2}$/.test(ad||'')) U.rDate = ad; history.replaceState(null, '', '#rsvp'); } html = viewRsvp(); break;
     case 'coachatt': html = viewCoachAtt(); break;
     case 'hand': html = viewHand(); break;
     case 'students': html = viewStudents(); break;
@@ -2781,9 +2791,12 @@ $('#view').addEventListener('input', e => {
 async function start(){
   if (publicId()) return renderPublic(publicId());
   if (!S.token) return viewLogin();
-  $('#view').innerHTML = '<div class="login"><p class="muted">기록을 불러오는 중…</p></div>';
+  const c = readCache();
+  if (c){ try { applyData(c); S.fromCache = true; render(); } catch(e){ S.fromCache = false; } }
+  if (!S.fromCache) $('#view').innerHTML = '<div class="login"><p class="muted">기록을 불러오는 중…</p></div>';
   try { await loadAll(); }
-  catch(e){ if (S.token) $('#view').innerHTML = `<div class="login"><p class="err">${esc(e.message)}</p><button class="btn" onclick="start()">다시 시도</button></div>`; }
+  catch(e){ if (S.fromCache){ S.fromCache = false; toast('최신 기록을 받지 못했습니다. 지난번 기록을 보여 줍니다: ' + e.message); return; }
+    if (S.token) $('#view').innerHTML = `<div class="login"><p class="err">${esc(e.message)}</p><button class="btn" onclick="start()">다시 시도</button></div>`; }
 }
 start();
 </script>
