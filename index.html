@@ -223,6 +223,11 @@ header .back{margin-left:-12px;margin-right:-4px}
 .tbl.sum td.nm{white-space:nowrap;font-weight:400}
 .tbl.sumc th,.tbl.sumc td{padding-left:2px;padding-right:2px}.tbl.sumc tr>:first-child{width:17%}.tbl.sumc td.cb{font-size:11px;color:#8a94a3;font-weight:400}.tbl.sumc td.co{background:#f7f9fc}.tbl.sumc td.co span{font-size:11px;color:#9aa3af}.tbl.sumc tr.c2 td{border-top-color:#eef1f5}.tbl.sumc tr.c1 td{border-top:1px solid #cfd8e3}.ftb .ftot{display:inline-flex;align-items:center;gap:5px}.rkp{flex:0 0 auto;min-width:30px;padding:1px 0;border-radius:99px;font-size:10.5px;font-weight:700;letter-spacing:-.2px;color:#9aa3af;text-align:center}.rkp.r1{background:#fff0bf;color:#9a6f00}.rkp.r2{background:#e9edf3;color:#5b6778}
 .tbl tr.fhd th{background:#e3ebf8;color:var(--navy);font-weight:700;border-bottom:2px solid #b9cbe8}
+.rdb{display:inline-block;padding:3px 12px;border-radius:99px;color:#fff;font-size:15px;background:var(--navy)}
+.rd2 .rdb{background:#6a4bb5}.rd3 .rdb{background:#0f7f6e}
+.rd2 .tbl tr.fhd th{background:#ece6f8;color:#4a3390;border-bottom-color:#cbbdec}.rd3 .tbl tr.fhd th{background:#ddf2ee;color:#0b5e52;border-bottom-color:#a9dbd2}
+.rd2 .tbl tr:last-child th{background:#f5f1fc}.rd3 .tbl tr:last-child th{background:#eef8f6}
+.nmk{display:inline-flex;align-items:center;gap:5px;color:inherit;text-decoration:none;font-weight:600}.nmk svg{flex:0 0 auto;width:18px;height:18px;color:var(--navy)}
 .tbl tr.fr1 td,.tbl tr.fr1 th{background:#fff4cc}.tbl tr.fr2 td,.tbl tr.fr2 th{background:#eef1f6}
 .medal{display:inline-flex;width:24px;height:24px;border-radius:50%;align-items:center;justify-content:center;font-weight:800;color:#fff}.medal.g{background:#e0a800}.medal.s{background:#8c99ad}.calg .sat,.calg .sat b{color:#2457a8}
 .calg .emp{background:#fafbfc}
@@ -257,6 +262,7 @@ nav a{position:relative}
 .fld span{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
 .fld input,.fld select,.fld textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;background:#fff;font:inherit}
 .fld textarea{min-height:96px;resize:vertical}
+.fld textarea.tall{min-height:240px;line-height:1.6;font-size:16px}
 .ntext{font-family:inherit;white-space:pre-wrap;word-break:break-all;background:var(--bg);border-radius:var(--r);padding:12px;font-size:15px;margin:0}
 .uni{min-width:52px;height:44px;border-radius:var(--r);border:1px dashed #aeb8c6;background:#fff;font-size:13px;font-weight:700;margin-left:4px}
 .uni.on{border:1px solid var(--blue);background:var(--blue);color:#fff}
@@ -701,7 +707,7 @@ function viewToday(){
   return `<section class="p">
     <h2>핸드북 기록</h2>
     <div class="lab" style="margin-top:0">반</div>${clsChips(U.cls,'data-cls')}
-    <p class="muted small" style="margin:6px 0 0">아래 현황표에서 어린이 이름을 누르면 학생 카드로 들어갑니다. 카드에서 통과한 칸을 누르면 오늘 날짜가 기록됩니다.</p>
+    <p class="muted small" style="margin:6px 0 0">아래 현황표에서 어린이 이름(카드 아이콘)을 누르면 학생 카드로 들어갑니다. 카드에서 통과한 칸을 누르면 오늘 날짜가 기록됩니다.</p>
   </section>
   <section class="p"><h2>${clsLabel(U.cls)} 핸드북 현황</h2>
     <p class="muted small" style="margin:0 0 6px">현재 핸드북 기준 통과한 칸 수입니다. 진할수록 많이 마쳤습니다.</p>
@@ -1062,12 +1068,16 @@ async function shareText(text){
 const noticeLink = id => location.href.split('#')[0] + '#n/' + id;
 const lines = s => String(s||'').split('\n').map(x => x.trim()).filter(Boolean);
 const ORD = ['첫','두','세','네','다섯','여섯','일곱','여덟','아홉','열'];
-const ordinal = n => (n <= 10 ? ORD[n-1] : n) + '번째';
+const ordinal = n => n >= 1 && n <= 50 ? ORD50[n-1] : n + '번째';
 function kDate(s){ const p = s.split('-'); return `${p[0]}년 ${+p[1]}월${+p[2]}일`; }
 const dowOf = s => '일월화수목금토'[new Date(s+'T00:00').getDay()];
 const meeting = id => S.meetings.find(m => m.id === id);
 
 /* ===== 15-2. 화면: 모임 (공지 · 반 참석 회신 · 암송핀) ===== */
+/* 몇 번째 모임: 첫번째 ~ 쉰번째 */
+const ORD50 = (() => { const u = ['','한','두','세','네','다섯','여섯','일곱','여덟','아홉'], t = ['','열','스물','서른','마흔','쉰'];
+  return rng(1,50).map(n => { const a = Math.floor(n/10), b = n%10; if (n === 1) return '첫번째'; if (n === 20) return '스무번째';
+    return (t[a]||'') + (b ? u[b] : '') + '번째'; }); })();
 /* 계절별 준비물·안내 (여름 6~8월, 겨울 12~2월) */
 const SEASON = {
   summer:{items:['텀블러(개인물통)','모자','썬크림'], notes:['햇볕이 강하니 썬크림 바르고 모자 등 챙겨주세요.','종이컵 사용을 줄이고자 하오니 텀블러(개인물통)를 꼭 챙겨주시고 더위 많이 타는 친구는 얼음도 넣어주세요.']},
@@ -1159,11 +1169,11 @@ function meetForm(m){
   const base = m ? Object.assign({}, m) : Object.assign({}, MEET_DEF, seasonDefaults(sun), {place:prev.place||'', time:prev.time||MEET_DEF.time, intro:prev.intro||MEET_DEF.intro, outro:prev.outro||MEET_DEF.outro, date:sun, no:'', deadline:''});
   const d = dlg(`<h2>${m?'공지 고치기':'새 공지 만들기'}</h2>
     <label class="fld"><span>모임 날짜</span><input type="date" id="mD" value="${base.date}" ${m?'disabled':''}></label>
-    <label class="fld"><span>몇 번째 모임</span><input id="mN" value="${esc(base.no)}" placeholder="세번째"></label>
+    <label class="fld"><span>몇 번째 모임</span><select id="mN"><option value="">고르세요</option>${(ORD50.includes(base.no)||!base.no?ORD50:[base.no,...ORD50]).map(o => `<option ${o===base.no?'selected':''}>${esc(o)}</option>`).join('')}</select></label>
     <label class="fld"><span>모임장소</span><input id="mP" value="${esc(base.place)}" placeholder="신관5층 옥상"></label>
     <label class="fld"><span>모임시간</span><input id="mT" value="${esc(base.time)}"></label>
-    <label class="fld"><span>준비물 (한 줄에 하나)</span><textarea id="mI">${esc(base.items)}</textarea></label>
-    <label class="fld"><span>안내 문구 (한 줄에 하나, 앞에 *가 붙습니다)</span><textarea id="mO">${esc(base.notes)}</textarea></label>
+    <label class="fld"><span>준비물 (한 줄에 하나)</span><textarea id="mI" class="tall">${esc(base.items)}</textarea></label>
+    <label class="fld"><span>안내 문구 (한 줄에 하나, 앞에 *가 붙습니다)</span><textarea id="mO" class="tall">${esc(base.notes)}</textarea></label>
     <button type="button" class="btn" id="mXo" aria-expanded="false">안내 문구 예시 50가지 고르기 ▾</button>
     <div id="mXl" hidden style="max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px;margin-top:6px"><p class="muted small" style="margin:0 0 4px">누르면 안내 문구 칸 맨 아래에 한 줄 추가됩니다. 추가한 뒤 칸에서 고쳐 쓸 수 있습니다.</p>${NOTE_EX.map((n,i) => `<button type="button" class="btn" data-nx="${i}" style="display:block;width:100%;text-align:left;margin:0 0 4px;min-height:40px;font-size:14px">${i+1}. ${esc(n)}</button>`).join('')}</div>
     <label class="fld"><span>참석 회신 마감일 (간식 준비)</span><input type="date" id="mL" value="${base.deadline}"></label>
@@ -1180,6 +1190,7 @@ function meetForm(m){
     const z = seasonDefaults(v); d.querySelector('#mI').value = z.items; d.querySelector('#mO').value = z.notes;
   };
   d.querySelector('#mD').onchange = auto; auto();
+  d.querySelectorAll('textarea.tall').forEach(t => t.addEventListener('focus', () => setTimeout(() => t.scrollIntoView({block:'start', behavior:'smooth'}), 300)));
   d.querySelector('#mXo').onclick = () => { const l = d.querySelector('#mXl'), b = d.querySelector('#mXo'); l.hidden = !l.hidden; b.setAttribute('aria-expanded', String(!l.hidden)); b.textContent = '안내 문구 예시 50가지 ' + (l.hidden ? '고르기 ▾' : '닫기 ▴'); };
   d.querySelectorAll('[data-nx]').forEach(b => b.onclick = () => { const ta = d.querySelector('#mO'), v = ta.value.replace(/\s+$/,''); ta.value = (v ? v + '\n' : '') + NOTE_EX[+b.dataset.nx]; toast('안내 문구에 추가했습니다'); });
   d.querySelector('#mG').onchange = e => { const i = e.target.value; if (i !== '') d.querySelector('#mA').value = '(해)(해)(해)\n' + GREETS[+i]; };
@@ -1394,7 +1405,7 @@ function gameDetail(gi){
     return `<td style="padding:2px"><button class="sc ${isRank(typ)&&rankList(v).includes(1)?'r1':''} ${p<0?'neg':''}" data-sc="${esc(row)}|${t}|${typ}">${txt||'<span class="scz">·</span>'}</button></td>`; };
   const th = `<tr class="fhd"><th style="width:30%">항목</th>${CLASSES.map(t => `<th class="k-${t}">${t}</th>`).join('')}</tr>`;
   const rounds = rng(1, rn).map(n => { const rr = roundRow(base, n), only = row => row === rr || new RegExp('^(cheer|five|special)@').test(row) && row.endsWith('@'+base+'#'+n);
-    return `<section class="p"><h3 style="margin-top:0">${n}경기</h3><div class="scroll"><table class="tbl eq">${th}
+    return `<section class="p rd rd${(n-1)%3+1}"><h3 style="margin-top:0"><span class="rdb">${n}경기</span></h3><div class="scroll"><table class="tbl eq">${th}
       <tr><td class="nm lbl">경기 결과${type==='indiv'?' <span class="tag">개인</span>':''}</td>${CLASSES.map(t => cell(rr, t, type)).join('')}</tr>
       ${EXTRA.map(([f,l,typ]) => `<tr><td class="nm lbl">${l}</td>${CLASSES.map(t => cell(exRow(f,base,n), t, typ)).join('')}</tr>`).join('')}
       <tr><th>${n}경기 합계</th>${CLASSES.map(t => `<th>${gamePts(date,club,t,only).toLocaleString()}</th>`).join('')}</tr></table></div></section>`; }).join('');
@@ -2224,7 +2235,7 @@ function bulkDlg(kind){
 function progTable(k){
   const club = k.split('-')[0], list = clsStudents(k);
   if (!list.length) return '<div class="empty">이 반에 등록된 학생이 없습니다.</div>';
-  const nm = st => `<td class="nm"><a href="#student/${st.id}" style="color:inherit">${esc(st.name)}</a></td>`;
+  const nm = st => `<td class="nm"><a class="nmk" href="#student/${st.id}" aria-label="${esc(st.name)} 학생 카드 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 17c.6-1.8 2-2.8 3.5-2.8s2.9 1 3.5 2.8M15 10h3M15 14h3"/></svg>${esc(st.name)}</a></td>`;
   if (club === 'SP') return `<div class="scroll"><table class="tbl"><thead><tr><th>이름</th><th>핸드북</th><th>입단</th><th>승급</th><th>빨강</th><th>초록</th><th>복습</th><th>워크북</th></tr></thead><tbody>${list.map(st => {
       const b = curBook(st), sp = BOOKS[b].kind === 'sp', cnt = cells => sp ? doneCount(st.id,b,cells) : 0;
       const cols = [[doneCount(st.id,'SPE',E_CELLS),6],[cnt(P_CELLS),8],[cnt(GEM('R')),16],[cnt(GEM('G')),16],[sp?cnt(RV[b].map(t=>'V'+t)):0, sp?RV[b].length:1],[cnt(rng(1,4).flatMap(WB_CELLS)),20]];
