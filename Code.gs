@@ -34,7 +34,9 @@ var TABLES = {
   scores:     { name: '체육점수', cols: ['ts','date','club','row','team','value','by'],
                 head: ['기록시각','주일','클럽','항목','팀','값','입력코치'] },
   handed:     { name: '전달확인', cols: ['ts','aid','on','by'],
-                head: ['기록시각','지급ID','실물전달(1=받음)','확인코치'] }
+                head: ['기록시각','지급ID','실물전달(1=받음)','확인코치'] },
+  orders:     { name: '티·워크북주문', cols: ['ts','sem','kind','sid','value','by'],
+                head: ['기록시각','학기','구분(tee=티, wb=워크북)','학생·코치ID','고른 것(비면 취소)','입력코치'] }
 };
 
 var ADMIN_ONLY = { students: 1, items: 1, settings: 1, photoDel: 1, student: 1, award: 1, awardCancel: 1, item: 1, stock: 1, setting: 1, password: 1 };
@@ -136,6 +138,13 @@ function handle_(req) {
     }
     if (a === 'carry') {
       append_('carry', (req.items || []).map(function (it) { return [now, s_(it.sid), s_(it.date), it.on ? '1' : '', by]; }));
+      return { ok: true };
+    }
+    if (a === 'order') { // 학기 초 티 사이즈·워크북 고르기 (일반 코치도 가능)
+      append_('orders', (req.items || []).map(function (it) {
+        if (['tee','wb'].indexOf(it.kind) < 0 || !/^\d{4}-[12]$/.test(String(it.sem || '')) || !it.sid) throw new Error('주문 내용 오류');
+        return [now, s_(it.sem), s_(it.kind), s_(it.sid), s_(it.value), by];
+      }));
       return { ok: true };
     }
     if (a === 'score') {
@@ -268,6 +277,7 @@ function load_(role) {
     rsvp: latest_('rsvp', ['mid','sid'], 'status').map(function (r) { return [r.mid, r.sid, r.status, r.reason]; }),
     recite: latest_('recite', ['mid','sid'], 'verse').map(function (r) { return [r.mid, r.sid, r.verse]; }),
     uniform: latest_('uniform', ['sid','date'], 'on').map(function (r) { return [r.sid, r.date]; }),
+    orders: latest_('orders', ['sem','kind','sid'], 'value').map(function (r) { return [r.sem, r.kind, r.sid, r.value]; }),
     photos: latest_('photos', ['id'], 'on').map(function (r) { return [r.id, r.date, r.caption, r.thumb, r.full, r.by]; }),
     carry: latest_('carry', ['sid','date'], 'on').map(function (r) { return [r.sid, r.date]; }),
     scores: latest_('scores', ['date','club','row','team'], 'value').map(function (r) { return [r.date, r.club, r.row, r.team, r.value]; })
