@@ -239,7 +239,7 @@ header .back{margin-left:-12px;margin-right:-4px}
 .gemt .gem{width:100%;max-width:26px;height:auto;aspect-ratio:32/28;margin:0 auto}.gemt .awc{width:100%;justify-content:center}.awc.gv{opacity:.3}.gemt td{padding:3px 0}.gemt tr.gh th{color:#fff;font-size:11px;padding:3px 0}.gemt tr.gh th:first-child{background:#fff}
 .bkh{display:flex;align-items:center;gap:6px;margin:14px 0 6px;font-size:14px}.bkh .gem{width:22px;height:19px;display:inline-block}
 .hpic{object-fit:contain}.hline{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-top:0;font-size:14px}.hline .hpic{width:44px;height:32px}.hline .short{color:var(--red);font-weight:700}.hline .awc{font-size:14px;text-decoration:underline;min-height:36px}
-.stg tr.pic td img.hpic{width:44px;height:34px}.stg tr.pic td:has(.wg){padding-left:0;padding-right:0}.stg tr.pic td img.hpic.wg{width:61.6px;max-width:100%}.stg tr.pic td img.bk{height:38px}.stg tr.pic td img.wide{width:54px}
+.stg tr.pic td img.hpic{width:44px;height:34px}.stg tr.pic td:has(.wg){padding-left:0;padding-right:0}.stg tr.pic td img.hpic.wg{width:61.6px;max-width:100%}.stg tr.pic td img.bk{height:38px}.stg tr.pic td img.wide{width:54px}.stg tr.pic td{position:relative}.stg .pno{position:absolute;left:3px;top:2px;font-size:11px;line-height:1.2;font-weight:700;color:var(--sub)}.stg .pb{font-style:normal;white-space:nowrap;letter-spacing:-.03em}.stg .pb.s{font-size:10.5px;letter-spacing:-.04em}
 .bkb{display:inline-block;padding:3px 12px;border-radius:99px;color:#fff;font-size:13px}
 .awt tr:first-child th:first-child{width:24%}.awt .awn{overflow:hidden}.awt .awn .nmk{white-space:nowrap;font-size:13px;gap:3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:flex}
 .tct{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center;font-size:14px}
@@ -483,8 +483,8 @@ const RV = {
 Object.keys(RV).forEach(k => RV[k] = RV[k].split(' '));
 /* 2026 어와나 암송 말씀 카드 (구절 제목만, 설정에서 바꿀 수 있음) */
 const MEM_DEF = {
-  K:['시편 1편','시편 23편','시편 100편','고린도전서 13장','출애굽기 20:3~17','빌립보서 4:1~13','로마서 6:1~13','에베소서 2:1~13','잠언 3:1~13','요한복음 10:1~15','이사야 53장','에베소서 6:10~19','시편 34편','요한1서 4:7~21','시편 62:1~12','히브리서 11장','마가복음 1:1~28','마태복음 6:9~13','베드로전서 1:13~25','갈라디아서 2:11~21','고린도전서 15:1~11','마태복음 5:13~26','로마서 8:1~17','로마서 8:18~39','요한복음 5:19~30','이사야 40:1~8','요한복음 14:16~31','마태복음 5:3~12','에베소서 5:1~14','에베소서 5:15~21','신명기 30:8~20','복음의 수레바퀴'],
-  E:['Psalms 1','Psalms 23','Psalms 100','Matthew 5:3~12','1 Corinthians 13','Matthew 6:9~13','1 John 4:7~21','Matthew 18:1~10','Hebrews 11','Mark 1:1~15','1 Peter 1:13~25','Galatians 2:11~21','John 5:19~30','Matthew 5:13~26','Romans 8:1~17','Romans 8:18~39','John 14:16~31','Ephesians 5:1~14','Ephesians 5:15~21','Isaiah 40:1~8','1 Corinthians 15:1~11','Deuteronomy 30:8~20']
+  K:['시편 1편','시편 23편','시편 100편','고린도전서 13장','출애굽기 20:3~17','빌립보서 4:1~13','로마서 6:1~13','에베소서 2:1~13','잠언 3:1~13','요한복음 10:1~15','이사야 53장','에베소서 6:10~19','시편 34편','요한1서 4:7~21','시편 62:1~12','히브리서 11장','마가복음 1:1~28','마태복음 6:9~13','베드로전서 1:13~25','갈라디아서 2:11~21','고린도전서 15:1~11','마태복음 5:13~26','로마서 8:1~17','로마서 8:18~39','요한복음 5:19~30','이사야 40:1~8','요한복음 14:16~31','마태복음 5:3~12','에베소서 5:1~14','에베소서 5:15~21','신명기 30:8~20','복음의 수레바퀴','요한복음 14:1~15'],
+  E:['Psalms 1','Psalms 23','Psalms 100','Matthew 5:3~12','1 Corinthians 13','Matthew 6:9~13','1 John 4:7~21','Matthew 18:1~10','Hebrews 11:1~22','Mark 1:1~15','1 Peter 1:13~25','Galatians 2:11~21','John 5:19~30','Matthew 5:13~26','Romans 8:1~17','Romans 8:18~39','John 14:16~31','Ephesians 5:1~14','Ephesians 5:15~21','Isaiah 40:1~8','1 Corinthians 15:1~11','Deuteronomy 30:8~20','John 14:1~15']
 };
 const memList = L => ((typeof S !== 'undefined' && S.settings.memory) || {})[L] || MEM_DEF[L];
 const memCells = L => memList(L).map((_,i) => 'M'+L+(i+1));
@@ -594,7 +594,7 @@ function stockOf(itemId){
   return n;
 }
 /* 예전 이름으로 등록된 물품은 같은 물품(재고 그대로)으로 새 이름만 보이게 함 */
-const ITEM_RENAME = {'핸드북 완성 메달':'스팍스 1st 완성 메달', '스팍스 Start Zone 워크북':'스팍스 입단과정 Flight', '코치복 XXL':'코치복 2XL'};
+const ITEM_RENAME = {'핸드북 완성 메달':'스팍스 1st 완성 메달', '스팍스 Start Zone 워크북':'스팍스 입단과정 Flight', '코치복 XXL':'코치복 2XL', '핀 · 영어 9. Hebrews 11':'핀 · 영어 9. Hebrews 11:1~22'};
 const renameItems = l => l.map(i => { const n = ITEM_RENAME[i.name]; return n && !l.some(x => x.name === n && x.active !== '0') ? Object.assign({}, i, {name:n}) : i; });
 const itemName = id => (S.items.find(i => i.id === id)||{}).name || (String(id||'').startsWith('new:') ? id.slice(4) : '');
 function awardCfg(type){ const c = Object.assign({name:AWARD_NAME[type], itemId:'', qty:1}, (S.settings.awards||{})[type]||{}); if (type === 'gem_tt' && c.name === 'T&T 보석') c.name = AWARD_NAME[type]; return c; }
@@ -1275,19 +1275,20 @@ function stockGrid(items, pinOf){
   const cell = (i, size) => { if (!i) return null; const pc = pinOf[i.id], n = stockOf(i.id), o = out.get(i.id)||0, lf = left.get(i.id)||0;
     const nm = size ? sizeOf(i.name)[1] : pc ? i.name.replace(/^핀\s*·\s*/, '').replace(/^(한글|영어)\s*/, '') : i.cat === '워크북' ? i.name.replace(/ 워크북$/, '') : kindCat(i.name) ? shortKind(i.name) : i.name;
     const wk1 = i.cat === '워크북' && Object.keys(WB_HEAD).find(k => WB_NAME(k) === i.name);   // 좁은 칸에서 잘리지 않게 줄인 이름
-    return {h: wk1 ? WB_HEAD[wk1] : teachOf(i.name) ? teachOf(i.name)[2] : /^스카이스토머 (날개|승급표식)$/.test(i.name) ? '스카이<wbr>스토머' : '', i, pc, n, o, short: n < lf || n <= 0, nm}; };
+    const pl = pc && nm.match(/^(\d+)\.\s*(.+?)(?:\s+(\d\S*))?$/);   // 암송핀: 번호 · 책 이름 · 장절
+    return {no: pl ? pl[1] : '', h: pl && !pl[3] ? esc(pl[2]) : pl ? `<em class="pb${pl[2].length > 9 ? ' s' : ''}">${esc(pl[2])}</em><br>${esc(pl[3])}` : wk1 ? WB_HEAD[wk1] : teachOf(i.name) ? teachOf(i.name)[2] : /^스카이스토머 (날개|승급표식)$/.test(i.name) ? '스카이<wbr>스토머' : '', i, pc, n, o, short: n < lf || n <= 0, nm}; };
   const J = t => `<span class="jl">${[...t.replace(/\s/g,'')].map(c => `<i>${c}</i>`).join('')}</span>`;
   const tbl = (cs, per, size) => { while (cs.length < per) cs.push(null);
     const tap = c => c && isAdmin() ? ` data-stock="${c.i.id}" role="button" aria-label="${esc(c.i.name)} 입고·조정"` : '';
     return `<table class="stg${size?' sz':''}">
-      ${size ? '' : `<tr class="pic"><th></th>${cs.map(c => c ? `<td${tap(c)}>${itemPic(c.i, c.pc)}</td>` : '<td class="e"></td>').join('')}</tr>`}
+      ${size ? '' : `<tr class="pic"><th></th>${cs.map(c => c ? `<td${tap(c)}>${c.no ? `<b class="pno">${c.no}</b>` : ''}${itemPic(c.i, c.pc)}</td>` : '<td class="e"></td>').join('')}</tr>`}
       <tr class="nm"><th>${J(size?'사이즈':'물품')}</th>${cs.map(c => c ? `<td${tap(c)}><span>${c.h || esc(c.nm)}</span></td>` : '<td class="e"></td>').join('')}</tr>
       <tr class="out"><th>${J('이번 주')}</th>${cs.map(c => c ? `<td>${c.o}</td>` : '<td class="e"></td>').join('')}</tr>
       <tr class="stk-r"><th>${J('재고')}</th>${cs.map(c => c ? `<td class="${c.short?'short':''}">${c.n}</td>` : '<td class="e"></td>').join('')}</tr></table>`; };
   return `<p class="muted small" style="margin:0 0 4px">이번 주 = ${md(wk)} 주에 달성해 나가는 수량 (현황판에서 주를 바꿀 수 있습니다). 재고가 모자라면 빨갛게 표시됩니다.${isAdmin()?' 그림이나 이름을 누르면 입고·조정합니다.':''}<br>단복·코치복·워크북의 이번 주 = ${semLabel(ordLast())} <a href="#tee">티 주문</a>·<a href="#workbook">워크북 주문</a>에서 고른 누계입니다.</p>`
     + groups.map(([title, its, per, size]) => { const cs = its.map(i => cell(i, size)), chunks = [];
       for (let k = 0; k < cs.length; k += per) chunks.push(tbl(cs.slice(k, k+per), per, size));
-      return `<div class="stgh">${title === UNI_NAME.TT ? POLO : ''}${esc(title)}</div>${chunks.join('')}`; }).join('');
+      return `<div class="stgh">${title === UNI_NAME.TT ? POLO : title === UNI_NAME.SP ? VEST : ''}${esc(title)}</div>${chunks.join('')}`; }).join('');
 }
 function weekTargets(st){ const wk = weekOf(U.awWeek || lastSunday()); return targetsOf(st).filter(t => t.date && weekOf(t.date) === wk); }
 function gemTables(club){
@@ -1314,7 +1315,7 @@ function gemTables(club){
 }
 const AW_CLR = {entry:'#5b6778', rank:'#2457a8', review:'#8a63c9', workbook:'#e08a1e', silver:'#8f9aa8', gold:'#c99400', seal:'#128a6b', complete:'#16202e'};
 const GEM_CLR = {gem_red:['#e8434a','#a51f26'], gem_green:['#35b463','#1c7a3f'], gem_tt:['#e5352b','#a81d16']};
-const PIN_IMG = new Set([...rng(1,32).map(n => 'K'+n), ...rng(1,22).map(n => 'E'+n)]);   // img/pins 폴더에 그림이 있는 구절 (한국어와나 쇼핑몰 사진)
+const PIN_IMG = new Set([...rng(1,33).map(n => 'K'+n), ...rng(1,23).map(n => 'E'+n)]);   // img/pins 폴더에 그림이 있는 구절 (한국어와나 쇼핑몰 사진)
 function gemSvg(type, n, c){
   const [a,b] = c || GEM_CLR[type];
   if (type === 'gem_tt') return `<svg class="gem" viewBox="0 0 32 28" aria-hidden="true"><circle cx="16" cy="14" r="12.5" fill="${a}" stroke="${b}" stroke-width="1.5"/><path d="M16 6.500l2.300 4.700 5.200.700-3.800 3.600.900 5.100-4.600-2.400-4.600 2.400.900-5.100-3.800-3.600 5.200-.700z" fill="#fff" fill-opacity=".92"/></svg>`;   // 티엔티 성취씰 (둥근 스티커)
@@ -1407,6 +1408,8 @@ async function seedPins(){
 /* 기본 물품: 골라서 추가 (수량은 처음 재고). 목록에 없는 것은 아래 빈칸에 직접 씁니다 */
 /* 단복 티셔츠 사이즈 (클럽별). 실제 사이즈가 다르면 여기만 고치면 됩니다 */
 const UNI_SIZES = {SP:['S','M','L','XL','2XL','3XL'], TT:['S','M','L','XL','2XL','3XL']};   // 한국어와나 단복 사이즈 (2XL = XXL, 3XL = XXXL)
+/* 스팍스 빨간 조끼 그림 */
+const VEST = '<svg viewBox="0 0 34 32" width="26" height="24" aria-hidden="true" style="vertical-align:-7px;margin-right:4px"><path d="M11.500 3L7 5c1 4.500.2 7.500-1.500 10V29h23V15C26.800 12.500 26 9.500 27 5l-4.500-2L17 14z" fill="#d8232e" stroke="#8f8a8a" stroke-width="1.500" stroke-linejoin="round"/><path d="M17 14v15" stroke="#b9b4b4" stroke-width="1.800"/><circle cx="19.800" cy="19" r="1" fill="#fff"/><circle cx="19.800" cy="24" r="1" fill="#fff"/><circle cx="23.800" cy="13" r="2.300" fill="#f6c21c"/><path d="M8.500 13.500h5" stroke="#2e9e4f" stroke-width="2.200" stroke-linecap="round"/></svg>';
 /* 티엔티 초록 유니폼 그림 */
 const POLO = '<svg viewBox="0 0 34 32" width="26" height="24" aria-hidden="true" style="vertical-align:-7px;margin-right:4px"><path d="M11 4l-8 4.500 3 7.500 3.500-1.500V29h15V14.500L28 16l3-7.500L23 4l-6 3z" fill="#128a6b" stroke="#0c5f4a" stroke-width="1.200" stroke-linejoin="round"/><path d="M11 4l6 7 6-7-6 2z" fill="#16213f"/><path d="M17 11v6" stroke="#0c5f4a" stroke-width="1.200"/><path d="M4.200 12l1.800 4 3.500-1.500M29.800 12L28 16l-3.500-1.500" fill="none" stroke="#16213f" stroke-width="1.800"/></svg>';
 const UNI_NAME = {SP:'스팍스 단복 티셔츠', TT:'티엔티 단복 티셔츠'};
