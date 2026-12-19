@@ -113,7 +113,7 @@ h3{font-size:16px;margin:14px 0 8px}
 .gh.left{text-align:left;padding-left:6px;display:flex;align-items:center}
 .bar{height:4.8px;background:var(--bg);border-radius:4px;overflow:hidden}
 .bar b{display:block;height:100%;background:var(--green)}
-.pgl{display:flex;align-items:center;gap:8px;margin:4px 0 2px;font-size:13px;color:var(--sub)}.pgl span{flex:0 0 100px;white-space:nowrap}.pgl .bar{flex:1;min-width:0;background:#e3e8ef}.pgl em{flex:0 0 36px;font-style:normal;font-weight:700;text-align:right;color:var(--ink)}
+.bpw{display:flex;gap:4px;margin:6px 0 2px}.bp{flex:1 1 0;min-width:0;font-size:11px;line-height:1.35;color:var(--sub)}.bp.sh{flex-grow:.6}.bp span{display:block;white-space:nowrap;letter-spacing:-.3px}.bpb{position:relative;margin-bottom:3px}.bp .bar{height:18px;background:#e3e8ef}.bpb em{position:absolute;inset:0;font-style:normal;font-weight:700;line-height:18px;text-align:center;color:var(--ink)}.bpb em.w{color:#fff}.bp.on{color:var(--ink);font-weight:700}.bpt{float:right;font-size:13px;line-height:1.7}
 /* 현황표 */
 .tbl{width:100%;border-collapse:collapse;font-size:15px}
 .tbl th,.tbl td{border:1px solid var(--line);padding:6px 4px;text-align:center}
@@ -876,14 +876,20 @@ function viewStudents(){
   <section class="p" id="stuList">${stuRows()}</section>
   ${isAdmin() && gone.length ? `<section class="p"><h3 style="margin-top:0">퇴단·휴면 ${gone.length}명</h3>${gone.map(s => `<a class="row" href="#student/${s.id}" style="color:inherit">${esc(s.name)} <span class="tag">${clsLabel((clsKey(s)))}</span></a>`).join('')}</section>`:''}`;
 }
+/* 해야 할 핸드북 전체: 지금 하는 책보다 앞선 책은 마친 것으로 보고 100%, 나머지는 기록된 만큼 (기록은 바꾸지 않음) */
+function bookPath(st){
+  const cur = curBook(st), od = orderOf(st).filter(b => BOOKS[b]), ks = od.includes(cur) || !BOOKS[cur] ? od : [cur, ...od], at = ks.indexOf(cur);
+  const list = ks.map((b,i) => { const cs = coreCells(b), n = cs.length, d = i < at ? n : doneCount(st.id,b,cs); return {b, n, d, pc:Math.round(d/n*100), cur:i === at}; });
+  return {list, total:Math.round(list.reduce((a,x) => a+x.d, 0) / (list.reduce((a,x) => a+x.n, 0)||1) * 100)};
+}
 /* 이름 찾기는 목록만 다시 그립니다 (입력칸을 다시 만들지 않아 한글 조합이 깨지지 않음) */
 function stuRows(){
   const q = U.q.trim();
   const list = activeStudents().filter(s => (!U.stCls || clsKey(s) === U.stCls) && (!q || s.name.includes(q)) && (!U.stSem || (s.regDate ? semOf(s.regDate) : '') === U.stSem)).sort(byAge);
   setTimeout(() => { const n = $('#stuN'); if (n) n.textContent = list.length+'명'; });
-  const row = st => { const b = curBook(st), pc = Math.round(doneCount(st.id,b,coreCells(b))/coreCells(b).length*100);
-    return `<a class="row" href="#student/${st.id}" style="color:inherit;text-decoration:none"><div class="grow"><span class="name">${esc(st.name)}</span><span class="tag">${gradeLabel(st.grade)}</span><span class="tag">${clsLabel(clsKey(st))}</span>
-      <div class="pgl"><span>${esc(BOOKS[b]?BOOKS[b].name:'')}</span>${barFill(b, pc)}<em>${pc}%</em></div></div><span aria-hidden="true">›</span></a>`; };
+  const row = st => { const bp = bookPath(st);
+    return `<a class="row" href="#student/${st.id}" style="color:inherit;text-decoration:none"><div class="grow"><span class="name">${esc(st.name)}</span><span class="tag">${gradeLabel(st.grade)}</span><span class="tag">${clsLabel(clsKey(st))}</span><b class="bpt">전체 ${bp.total}%</b>
+      <div class="bpw">${bp.list.map(x => `<div class="bp${x.cur?' on':''}${x.n < 10 ? ' sh' : ''}"><div class="bpb">${barFill(x.b, x.pc)}<em${x.pc >= 50 && ['TTZ','A1','A2','C1','WR'].includes(x.b) ? ' class="w"' : ''} style="${x.pc >= 50 ? `right:${100-x.pc}%` : `left:${x.pc}%`}">${x.pc}%</em></div><span>${esc(BOOKS[x.b].name)}</span></div>`).join('')}</div></div><span aria-hidden="true">›</span></a>`; };
   if (!list.length) return '<div class="empty">학생이 없습니다.</div>';
   return semGroups(list).map(([k,l]) => `<h3 class="semh">${semLabel(k)} 등록 <span class="muted">${l.length}명</span></h3>${l.sort(byAge).map(row).join('')}`).join('');
 }
