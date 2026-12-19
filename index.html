@@ -239,7 +239,7 @@ header .back{margin-left:-12px;margin-right:-4px}
 .gemt .gem{width:100%;max-width:26px;height:auto;aspect-ratio:32/28;margin:0 auto}.gemt .awc{width:100%;justify-content:center}.awc.gv{opacity:.3}.gemt td{padding:3px 0}.gemt tr.gh th{color:#fff;font-size:11px;padding:3px 0}.gemt tr.gh th:first-child{background:#fff}
 .bkh{display:flex;align-items:center;gap:6px;margin:14px 0 6px;font-size:14px}.bkh .gem{width:22px;height:19px;display:inline-block}
 .hpic{object-fit:contain}.hline{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-top:0;font-size:14px}.hline .hpic{width:44px;height:32px}.hline .short{color:var(--red);font-weight:700}.hline .awc{font-size:14px;text-decoration:underline;min-height:36px}
-.stg tr.pic td img.hpic{width:44px;height:34px}.stg tr.pic td:has(.wg){padding-left:0;padding-right:0}.stg tr.pic td img.hpic.wg{width:61.6px;max-width:100%}.stg tr.pic td img.bk{height:38px}.stg tr.pic td img.wide{width:54px}.stg tr.pic td{position:relative}.stg .pno{position:absolute;left:3px;top:2px;font-size:11px;line-height:1.2;font-weight:700;color:var(--sub)}.stg .pb{font-style:normal;white-space:nowrap;letter-spacing:-.03em}.stg .pb.s{font-size:10.5px;letter-spacing:-.04em}
+.stg tr.pic td img.hpic{width:44px;height:34px}.stg tr.pic td:has(.wg){padding-left:0;padding-right:0}.stg tr.pic td img.hpic.wg{width:61.6px;max-width:100%}.stg tr.pic td img.bk{height:38px}.stg tr.pic td img.wide{width:54px}.stg tr.pic td{position:relative}.stg .pno{position:absolute;left:3px;top:2px;font-size:11px;line-height:1.2;font-weight:700;color:var(--sub)}.stg .ol{font-style:normal;white-space:nowrap;letter-spacing:-.02em}.stg .pb{font-style:normal;white-space:nowrap;letter-spacing:-.03em}.stg .pb.s{font-size:10.5px;letter-spacing:-.04em}
 .bkb{display:inline-block;padding:3px 12px;border-radius:99px;color:#fff;font-size:13px}
 .awt tr:first-child th:first-child{width:24%}.awt .awn{overflow:hidden}.awt .awn .nmk{white-space:nowrap;font-size:13px;gap:3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:flex}
 .tct{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center;font-size:14px}
@@ -265,7 +265,8 @@ header .back{margin-left:-12px;margin-right:-4px}
 .stg tr.out td,.stg tr.stk-r td{height:28px;font-size:14px}.stg tr.out td{color:var(--navy);font-weight:700}
 .needg{margin-top:10px}.stg td.nil,.stg tr.out td.nil{color:#8a95a6;font-weight:500}.stg .lack{white-space:nowrap;font-size:13px;letter-spacing:-.02em}
 .stg td.short{background:#fdf1f1;color:var(--red);font-weight:700}.stg td.e{background:#fafbfd}
-.stg td[data-stock]{cursor:pointer}
+.stg td[data-stock],.stg td[data-newitem]{cursor:pointer}.stg .nw{color:var(--sub);font-size:11px;font-weight:500}.plus{font-size:22px;font-weight:400;line-height:1;color:var(--navy)}.stg tr.pic td img.own{width:44px;height:42px}
+.ipic{display:flex;align-items:center;gap:12px;margin:8px 0 12px}.ipic #kP{flex:0 0 84px;height:84px;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff}.ipic img{max-width:76px;max-height:76px;width:76px;height:76px;object-fit:contain}.ipic svg{width:56px;height:56px}.ipic>div:last-child{display:flex;flex-direction:column;gap:6px;flex:1}.dlg .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}.dlg .two input{min-width:0;width:100%}
 .stg tr>*:first-child{border-left:0}.stg tr>*:last-child{border-right:0}
 .stg th{padding:0 10px 0 6px}.stg .jl{display:flex;justify-content:space-between}.stg .jl i{font-style:normal}
 .szb{display:inline-block;min-width:44px;text-align:center;padding:2px 8px;border-radius:8px;background:#eef2f9;color:var(--navy);font-weight:700}
@@ -425,9 +426,9 @@ nav a{position:relative}
 .needt td,.needt td.nm{font-size:15px}.needt b.lack{font-size:14px}
 .tct td.n a{font-size:15px}
 .stg tr.pic td{height:48px}
-.stg tr.nm td,.stg tr.out td,.stg tr.stk-r td{height:40px}
-.stg tr.nm td{font-size:13px;line-height:1.25}
-.stg.sz tr.nm td{font-size:13px;height:34px}
+.stg tr.nm td,.stg tr.out td,.stg tr.stk-r td{height:30px}.stg tr.nm>th,.stg tr.out>th,.stg tr.stk-r>th{height:30px;padding-top:0;padding-bottom:0}
+.stg tr.nm td{font-size:12px;line-height:1.18}
+.stg.sz tr.nm td{font-size:13px;height:26px}.stg.sz tr.nm>th{height:26px}
 .stg tr.out td,.stg tr.stk-r td{font-size:15px}
 }
 </style>
@@ -726,7 +727,7 @@ function applyData(j){
   S.carry = new Set((j.carry||[]).map(r => r[0]+'|'+r[1]));
   S.orders = new Map((j.orders||[]).map(r => [r.slice(0,3).join('|'), r[1] === 'tee' && r[3] === 'XXL' ? '2XL' : r[3]])); S.ordersOk = !!j.orders;
   S.handed = new Map((j.handed||[]).map(r => [r[0], {by:r[1], ts:r[2]}]));
-  S.photos = (j.photos||[]).map(r => ({id:r[0], date:r[1], caption:r[2], thumb:r[3], full:r[4], by:r[5]})).filter(p => !String(p.caption).startsWith('about:'));   // 어와나 소개 그림은 사진첩에서 뺌
+  S.photos = (j.photos||[]).map(r => ({id:r[0], date:r[1], caption:r[2], thumb:r[3], full:r[4], by:r[5]})).filter(p => !/^(about|item):/.test(String(p.caption)));   // 어와나 소개 그림과 물품 그림은 사진첩에서 뺌
   S.scores = new Map((j.scores||[]).map(r => [r.slice(0,4).join('|'), r[4]]));
   S.loaded = true;
 }
@@ -1225,7 +1226,19 @@ function weekOut(){
 }
 /* 워크북 사진 (한국어와나 쇼핑몰 · 핸드북 표지) */
 const WB_IMG = {SPE:'items/wb_SPE.webp', HG:'items/wb_HG.webp', WR:'items/wb_WR.webp', SS:'items/wb_SS.webp', TTZ:'books/startzone.png', A1:'books/adv1.png', A2:'books/adv2.png', C1:'books/ch1.png', C2:'books/ch2.png'};
-function itemPic(i, pc){
+/* 관리자가 고친 물품 모습: settings.itemLook[물품ID] = {label 보일 이름, img {id, thumb}, grp 넣을 표 제목} */
+const itemLook = id => (S.settings.itemLook || {})[id] || {};
+/* 이번 주 수량을 손으로 고친 값: 자동 계산에 더할 수. 티·워크북처럼 학기 누계인 물품은 학기별, 나머지는 주별로 따로 둡니다 */
+const adjKey = i => (i.cat === '워크북' || sizeOf(i.name) ? 's' + ordLast() : weekOf(U.awWeek || lastSunday())) + '|' + i.id;
+const weekAdj = i => +(S.settings.weekAdj || {})[adjKey(i)] || 0;
+async function fillItemPics(){
+  for (const id of new Set([...document.querySelectorAll('img[data-iimg]')].filter(x => !x.getAttribute('src')).map(x => x.dataset.iimg))){
+    if (!thumbs.has(id)){ try { thumbs.set(id, 'data:image/jpeg;base64,' + (await api('photoGet', {fileId:id})).data); } catch(_){ continue; } }
+    document.querySelectorAll(`img[data-iimg="${id}"]`).forEach(x => x.src = thumbs.get(id));
+  }
+}
+function itemPic(i, pc, plain){
+  const own = !plain && itemLook(i.id).img; if (own) return `<img class="own" data-iimg="${esc(own.thumb)}" alt=""${thumbs.has(own.thumb) ? ` src="${thumbs.get(own.thumb)}"` : ''}>`;
   if (pc) return PIN_IMG.has(pc) ? `<img src="img/pins/${pc}.webp" alt="" loading="lazy">` : '<i class="pinx"></i>';
   const ty = (Object.entries(S.settings.awards||{}).find(([,v]) => v && v.itemId === i.id) || [])[0] || '';
   const gk = gemOfName(i.name); if (gk) return gemPic(gk[0]);
@@ -1252,23 +1265,37 @@ function itemPic(i, pc){
   return '<svg viewBox="0 0 34 34" width="28" height="28"><rect x="6" y="9" width="22" height="18" rx="3" fill="#eef2f9" stroke="#6b7a99" stroke-width="1.6"/><path d="M6 14h22M14 9v5" stroke="#6b7a99" stroke-width="1.6"/></svg>';
 }
 /* 재고 표 한 칸에 쓸 이름 (좁은 칸에서 잘리지 않게 줄임). 암송핀은 번호 · 책 이름 · 장절로 나눕니다 */
+const BOOK_SHORT = {'시편':'시','고린도전서':'고전','출애굽기':'출','빌립보서':'빌','로마서':'롬','에베소서':'엡','잠언':'잠','요한복음':'요','이사야':'사','요한1서':'요일','히브리서':'히','마가복음':'막','마태복음':'마','베드로전서':'벧전','갈라디아서':'갈','신명기':'신',
+  'Psalms':'Ps','Matthew':'Mt','John':'Jn','1 John':'1 Jn','1 Corinthians':'1 Cor','Hebrews':'Heb','1 Peter':'1 Pet','Galatians':'Gal','Romans':'Rom','Ephesians':'Eph','Isaiah':'Isa','Deuteronomy':'Dt'};
+/* 물품 이름을 되도록 한 줄로: 글씨를 조금(9.5px까지) 줄여 보고, 암송핀은 성경 약자도 써 봅니다. 그래도 길면 두 줄 */
+let _mc;
+function oneLine(list, w){
+  _mc = _mc || document.createElement('canvas').getContext('2d'); _mc.font = '600 12px ' + getComputedStyle(document.body).fontFamily;
+  for (const min of [10.5, 10, 9.5]) for (const t of list){ const z = Math.min(12, Math.floor(12 * w / (_mc.measureText(t).width * .98) * 10) / 10); if (z >= min) return `<em class="ol" style="font-size:${z}px">${esc(t)}</em>`; }
+  return '';
+}
 function itemCell(i, pc, size){
+  const c = itemCell0(i, pc, size), l = !size && itemLook(i.id).label; return l ? Object.assign(c, {nm:l, one:[l], h:''}) : c;
+}
+function itemCell0(i, pc, size){
   const nm = size ? sizeOf(i.name)[1] : pc ? i.name.replace(/^핀\s*·\s*/, '').replace(/^(한글|영어)\s*/, '') : i.cat === '워크북' ? i.name.replace(/ 워크북$/, '') : kindCat(i.name) ? shortKind(i.name) : i.name;
   const wk1 = i.cat === '워크북' && Object.keys(WB_HEAD).find(k => WB_NAME(k) === i.name);
   const pl = pc && nm.match(/^(\d+)\.\s*(.+?)(?:\s+(\d\S*))?$/);
-  return {i, pc, nm, no: pl ? pl[1] : '', h: pl && !pl[3] ? esc(pl[2]) : pl ? `<em class="pb${pl[2].length > 9 ? ' s' : ''}">${esc(pl[2])}</em><br>${esc(pl[3])}` : wk1 ? WB_HEAD[wk1] : teachOf(i.name) ? teachOf(i.name)[2] : /^스카이스토머 (날개|승급표식)$/.test(i.name) ? '스카이<wbr>스토머' : ''};
+  const te = teachOf(i.name), one = pl ? [pl[2] + (pl[3] ? ' '+pl[3] : ''), ...(BOOK_SHORT[pl[2]] && pl[3] ? [BOOK_SHORT[pl[2]]+' '+pl[3]] : pl[2] === '복음의 수레바퀴' ? ['수레바퀴'] : [])] : [te ? te[2].replace(/<br>/g,' ').replace(/<wbr>/g,'').replace(/&amp;/g,'&').replace('교사 넥타이','넥타이').replace('교회(클럽) ','') : wk1 ? WB_HEAD[wk1].replace(/<wbr>/g,'') : nm];
+  return {i, pc, nm, one, no: pl ? pl[1] : '', h: pl && !pl[3] ? esc(pl[2]) : pl ? `<em class="pb${pl[2].length > 9 ? ' s' : ''}">${esc(pl[2])}</em><br>${esc(pl[3])}` : wk1 ? WB_HEAD[wk1] : teachOf(i.name) ? teachOf(i.name)[2] : /^스카이스토머 (날개|승급표식)$/.test(i.name) ? '스카이<wbr>스토머' : ''};
 }
 /* 그림 · 이름 아래에 숫자 줄을 놓는 표 (물품 재고, 현황판 준비할 물품). rows = [줄 이름, 줄 class, 값, 칸 class] */
-function stgTable(cs, per, rows, size, tap){
+function stgTable(cs, per, rows, size, tap, add){
   const J = t => `<span class="jl">${[...t.replace(/\s/g,'')].map(c => `<i>${c}</i>`).join('')}</span>`, t = c => tap ? tap(c) : '';
   cs = [...cs, ...Array(Math.max(0, per - cs.length)).fill(null)];
-  const tr = (cls, head, f) => `<tr class="${cls}"><th>${head}</th>${cs.map(c => c ? f(c) : '<td class="e"></td>').join('')}</tr>`;
+  const tr = (cls, head, f) => `<tr class="${cls}"><th>${head}</th>${cs.map((c, k) => c ? f(c) : add ? `<td class="e" data-newitem="${esc(add)}"${cls === 'pic' ? ' role="button" aria-label="새로운 품목 넣기"' : ''}>${k && !cs[k-1] ? '' : cls === 'pic' ? '<b class="plus">+</b>' : cls === 'nm' ? '<span class="nw">새로운 품목</span>' : ''}</td>` : '<td class="e"></td>').join('')}</tr>`;
   return `<table class="stg${size?' sz':''}">
       ${size ? '' : tr('pic', '', c => `<td${t(c)}>${c.no ? `<b class="pno">${c.no}</b>` : ''}${itemPic(c.i, c.pc)}</td>`)}
-      ${tr('nm', J(size?'사이즈':'물품'), c => `<td${t(c)}><span>${c.h || esc(c.nm)}</span></td>`)}
-      ${rows.map(([lab, cls, v, k]) => tr(cls, J(lab), c => `<td class="${k ? k(c) : ''}">${v(c)}</td>`)).join('')}</table>`;
+      ${tr('nm', J(size?'사이즈':'물품'), c => `<td${t(c)}><span>${!size && oneLine(c.one, (Math.min(innerWidth, 430) - 96)/per - 4) || c.h || esc(c.nm)}</span></td>`)}
+      ${rows.map(([lab, cls, v, k]) => tr(cls, J(lab), c => `<td class="${k ? k(c) : ''}"${t(c)}>${v(c)}</td>`)).join('')}</table>`;
 }
-function stockGrid(items, pinOf){
+function stockGrid(all, pinOf){
+  const items = all.filter(i => !itemLook(i.id).grp), put = all.filter(i => itemLook(i.id).grp);   // put = 빈 칸을 눌러 그 표에 넣은 물품
   const {out, left} = weekOut(), wk = U.awWeek || lastSunday();
   const groups = [];
   ITEM_CATS.forEach(cat => {
@@ -1304,13 +1331,14 @@ function stockGrid(items, pinOf){
       if (rest.length) groups.push(['그 밖의 보석', rest, 4]);
     } else groups.push([cat, its, 4]);
   });
+  put.forEach(i => { const t = itemLook(i.id).grp, g = groups.find(g => g[0] === t && !g[3]); if (g) g[1] = [...g[1], i]; else groups.push([t, [i], 4]); });
   if (!groups.length) return '';
-  const cell = (i, size) => { const n = stockOf(i.id), lf = left.get(i.id)||0; return Object.assign(itemCell(i, pinOf[i.id], size), {n, o: out.get(i.id)||0, short: n < lf || n <= 0}); };
-  const tap = c => isAdmin() ? ` data-stock="${c.i.id}" role="button" aria-label="${esc(c.i.name)} 입고·조정"` : '';
-  const tbl = (cs, per, size) => stgTable(cs, per, [['이번 주', 'out', c => c.o], ['재고', 'stk-r', c => c.n, c => c.short ? 'short' : '']], size, tap);
-  return `<p class="muted small" style="margin:0 0 4px">이번 주 = ${md(wk)} 주에 달성해 나가는 수량 (현황판에서 주를 바꿀 수 있습니다). 재고가 모자라면 빨갛게 표시됩니다.${isAdmin()?' 그림이나 이름을 누르면 입고·조정합니다.':''}<br>단복·코치복·워크북의 이번 주 = ${semLabel(ordLast())} <a href="#tee">티 주문</a>·<a href="#workbook">워크북 주문</a>에서 고른 누계입니다.</p>`
+  const cell = (i, size) => { const n = stockOf(i.id), ad = weekAdj(i), lf = (left.get(i.id)||0) + ad; return Object.assign(itemCell(i, pinOf[i.id], size), {n, o: Math.max(0, (out.get(i.id)||0) + ad), short: n < lf || n <= 0}); };
+  const tap = c => isAdmin() ? ` data-stock="${c.i.id}" role="button" aria-label="${esc(c.i.name)} 고치기"` : '';
+  const tbl = (cs, per, size, add) => stgTable(cs, per, [['이번 주', 'out', c => c.o], ['재고', 'stk-r', c => c.n, c => c.short ? 'short' : '']], size, tap, add);
+  return `<p class="muted small" style="margin:0 0 4px">이번 주 = ${md(wk)} 주에 달성해 나가는 수량 (현황판에서 주를 바꿀 수 있습니다). 재고가 모자라면 빨갛게 표시됩니다.${isAdmin()?' 칸을 누르면 고치고, 빈 칸을 누르면 새로운 품목을 넣습니다.':''}<br>단복·코치복·워크북의 이번 주 = ${semLabel(ordLast())} <a href="#tee">티 주문</a>·<a href="#workbook">워크북 주문</a>에서 고른 누계입니다.</p>`
     + groups.map(([title, its, per, size]) => { const cs = its.map(i => cell(i, size)), chunks = [];
-      for (let k = 0; k < cs.length; k += per) chunks.push(tbl(cs.slice(k, k+per), per, size));
+      for (let k = 0; k < cs.length; k += per) chunks.push(tbl(cs.slice(k, k+per), per, size, isAdmin() && !size && !title.startsWith('나누기 전') ? title : ''));
       return `<div class="stgh">${title === UNI_NAME.TT ? POLO : title === UNI_NAME.SP ? VEST : ''}${esc(title)}</div>${chunks.join('')}`; }).join('');
 }
 function weekTargets(st){ const wk = weekOf(U.awWeek || lastSunday()); return targetsOf(st).filter(t => t.date && weekOf(t.date) === wk); }
@@ -1404,17 +1432,72 @@ function itemForm(pre){
     catch(e){ d.querySelector('#iE').textContent = e.message; }
   };
 }
-function stockForm(id){
-  if (id.startsWith('new:')){ const i = stockItems().find(x => x.id === id); return i && itemForm(i); }   // 아직 등록하지 않은 물품
-  const d = dlg(`<h2>${esc(itemName(id))}</h2><p class="muted">지금 재고 ${stockOf(id)}개</p>
-    <label class="fld"><span>늘리거나 줄일 수량 (줄일 때는 -5처럼)</span><input type="number" id="sQ" inputmode="numeric"></label>
-    <label class="fld"><span>사유</span><input id="sR" maxlength="40" placeholder="본부 주문 입고"></label><div class="err" id="sE"></div>
-    <div class="btns"><button class="btn" data-close>닫기</button><button class="btn pri" id="sS">저장</button></div>`);
-  d.querySelector('#sS').onclick = async () => {
-    const delta = +d.querySelector('#sQ').value, reason = d.querySelector('#sR').value.trim() || (delta>0?'입고':'조정');
-    if (!delta){ d.querySelector('#sE').textContent = '수량을 입력하세요.'; return; }
-    try { await save('stock', {itemId:id, delta, reason}); S.stock.push({itemId:id, delta, reason}); closeDlg(); render(true); }
-    catch(e){ d.querySelector('#sE').textContent = e.message; }
+/* 물품 고치기 / 새로운 품목 넣기: 그림 · 이름 · 이번 주 · 재고를 한 창에서 */
+function stockForm(id, grp){
+  const isNew = !id, pinOf = Object.fromEntries(Object.entries(S.settings.pinItems||{}).map(([c, x]) => [x, c.slice(1)]));
+  let i = isNew ? {id:'', name:'', cat:'기타', active:'1'} : stockItems().find(x => x.id === id) || S.items.find(x => x.id === id); if (!i) return;
+  if (isNew){ const n = (document.querySelector(`[data-newitem="${CSS.escape(grp)}"]`)||document.body).closest('table'), f = n && n.querySelector('[data-stock]'), s = f && stockItems().find(x => x.id === f.dataset.stock); if (s) i.cat = s.cat || '기타'; }
+  const pc = pinOf[i.id], size = !isNew && !!sizeOf(i.name) && !itemLook(i.id).grp, lookNow = itemLook(i.id);
+  const base0 = isNew || size ? '' : itemCell0(i, pc).one[0], nameNow = lookNow.label || base0;
+  const auto = isNew ? 0 : weekOut().out.get(i.id) || 0, wkNow = Math.max(0, auto + (isNew ? 0 : weekAdj(i))), st0 = isNew ? 0 : stockOf(i.id);
+  /* 앱이 이름으로 알아보는 물품(보석·핀·워크북 등)은 원래 이름을 지키고 보이는 이름만 바꿉니다 */
+  const fixed = !isNew && (!!pc || i.id.startsWith('new:') || BASE_ITEMS.some(x => x[0] === i.name) || GEM_OLD.includes(i.name) || !!teachOf(i.name) || Object.keys(BOOKS).some(k => WB_NAME(k) === i.name));
+  let pic = null, reset = false, picSaved = null;
+  const d = dlg(`<h2>${isNew ? '새로운 품목' : size ? esc(i.name) : '물품 고치기'}</h2>${isNew ? `<p class="muted small">${esc(grp)} 표에 넣습니다.</p>` : ''}
+    ${size ? '' : `<div class="ipic"><div id="kP"></div><div><button class="btn" id="kF">${isNew ? '그림 첨부' : '그림 바꾸기'}</button><button class="btn" id="kR" hidden>처음 그림으로</button></div></div>
+    <label class="fld"><span>물품 이름</span><input id="kN" maxlength="30" value="${esc(nameNow)}" placeholder="예: 모자"></label>`}
+    <div class="two"><label class="fld"><span>이번 주${size || i.cat === '워크북' ? ' (학기 누계)' : ''}</span><input type="number" id="kW" min="0" inputmode="numeric" value="${wkNow}"></label>
+    <label class="fld"><span>재고</span><input type="number" id="kQ" inputmode="numeric" value="${st0}"></label></div>
+    ${isNew ? '' : `<p class="muted small" style="margin:0 0 8px">이번 주는 앱이 ${auto}개로 계산했습니다. 고치면 그 차이만큼 더하거나 뺍니다.</p>
+    <div class="two"><label class="fld"><span>들어온 수량 (나간 것은 -5)</span><input type="number" id="kD" inputmode="numeric" placeholder="0"></label>
+    <label class="fld"><span>재고 바뀐 사유</span><input id="kM" maxlength="40" placeholder="본부 주문 입고"></label></div>`}<div class="err" id="kE"></div>
+    <div class="btns"><button class="btn" data-close>닫기</button><button class="btn pri" id="kS">저장</button></div>`);
+  const q = s => d.querySelector(s);
+  const draw = () => { if (size) return;
+    q('#kP').innerHTML = pic ? `<img src="${pic.url}" alt="">` : isNew ? '<b class="plus">+</b>' : itemPic(i, pc, reset);
+    q('#kR').hidden = !(pic || (!reset && itemLook(i.id).img)); q('#kR').textContent = isNew ? '그림 빼기' : '처음 그림으로'; };
+  draw(); fillItemPics();
+  if (!size){
+    q('#kR').onclick = () => { pic = null; picSaved = null; reset = !isNew; draw(); };
+    q('#kF').onclick = () => { const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.id = 'kFile'; f.hidden = true; d.querySelector('#kFile')?.remove(); d.appendChild(f);
+      f.onchange = () => { const file = f.files[0]; if (!file) return; const rd = new FileReader();
+        rd.onload = async () => { const ov = d.parentNode; ov.id = 'ovKeep'; ov.style.display = 'none';   // 자르는 동안 이 창을 숨겼다가 되살림
+          const mo = new MutationObserver(() => { if (!document.getElementById('ov')){ mo.disconnect(); ov.id = 'ov'; ov.style.display = ''; } });
+          const p = cropDlg(rd.result, '그림 자르기'); mo.observe(document.body, {childList:true});
+          const c = await p; pic = {thumb:canvasB64(c, 240, .85), full:canvasB64(c, 900, .88)}; pic.url = 'data:image/jpeg;base64,' + pic.thumb; picSaved = null; reset = false; draw(); };
+        rd.readAsDataURL(file); };
+      f.click(); };
+  }
+  if (q('#kD')) q('#kD').oninput = () => { q('#kQ').value = st0 + (+q('#kD').value || 0); };
+  q('#kQ').oninput = () => { if (q('#kD')) q('#kD').value = ''; };
+  q('#kS').onclick = async () => {
+    const er = m => { q('#kE').textContent = m; }, nm = size ? '' : q('#kN').value.trim(), want = q('#kQ').value.trim(), wk = q('#kW').value.trim();
+    if (!size && !nm) return er('이름을 입력하세요.');
+    if (want === '' || !Number.isInteger(+want)) return er('재고를 숫자로 입력하세요.');
+    if (wk === '' || !Number.isInteger(+wk) || +wk < 0) return er('이번 주를 0 이상의 숫자로 입력하세요.');
+    const renamed = !size && nm !== nameNow;
+    if ((isNew || renamed) && !fixed && stockItems().some(x => x.id !== i.id && x.name === nm)) return er('같은 이름의 물품이 이미 있습니다.');
+    er(''); q('#kS').disabled = true;
+    try {
+      const real = renamed && !fixed && !isNew ? nm : isNew ? nm : i.name;
+      if (!i.id || i.id.startsWith('new:')){ const it = {name:real, cat:i.cat, active:'1'}, j = await save('item', {item:it, initial:+want}); it.id = j.id; S.items.push(it); if (+want) S.stock.push({itemId:it.id, delta:+want, reason:'처음 재고'}); i = it; }
+      else if (real !== i.name){ const it = {id:i.id, name:real, cat:i.cat, active:'1'}; await save('item', {item:it}); S.items = S.items.map(x => x.id === it.id ? it : x); i = it; }
+      const delta = +want - stockOf(i.id);
+      if (delta){ const reason = (q('#kM') && q('#kM').value.trim()) || (delta > 0 ? '입고' : '조정'); await save('stock', {itemId:i.id, delta, reason}); S.stock.push({itemId:i.id, delta, reason}); }
+      if (pic && !picSaved){ const j = await save('photo', {date:'', caption:'item:'+i.id, thumb:pic.thumb, full:pic.full}); picSaved = {id:j.id, thumb:j.thumb}; thumbs.set(j.thumb, pic.url); }
+      const old = itemLook(i.id), lk = Object.assign({}, old);
+      if (isNew) lk.grp = grp;
+      if (renamed && fixed){ if (nm === base0) delete lk.label; else lk.label = nm; }
+      if (picSaved) lk.img = picSaved; else if (reset) delete lk.img;
+      if (JSON.stringify(lk) !== JSON.stringify(old)){
+        const map = Object.assign({}, S.settings.itemLook || {}); if (Object.keys(lk).length) map[i.id] = lk; else delete map[i.id];
+        await save('setting', {key:'itemLook', value:map}); S.settings.itemLook = map;
+        if (old.img && (!lk.img || lk.img.id !== old.img.id)) save('photoDel', {id:old.img.id}).catch(() => {});
+      }
+      if (+wk !== wkNow){ const map = Object.assign({}, S.settings.weekAdj || {}), k = adjKey(i); if (+wk === auto) delete map[k]; else map[k] = +wk - auto;
+        await save('setting', {key:'weekAdj', value:map}); S.settings.weekAdj = map; }
+      closeDlg(); toast(isNew ? '새로운 품목을 넣었습니다' : '저장했습니다'); render(true);
+    } catch(e){ er(e.message); q('#kS').disabled = false; }
   };
 }
 /* 구절마다 핀 물품을 하나씩 만들고 칸(MK1, ME1…)과 연결합니다 */
@@ -3209,6 +3292,7 @@ function render(keepScroll){
   $('#btnShare').hidden = p !== 'about';
   if (p === 'photos') fillThumbs();
   if (p === 'about') fillAbout();
+  if (p === 'items' || p === 'board') fillItemPics();
   const canEd = isAdmin() && EDIT_PANEL[p] && !(p === 'verse' && arg);
   { const mode = canEd ? (U.ed === p ? '완료' : '수정') : (['meet','student'].includes(p) ? '수정' : '설정');
     if ($('#btnSet').dataset.mode !== mode){ $('#btnSet').dataset.mode = mode; $('#btnSet').innerHTML = HICO[mode]; $('#btnSet').setAttribute('aria-label', mode); $('#btnSet').title = mode; } }
@@ -3255,7 +3339,7 @@ $('#btnReload').onclick = async () => { busy(1); try { await loadAll(); toast('�
 
 $('#view').addEventListener('click', async e => {
   const rg = e.target.closest('[data-rgo]'); if (rg) U.rDate = rg.dataset.rgo;
-  const t = e.target.closest('button,[data-tap],td[data-stock],[data-day],[data-ev]'); if (!t) return;
+  const t = e.target.closest('button,[data-tap],td[data-stock],td[data-newitem],[data-day],[data-ev]'); if (!t) return;
   const d = t.dataset;
   if (d.tap){ const [sid,b,c] = d.tap.split('|'); const p = location.hash.startsWith('#student/'); cellTap(sid, b, c, p ? today() : (U.date || today())); return; }
   if (d.cls){ U.cls = d.cls; localStorage.setItem('awana.cls', d.cls); return render(true); }
@@ -3326,6 +3410,7 @@ $('#view').addEventListener('click', async e => {
   if (d.sc){ const [row, team, type] = d.sc.split('|'); return scoreTap(row, team, type); }
   if (d.give) return giveDialog(d.give);
   if (d.stock) return stockForm(d.stock);
+  if (d.newitem) return stockForm('', d.newitem);
   if (d.ucancel){
     const a = S.awards.find(x => x.id === d.ucancel); if (!a) return;
     if (!confirm(`${(stu(a.sid)||{}).name||''} · ${a.label}\n지급을 취소할까요? 물품 재고가 다시 늘어납니다.`)) return;
