@@ -263,6 +263,7 @@ header .back{margin-left:-12px;margin-right:-4px}
 .stg tr.nm td span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
 .stg.sz tr.nm td{height:28px;font-size:11px;font-weight:500;color:var(--sub);background:#f5f7fb}
 .stg tr.out td,.stg tr.stk-r td{height:28px;font-size:14px}.stg tr.out td{color:var(--navy);font-weight:700}
+.needg{margin-top:10px}.stg td.nil,.stg tr.out td.nil{color:#8a95a6;font-weight:500}.stg .lack{white-space:nowrap;font-size:13px;letter-spacing:-.02em}
 .stg td.short{background:#fdf1f1;color:var(--red);font-weight:700}.stg td.e{background:#fafbfd}
 .stg td[data-stock]{cursor:pointer}
 .stg tr>*:first-child{border-left:0}.stg tr>*:last-child{border-right:0}
@@ -1116,7 +1117,7 @@ function viewBoard(){
   <section class="p"><h2>받아야 할 물품 <span class="muted">· 주간</span></h2>
     <label class="fld" style="margin-top:0"><span>주일 날짜 (그 주에 달성한 것만 보입니다)</span><input type="date" id="awWeek" value="${U.awWeek || lastSunday()}"></label>
     <p class="muted small" style="margin:0">그 주에 출석·암송·핸드북 칸이 채워져 달성한 보석·뺏지·핀입니다. 이미 지급한 것은 흐리게 보입니다.</p>
-    <h3 style="margin:14px 0 0">준비할 물품 <span class="muted small">필요 / 재고</span></h3>${needSummary()}
+    <h3 style="margin:14px 0 0">준비할 물품</h3>${needSummary()}
     ${isAdmin() && oldHolders().length ? `<button class="btn wide" id="hadBtn" style="margin-top:10px">전에 받은 날개·수상대 표시 (${oldHolders().length}건)</button>` : ''}
     <a class="stkbtn" href="#items"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>물품 재고 · 지급 기록 보기</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left:auto"><path d="M9 6l6 6-6 6"/></svg></a></section>
   ${awardTable('SP')}${awardTable('TT')}
@@ -1192,16 +1193,19 @@ function needCell(type, n, gid){ const id = gid || awardCfg(type).itemId, ok = g
 function needSummary(){
   const {need, none} = weekNeeds('');
   const pinOf = Object.fromEntries(Object.entries(S.settings.pinItems||{}).map(([c, id]) => [id, c.slice(1)]));
-  const rows = [...need].map(([id, n]) => [itemName(id), n, stockOf(id), pinOf[id]]).sort((a,b) => (a[2]-a[1]) - (b[2]-b[1]) || a[0].localeCompare(b[0],'ko'));
-  if (!rows.length && !none.size) return '<p class="muted small" style="margin:8px 0 0">이 주에 새로 준비할 물품이 없습니다.</p>';
-  return `<div class="scroll" style="margin-top:10px"><table class="tbl needt"><tr class="fhd"><th style="width:47%">물품</th><th>필요</th><th>재고</th><th style="width:23%">남음</th></tr>
-    ${(() => { const other = rows.filter(r => !r[3] && !kindCat(r[0])), byL = L => rows.filter(r => r[3] && r[3][0] === L);
-      const one = ([nm, n, st, pc]) => `<tr class="${st < n ? 'short' : ''}"><td class="nm">${pc ? `<span class="npin">${PIN_IMG.has(pc) ? `<img src="img/pins/${pc}.webp" alt="" loading="lazy">` : '<i class="pinx"></i>'}<span>${esc(nm.replace(/^핀\s*·\s*/, '').replace(/^(한글|영어)\s*/, ''))}</span></span>` : `<span class="npin">${itemPic(S.items.find(i => i.name === nm && i.active !== '0') || {name:nm})}<span>${esc(nm)}</span></span>`}</td><td><b>${n}</b></td><td>${st}</td><td>${st < n ? `<b class="lack">${st-n} 부족</b>` : st-n}</td></tr>`;
-      const grp = (title, c, kinds, idOf, pic) => { const l = kinds.filter(g => g[1] === c).map(g => { const id = idOf(g[0]); return [g, need.get(id)||0, stockOf(id)]; });
-        return `<tr class="gemgr ${c}"><td colspan="4">${title} · ${l.reduce((a,x) => a + x[1], 0)}개</td></tr>` + l.map(([g, n, st]) => `<tr class="${st < n ? 'short' : n ? '' : 'nil'}"><td class="nm"><span class="npin">${pic(g[0])}<span>${shortKind(g[2])}</span></span></td><td><b>${n}</b></td><td>${st}</td><td>${st < n ? `<b class="lack">${st-n} 부족</b>` : st-n}</td></tr>`).join(''); };
-      const gems = ['SP','TT'].map(c => grp(HOLD_GRP[c], c, HOLD_KINDS, holdItem, holdPic) + grp(GEM_GRP[c], c, GEM_KINDS, gemItem, gemPic) + (c === 'SP' ? grp('스팍스 승급표식', c, RANK_KINDS, k => kindItem(RANK_KINDS, k), rankPic) + grp('스팍스 완성 메달', c, MEDAL_KINDS, k => kindItem(MEDAL_KINDS, k), medalPic) : grp('티엔티 핸드북 완성표식', c, DONE_KINDS, k => kindItem(DONE_KINDS, k), donePic) + (sg => sg.length ? grp('티엔티 실버·골드 완성씰', c, sg, k => kindItem(SEAL_KINDS, k), sealPic) : '')(SEAL_KINDS.filter(g => need.get(kindItem(SEAL_KINDS, g[0])))))).join('');
-      return other.map(one).join('') + gems + [['K','암송핀 · 한글'],['E','암송핀 · 영어']].map(([L,lab]) => byL(L).length ? `<tr class="pinlgr"><td colspan="4">${lab}</td></tr>` + byL(L).map(one).join('') : '').join(''); })()}
-    ${[...none].map(([nm, n]) => `<tr><td class="nm">${esc(nm)} <span class="small muted">(물품 연결 안 됨)</span></td><td><b>${n}</b></td><td>-</td><td>-</td></tr>`).join('')}</table></div>
+  if (!need.size && !none.size) return '<p class="muted small" style="margin:8px 0 0">이 주에 새로 준비할 물품이 없습니다.</p>';
+  const mk = (i, n) => { const st = stockOf(i.id); return Object.assign(itemCell(i, pinOf[i.id]), {n, st, nil: !n && st >= 0 ? 'nil' : ''}); };
+  const rows = [...need].map(([id, n]) => mk(S.items.find(i => i.id === id) || {id, name:itemName(id)}, n)).sort((a,b) => (a.st-a.n) - (b.st-b.n) || a.i.name.localeCompare(b.i.name,'ko'));
+  const kinds = (K, c, only) => K.filter(g => g[1] === c).map(g => { const id = kindItem(K, g[0]); return mk(S.items.find(i => i.id === id) || {id:id||'', name:g[2]}, need.get(id)||0); }).filter(x => !only || x.n);
+  const pins = L => rows.filter(r => r.pc && r.pc[0] === L).sort((a,b) => a.no - b.no);
+  const groups = [['', rows.filter(r => !r.pc && !kindCat(r.i.name))],
+    [HOLD_GRP.SP, kinds(HOLD_KINDS,'SP')], [GEM_GRP.SP, kinds(GEM_KINDS,'SP')], ['스팍스 승급표식', kinds(RANK_KINDS,'SP')], ['스팍스 완성 메달', kinds(MEDAL_KINDS,'SP')],
+    [HOLD_GRP.TT, kinds(HOLD_KINDS,'TT')], [GEM_GRP.TT, kinds(GEM_KINDS,'TT')], ['티엔티 핸드북 완성표식', kinds(DONE_KINDS,'TT')], ['티엔티 실버·골드 완성씰', kinds(SEAL_KINDS,'TT',true)],
+    ['암송핀 · 한글', pins('K')], ['암송핀 · 영어', pins('E')]].filter(g => g[1].length);
+  const line = [['필요', 'out', c => c.n, c => c.nil], ['재고', 'stk-r', c => c.st, c => c.nil], ['남음', 'stk-r', c => c.st < c.n ? `<span class="lack">${c.st-c.n} 부족</span>` : c.st-c.n, c => c.st < c.n ? 'short' : c.nil]];
+  return `<div class="needg">${groups.map(([t, l]) => { const ch = []; for (let k = 0; k < l.length; k += 4) ch.push(stgTable(l.slice(k, k+4), 4, line));
+      return (t ? `<div class="stgh">${t} <span class="muted small">${l.reduce((a,x) => a + x.n, 0)}개</span></div>` : '') + ch.join(''); }).join('')}
+    ${[...none].map(([nm, n]) => `<p class="small" style="margin:6px 0 0"><b>${esc(nm)} ${n}개</b> <span class="muted">(물품 연결 안 됨)</span></p>`).join('')}</div>
     <p class="muted small" style="margin:6px 0 0">필요 = 이 주에 달성했지만 아직 지급하지 않은 수. 재고는 물품 탭의 재고와 같습니다. 지급하면 재고에서 빠집니다.</p>`;
 }
 /* 재고에 보일 물품 = 등록된 물품 + 주문 화면에서 고를 수 있지만 아직 등록하지 않은 것 (재고 0, 누르면 등록) */
@@ -1247,6 +1251,23 @@ function itemPic(i, pc){
   if ((i.cat||'') === '의류') return '<svg viewBox="0 0 34 34" width="30" height="30"><path d="M12 5l-7 4 3 6 3-1.5V29h12V13.5l3 1.5 3-6-7-4c-1 2-3 3-5 3s-4-1-5-3z" fill="#e6ecf7" stroke="#2457a8" stroke-width="1.6" stroke-linejoin="round"/></svg>';
   return '<svg viewBox="0 0 34 34" width="28" height="28"><rect x="6" y="9" width="22" height="18" rx="3" fill="#eef2f9" stroke="#6b7a99" stroke-width="1.6"/><path d="M6 14h22M14 9v5" stroke="#6b7a99" stroke-width="1.6"/></svg>';
 }
+/* 재고 표 한 칸에 쓸 이름 (좁은 칸에서 잘리지 않게 줄임). 암송핀은 번호 · 책 이름 · 장절로 나눕니다 */
+function itemCell(i, pc, size){
+  const nm = size ? sizeOf(i.name)[1] : pc ? i.name.replace(/^핀\s*·\s*/, '').replace(/^(한글|영어)\s*/, '') : i.cat === '워크북' ? i.name.replace(/ 워크북$/, '') : kindCat(i.name) ? shortKind(i.name) : i.name;
+  const wk1 = i.cat === '워크북' && Object.keys(WB_HEAD).find(k => WB_NAME(k) === i.name);
+  const pl = pc && nm.match(/^(\d+)\.\s*(.+?)(?:\s+(\d\S*))?$/);
+  return {i, pc, nm, no: pl ? pl[1] : '', h: pl && !pl[3] ? esc(pl[2]) : pl ? `<em class="pb${pl[2].length > 9 ? ' s' : ''}">${esc(pl[2])}</em><br>${esc(pl[3])}` : wk1 ? WB_HEAD[wk1] : teachOf(i.name) ? teachOf(i.name)[2] : /^스카이스토머 (날개|승급표식)$/.test(i.name) ? '스카이<wbr>스토머' : ''};
+}
+/* 그림 · 이름 아래에 숫자 줄을 놓는 표 (물품 재고, 현황판 준비할 물품). rows = [줄 이름, 줄 class, 값, 칸 class] */
+function stgTable(cs, per, rows, size, tap){
+  const J = t => `<span class="jl">${[...t.replace(/\s/g,'')].map(c => `<i>${c}</i>`).join('')}</span>`, t = c => tap ? tap(c) : '';
+  cs = [...cs, ...Array(Math.max(0, per - cs.length)).fill(null)];
+  const tr = (cls, head, f) => `<tr class="${cls}"><th>${head}</th>${cs.map(c => c ? f(c) : '<td class="e"></td>').join('')}</tr>`;
+  return `<table class="stg${size?' sz':''}">
+      ${size ? '' : tr('pic', '', c => `<td${t(c)}>${c.no ? `<b class="pno">${c.no}</b>` : ''}${itemPic(c.i, c.pc)}</td>`)}
+      ${tr('nm', J(size?'사이즈':'물품'), c => `<td${t(c)}><span>${c.h || esc(c.nm)}</span></td>`)}
+      ${rows.map(([lab, cls, v, k]) => tr(cls, J(lab), c => `<td class="${k ? k(c) : ''}">${v(c)}</td>`)).join('')}</table>`;
+}
 function stockGrid(items, pinOf){
   const {out, left} = weekOut(), wk = U.awWeek || lastSunday();
   const groups = [];
@@ -1284,19 +1305,9 @@ function stockGrid(items, pinOf){
     } else groups.push([cat, its, 4]);
   });
   if (!groups.length) return '';
-  const cell = (i, size) => { if (!i) return null; const pc = pinOf[i.id], n = stockOf(i.id), o = out.get(i.id)||0, lf = left.get(i.id)||0;
-    const nm = size ? sizeOf(i.name)[1] : pc ? i.name.replace(/^핀\s*·\s*/, '').replace(/^(한글|영어)\s*/, '') : i.cat === '워크북' ? i.name.replace(/ 워크북$/, '') : kindCat(i.name) ? shortKind(i.name) : i.name;
-    const wk1 = i.cat === '워크북' && Object.keys(WB_HEAD).find(k => WB_NAME(k) === i.name);   // 좁은 칸에서 잘리지 않게 줄인 이름
-    const pl = pc && nm.match(/^(\d+)\.\s*(.+?)(?:\s+(\d\S*))?$/);   // 암송핀: 번호 · 책 이름 · 장절
-    return {no: pl ? pl[1] : '', h: pl && !pl[3] ? esc(pl[2]) : pl ? `<em class="pb${pl[2].length > 9 ? ' s' : ''}">${esc(pl[2])}</em><br>${esc(pl[3])}` : wk1 ? WB_HEAD[wk1] : teachOf(i.name) ? teachOf(i.name)[2] : /^스카이스토머 (날개|승급표식)$/.test(i.name) ? '스카이<wbr>스토머' : '', i, pc, n, o, short: n < lf || n <= 0, nm}; };
-  const J = t => `<span class="jl">${[...t.replace(/\s/g,'')].map(c => `<i>${c}</i>`).join('')}</span>`;
-  const tbl = (cs, per, size) => { while (cs.length < per) cs.push(null);
-    const tap = c => c && isAdmin() ? ` data-stock="${c.i.id}" role="button" aria-label="${esc(c.i.name)} 입고·조정"` : '';
-    return `<table class="stg${size?' sz':''}">
-      ${size ? '' : `<tr class="pic"><th></th>${cs.map(c => c ? `<td${tap(c)}>${c.no ? `<b class="pno">${c.no}</b>` : ''}${itemPic(c.i, c.pc)}</td>` : '<td class="e"></td>').join('')}</tr>`}
-      <tr class="nm"><th>${J(size?'사이즈':'물품')}</th>${cs.map(c => c ? `<td${tap(c)}><span>${c.h || esc(c.nm)}</span></td>` : '<td class="e"></td>').join('')}</tr>
-      <tr class="out"><th>${J('이번 주')}</th>${cs.map(c => c ? `<td>${c.o}</td>` : '<td class="e"></td>').join('')}</tr>
-      <tr class="stk-r"><th>${J('재고')}</th>${cs.map(c => c ? `<td class="${c.short?'short':''}">${c.n}</td>` : '<td class="e"></td>').join('')}</tr></table>`; };
+  const cell = (i, size) => { const n = stockOf(i.id), lf = left.get(i.id)||0; return Object.assign(itemCell(i, pinOf[i.id], size), {n, o: out.get(i.id)||0, short: n < lf || n <= 0}); };
+  const tap = c => isAdmin() ? ` data-stock="${c.i.id}" role="button" aria-label="${esc(c.i.name)} 입고·조정"` : '';
+  const tbl = (cs, per, size) => stgTable(cs, per, [['이번 주', 'out', c => c.o], ['재고', 'stk-r', c => c.n, c => c.short ? 'short' : '']], size, tap);
   return `<p class="muted small" style="margin:0 0 4px">이번 주 = ${md(wk)} 주에 달성해 나가는 수량 (현황판에서 주를 바꿀 수 있습니다). 재고가 모자라면 빨갛게 표시됩니다.${isAdmin()?' 그림이나 이름을 누르면 입고·조정합니다.':''}<br>단복·코치복·워크북의 이번 주 = ${semLabel(ordLast())} <a href="#tee">티 주문</a>·<a href="#workbook">워크북 주문</a>에서 고른 누계입니다.</p>`
     + groups.map(([title, its, per, size]) => { const cs = its.map(i => cell(i, size)), chunks = [];
       for (let k = 0; k < cs.length; k += per) chunks.push(tbl(cs.slice(k, k+per), per, size));
