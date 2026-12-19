@@ -218,7 +218,7 @@ header .back{margin-left:-12px;margin-right:-4px}
 .calg .cw{min-height:0;text-align:center;font-weight:700;background:#f4f6fa;padding:4px 0}
 .calg .sun,.calg .sun b,.calg .hol,.calg .hol b{color:#d33}
 .calg .hol{background:#fff3f3}.calg .chl{display:block;font-size:10px;line-height:1.2;color:#d33;word-break:keep-all}
-.lg{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 3px 0 8px;vertical-align:-1px}.lg.hol{background:#fdd}.lg.sun{background:#d33}.lg.sat{background:#2457a8}.lg.ev{background:#ffe9a8}
+.lg{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 3px 0 8px;vertical-align:-1px}.lg.hol{background:#fdd}.lg.sun{background:#d33}.lg.sat{background:#2457a8}.lg.ev{background:#ffe9a8}.lg.mul{background:#cfe3ff}
 .tbl.sum{table-layout:fixed}.tbl.sum td.nm{white-space:normal;word-break:keep-all}
 .tbl tr.fr0 th{background:#fff}
 .tbl.ftb,.tbl.eq{table-layout:fixed}
@@ -277,6 +277,11 @@ header .back{margin-left:-12px;margin-right:-4px}
 .tbl tr.fr1 td,.tbl tr.fr1 th{background:#fff4cc}.tbl tr.fr2 td,.tbl tr.fr2 th{background:#eef1f6}
 .medal{display:inline-flex;width:24px;height:24px;border-radius:50%;align-items:center;justify-content:center;font-weight:800;color:#fff}.medal.g{background:#e0a800}.medal.s{background:#8c99ad}.calg .sat,.calg .sat b{color:#2457a8}
 .calg .emp{background:#fafbfc}
+.calg>div.cd{min-width:0}.calg [data-day],.row.ev .grow[data-ev]{cursor:pointer}.calg>div.cd:has(.cm){overflow:visible}
+.calg .cd:has(.cm) b{height:18px;line-height:18px}
+.calg .cm{display:block;position:relative;height:17px;margin:2px -3px 0;background:#cfe3ff}.calg .cm.no{background:none}
+.calg .cm.s{margin-left:0;border-radius:4px 0 0 4px}.calg .cm.e{margin-right:0;border-radius:0 4px 4px 0}.calg .cm.s.e{border-radius:4px}
+.calg .cm em{position:absolute;left:0;top:0;z-index:1;font-style:normal;font-size:10.5px;line-height:17px;font-weight:600;color:#173f7a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px;box-sizing:border-box;pointer-events:none}
 .calg .cd b{display:block;font-size:12px;font-weight:600;color:var(--text)}
 .calg .cd.now b{display:inline-block;background:var(--navy);color:#fff;border-radius:10px;padding:0 6px}
 .calg .ce{display:block;background:#ffe9a8;color:#5b4300;border-radius:4px;padding:1px 2px;margin-top:2px;font-size:10.5px;line-height:1.25;word-break:keep-all}
@@ -744,7 +749,7 @@ function dlg(html, onReady){
   return ov.querySelector('.dlg');
 }
 function closeDlg(){ const o = $('#ov'); if (o){ o.remove(); lastFocus && lastFocus.focus && lastFocus.focus(); } }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDlg(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDlg(); if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-day],.grow[data-ev]')) e.target.click(); });
 const chip = (label, on, attrs, cls) => `<button class="chip ${cls||''} ${on?'on':''}" ${attrs}>${esc(label)}</button>`;
 function clsChips(cur, attr, withAll){
   return (withAll ? `<div class="chips">${chip('전체', !cur, `${attr}=""`)}</div>` : '') +
@@ -2054,10 +2059,15 @@ const EVENTS_DEF = [
   {id:'e7', date:'2027-09-12', title:'27년 2학기 어와나 개강', place:'', time:'', go:'', memo:'9월 둘째 주'},
   {id:'e8', date:'2027-12-12', title:'달란트시장, 종강', place:'', time:'', go:'', memo:'12월 둘째 주'}];
 const events = () => (S.settings.events || EVENTS_DEF).slice().sort((a,b) => a.date.localeCompare(b.date));
-const evDate = e => e.date.length === 7 ? `${e.date.slice(0,4)}년 ${+e.date.slice(5)}월 (날짜 미정)` : `${e.date.slice(0,4)}년 ${md(e.date)}(${'일월화수목금토'[new Date(e.date+'T00:00').getDay()]})`;
+/* 여러 날 일정은 end(끝 날짜)가 있습니다. 하루 일정은 end가 없습니다 */
+const evEnd = e => e.end && e.end > e.date ? e.end : e.date;
+const dayNo = ds => { const [y,m,d] = ds.split('-').map(Number); return Date.UTC(y, m-1, d) / 864e5; };
+const evNights = e => e.date.length === 7 ? 0 : dayNo(evEnd(e)) - dayNo(e.date);
+const evDow = ds => '일월화수목금토'[new Date(ds+'T00:00').getDay()];
+const evDate = e => e.date.length === 7 ? `${e.date.slice(0,4)}년 ${+e.date.slice(5)}월 (날짜 미정)` : `${e.date.slice(0,4)}년 ${md(e.date)}(${evDow(e.date)})` + (evNights(e) ? ` ~ ${evEnd(e).slice(0,4) !== e.date.slice(0,4) ? evEnd(e).slice(0,4)+'년 ' : ''}${md(evEnd(e))}(${evDow(evEnd(e))}) · ${evNights(e)}박 ${evNights(e)+1}일` : '');
 function evRow(e, edit){
   const info = [e.place&&'장소: '+e.place, e.time&&'시간: '+e.time, e.go&&'교통: '+e.go].filter(Boolean).join(' · ');
-  return `<div class="row ev"><div class="grow"><div class="small" style="color:var(--navy);font-weight:700">${esc(evDate(e))}</div><div class="name">${esc(e.title)}</div>
+  return `<div class="row ev"><div class="grow"${isAdmin() && !edit ? ` data-ev="${e.id}" role="button" tabindex="0" aria-label="${esc(e.title)} 고치기"` : ''}><div class="small" style="color:var(--navy);font-weight:700">${esc(evDate(e))}</div><div class="name">${esc(e.title)}</div>
     ${info?`<div class="small">${esc(info)}</div>`:''}${e.memo?`<div class="small muted">${esc(e.memo)}</div>`:''}</div>
     ${edit?`<button class="btn" data-ev="${e.id}">수정</button>`:`<button class="cbtn give" data-calgo="${e.date.slice(0,7)}" aria-label="${esc(e.title)} 달력에서 보기" title="달력에서 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></button>`}</div>`;
 }
@@ -2067,28 +2077,48 @@ function viewCal(){
   const first = new Date(y, m-1, 1), days = new Date(y, m, 0).getDate(), pad = first.getDay();
   const cells = [];
   for (let i = 0; i < pad; i++) cells.push('<div class="cd emp"></div>');
+  const dsOf = d => ym+'-'+String(d).padStart(2,'0'), multi = evs.filter(e => evNights(e) > 0);
+  let lanes = [];   // 한 주에서 여러 날 일정이 놓일 줄
   for (let d = 1; d <= days; d++){
-    const ds = ym+'-'+String(d).padStart(2,'0'), es = evs.filter(e => e.date === ds), dw = (pad + d - 1) % 7, ho = holiday(ds);
-    cells.push(`<div class="cd${ds===now?' now':''}${ho?' hol':dw===0?' sun':dw===6?' sat':''}${es.length?' has':''}"><b>${d}</b>${ho?`<span class="chl">${esc(ho)}</span>`:''}${es.map(e => `<span class="ce">${esc(e.title)}</span>`).join('')}</div>`);
+    const ds = dsOf(d), es = evs.filter(e => e.date === ds && !evNights(e)), dw = (pad + d - 1) % 7, ho = holiday(ds);
+    if (d === 1 || dw === 0){ lanes = []; const ws = ds, we = dsOf(Math.min(days, d + 6 - dw));
+      multi.filter(e => e.date <= we && evEnd(e) >= ws).forEach(e => { let n = lanes.findIndex(l => evEnd(l[l.length-1]) < e.date); if (n < 0){ lanes.push([]); n = lanes.length-1; } lanes[n].push(e); }); }
+    const on = lanes.map(l => l.find(e => e.date <= ds && evEnd(e) >= ds)); while (on.length && !on[on.length-1]) on.pop();
+    const bars = on.map(e => { if (!e) return '<span class="cm no"></span>';
+      const head = e.date === ds || d === 1 || dw === 0, left = Math.min(7 - dw, days - d + 1, dayNo(evEnd(e)) - dayNo(ds) + 1);
+      return `<span class="cm${e.date===ds?' s':''}${evEnd(e)===ds?' e':''}">${head ? `<em style="width:${left*100}%">${esc(e.title)}</em>` : ''}</span>`; }).join('');
+    cells.push(`<div class="cd${ds===now?' now':''}${ho?' hol':dw===0?' sun':dw===6?' sat':''}${es.length||bars?' has':''}"${isAdmin() ? ` data-day="${ds}" role="button" tabindex="0" aria-label="${m}월 ${d}일 일정 ${es.length||bars?'보기':'추가'}"` : ''}><b>${d}</b>${bars}${ho?`<span class="chl">${esc(ho)}</span>`:''}${es.map(e => `<span class="ce">${esc(e.title)}</span>`).join('')}</div>`);
   }
   const mOnly = evs.filter(e => e.date === ym);
   const prev = iso(new Date(y, m-2, 1)).slice(0,7), next = iso(new Date(y, m, 1)).slice(0,7);
-  const up = evs.filter(e => e.date.slice(0,7) >= now.slice(0,7)), past = evs.filter(e => e.date.slice(0,7) < now.slice(0,7));
+  const up = evs.filter(e => evEnd(e).slice(0,7) >= now.slice(0,7)), past = evs.filter(e => evEnd(e).slice(0,7) < now.slice(0,7));
   return `${edit?`<section class="p edp"><h2>일정 수정</h2><p class="muted small">일정을 누르면 고치거나 지울 수 있습니다. 다 했으면 위의 [완료]를 누르세요.</p>
       <div class="btns"><button class="btn pri" id="addEv">일정 추가</button></div>${evs.map(e => evRow(e,true)).join('')}</section>`:''}
     <section class="p"><div class="calh"><button class="btn" data-calgo="${prev}" aria-label="이전 달">‹</button><h2>${y}년 ${m}월</h2><button class="btn" data-calgo="${next}" aria-label="다음 달">›</button></div>
     ${mOnly.length?`<p class="small" style="margin:0 0 6px">이달 일정(날짜 미정): <b>${mOnly.map(e => esc(e.title)).join(', ')}</b></p>`:''}
-    <p class="small" style="margin:0 0 6px"><span class="lg hol"></span>공휴일 <span class="lg sun"></span>일요일 <span class="lg sat"></span>토요일 <span class="lg ev"></span>어와나 일정</p>
+    <div style="display:flex;align-items:center;margin:0 0 6px"><p class="small" style="margin:0;flex:1"><span class="lg hol"></span>공휴일 <span class="lg sun"></span>일요일 <span class="lg sat"></span>토요일 <span class="lg ev"></span>일정 <span class="lg mul"></span>여러 날</p>${isAdmin() ? `<button class="cbtn give on" data-evnew="${ym===now.slice(0,7) ? now : ym+'-01'}" aria-label="일정 추가" title="일정 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>` : ''}</div>${isAdmin() ? '<p class="muted small" style="margin:0 0 6px">날짜를 누르면 일정을 넣거나 고칩니다.</p>' : ''}
     <div class="calg">${['일','월','화','수','목','금','토'].map((w,i) => `<div class="cw${i===0?' sun':i===6?' sat':''}">${w}</div>`).join('')}${cells.join('')}</div>
     ${ym!==now.slice(0,7)?`<div class="btns"><button class="btn" data-calgo="${now.slice(0,7)}">이번 달로</button></div>`:''}</section>
     <section class="p"><h2>어와나 주요 일정 <span class="muted">${up.length}개</span></h2>${up.map(e => evRow(e)).join('') || '<p class="muted small">다가오는 일정이 없습니다.</p>'}
     ${past.length?`<h3>지난 일정</h3>${past.map(e => evRow(e)).join('')}`:''}
     ${S.settings.events?'':'<p class="note">지금 일정은 임시로 넣은 것입니다. 관리자가 위의 [수정]에서 날짜와 장소를 고치세요.</p>'}</section>`;
 }
-function evForm(e){
-  const o = e || {id:'', date:today(), title:'', place:'', time:'', go:'', memo:''}, mo = o.date.length === 7;
+/* 달력에서 날짜를 눌렀을 때: 일정이 없으면 바로 추가, 있으면 고칠 일정을 고르거나 새로 추가 */
+function evDay(ds){
+  const l = events().filter(e => e.date.length === 10 && e.date <= ds && evEnd(e) >= ds);
+  if (!l.length) return evForm(null, ds);
+  const d = dlg(`<h2>${md(ds)}(${evDow(ds)}) 일정</h2><p class="muted small" style="margin:0">고칠 일정을 누르세요.</p>
+    ${l.map(e => `<button class="btn wide" data-e="${e.id}" style="height:auto;min-height:48px;padding:8px 12px;text-align:left;margin-top:8px;display:block"><b>${esc(e.title)}</b><br><span class="small muted">${esc(evDate(e))}</span></button>`).join('')}
+    <div class="btns"><button class="btn" data-close>닫기</button><button class="btn pri" id="eNew">새 일정 추가</button></div>`);
+  d.querySelectorAll('[data-e]').forEach(x => x.onclick = () => { closeDlg(); evForm(l.find(e => e.id === x.dataset.e)); });
+  d.querySelector('#eNew').onclick = () => { closeDlg(); evForm(null, ds); };
+}
+function evForm(e, ds){
+  const o = e || {id:'', date:ds || today(), title:'', place:'', time:'', go:'', memo:''}, mo = o.date.length === 7;
   const d = dlg(`<h2>${e?'일정 고치기':'일정 추가'}</h2>
-    <label class="fld"><span>날짜</span><input type="date" id="eD" value="${mo?'':o.date}" ${mo?'disabled':''}></label>
+    <div style="display:flex;gap:8px" id="eDw" ${mo?'hidden':''}><label class="fld" style="flex:1;min-width:0"><span>시작 날짜</span><input type="date" id="eD" value="${mo?'':o.date}"></label>
+      <label class="fld" style="flex:1;min-width:0"><span>끝 날짜</span><input type="date" id="eZ" value="${mo?'':evEnd(o)}"></label></div>
+    <p class="small" id="eLen" style="margin:4px 0 0;color:var(--navy);font-weight:700"></p>
     <label class="small" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="eMo" ${mo?'checked':''}> 날짜 미정 (달만 정함)</label>
     <label class="fld" id="eMw" ${mo?'':'hidden'}><span>달</span><input type="month" id="eM" value="${mo?o.date:o.date.slice(0,7)}"></label>
     <label class="fld"><span>일정 이름</span><input id="eT" value="${esc(o.title)}" maxlength="40" placeholder="어와나 올림픽"></label>
@@ -2098,12 +2128,21 @@ function evForm(e){
     <label class="fld"><span>메모</span><input id="eN" value="${esc(o.memo)}" maxlength="60"></label><div class="err" id="eE"></div>
     <div class="btns">${e?'<button class="btn danger" id="eDel">지우기</button>':''}<button class="btn" data-close>닫기</button><button class="btn pri" id="eS">저장</button></div>`);
   const q = s => d.querySelector(s);
-  q('#eMo').onchange = () => { const on = q('#eMo').checked; q('#eD').disabled = on; q('#eMw').hidden = !on; };
+  const len = () => { const a = q('#eD').value, z = q('#eZ').value, n = a && z ? dayNo(z) - dayNo(a) : 0; q('#eLen').textContent = q('#eMo').checked ? '' : n > 0 ? `${n}박 ${n+1}일` : n < 0 ? '' : '하루 일정 (여러 날이면 끝 날짜를 바꾸세요)'; };
+  let gap = evNights(o);   // 시작 날짜를 옮기면 기간은 그대로 따라 옮깁니다
+  q('#eD').onchange = () => { const a = q('#eD').value; if (a) q('#eZ').value = new Date((dayNo(a) + gap) * 864e5).toISOString().slice(0,10); len(); };
+  q('#eZ').onchange = () => { const a = q('#eD').value, z = q('#eZ').value; if (a && z) gap = Math.max(0, dayNo(z) - dayNo(a)); len(); };
+  q('#eMo').onchange = () => { const on = q('#eMo').checked; q('#eDw').hidden = on; q('#eDw').style.display = on ? 'none' : 'flex'; q('#eMw').hidden = !on; len(); };
+  q('#eDw').style.display = mo ? 'none' : 'flex'; len();
   const put = async list => { await save('setting', {key:'events', value:list}); S.settings.events = list; closeDlg(); render(true); };
   q('#eS').onclick = async () => {
     const date = q('#eMo').checked ? q('#eM').value : q('#eD').value, title = q('#eT').value.trim();
     if (!date || !title){ q('#eE').textContent = '날짜와 일정 이름을 넣으세요.'; return; }
+    const end = q('#eMo').checked ? '' : q('#eZ').value;
+    if (end && end < date){ q('#eE').textContent = '끝 날짜가 시작 날짜보다 빠릅니다.'; return; }
     const n = {id: o.id || 'e'+Date.now().toString(36), date, title, place:q('#eP').value.trim(), time:q('#eH').value.trim(), go:q('#eG').value.trim(), memo:q('#eN').value.trim()};
+    if (end > date) n.end = end;
+    U.calM = date.slice(0,7);
     try { await put([...events().filter(x => x.id !== n.id), n]); toast('일정을 저장했습니다'); } catch(_){}
   };
   if (e) q('#eDel').onclick = async () => { if (!confirm(`"${o.title}" 일정을 지울까요?`)) return; try { await put(events().filter(x => x.id !== o.id)); toast('일정을 지웠습니다'); } catch(_){} };
@@ -3062,7 +3101,7 @@ const EXPORTS = {
   items:{name:'물품 재고', group:'물품', build(){
     return [['물품','분류','재고','상태'], S.items.filter(i => i.active!=='0').map(i => { const n = stockOf(i.id); return [i.name, i.cat||'', n, n<=3?'부족':'']; })]; }},
   events:{name:'어와나 주요 일정', group:'기타', build(){
-    return [['날짜','일정','장소','시간','메모'], events().map(e => [e.date, e.title, e.place||'', e.time||'', e.memo||''])]; }},
+    return [['날짜','끝 날짜','일정','장소','시간','메모'], events().map(e => [e.date, evNights(e) ? evEnd(e) : '', e.title, e.place||'', e.time||'', e.memo||''])]; }},
 };
 /* 탭마다 받을 수 있는 출력 */
 const TAB_EXPORTS = {students:['students','hand','att'], student:['students','hand','att'], today:['hand','rec'], board:['hand','pending','weekly'], game:['weekly','game','talents'],
@@ -3198,7 +3237,7 @@ $('#btnReload').onclick = async () => { busy(1); try { await loadAll(); toast('�
 
 $('#view').addEventListener('click', async e => {
   const rg = e.target.closest('[data-rgo]'); if (rg) U.rDate = rg.dataset.rgo;
-  const t = e.target.closest('button,[data-tap],td[data-stock]'); if (!t) return;
+  const t = e.target.closest('button,[data-tap],td[data-stock],[data-day],[data-ev]'); if (!t) return;
   const d = t.dataset;
   if (d.tap){ const [sid,b,c] = d.tap.split('|'); const p = location.hash.startsWith('#student/'); cellTap(sid, b, c, p ? today() : (U.date || today())); return; }
   if (d.cls){ U.cls = d.cls; localStorage.setItem('awana.cls', d.cls); return render(true); }
@@ -3237,6 +3276,8 @@ $('#view').addEventListener('click', async e => {
   if (d.mid){ U.mid = d.mid; return render(true); }
   if (d.rsvp) return rsvpTap(d.rsvp, d.st);
   if (d.calgo){ U.calM = d.calgo; if (!location.hash.startsWith('#cal')) location.hash = '#cal'; return render(true); }
+  if (d.day) return evDay(d.day);
+  if (d.evnew) return evForm(null, d.evnew);
   if (d.ev) return evForm(events().find(e => e.id === d.ev));
   if (d.zoom) return zoomImg(+d.zoom, d.alt);
   if (d.hand) return setHanded(d.hand);
