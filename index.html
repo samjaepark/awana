@@ -125,9 +125,10 @@ h3{font-size:16px;margin:14px 0 8px}
 .tbl td.lbl{text-align:left;padding-top:3px;padding-bottom:3px}
 .tbl tr.gsec td{text-align:left;background:#fff;color:var(--navy);font-size:14px;padding:7px 8px;border-left:0;border-right:0}.tbl tr.gsec td span{font-size:12px;color:var(--sub);font-weight:500;margin-left:4px}
 .tbl tr.gsub th{background:#f7f8fb;font-size:14px;font-weight:700;color:var(--ink);padding:8px 4px}
-.tbl tr.gtot th{background:var(--navy);color:#fff;border-color:var(--navy);padding:13px 4px;font-size:16px;font-weight:800;letter-spacing:-.3px}.tbl tr.gtot th:first-child{font-size:14px}
-.tbl tr.gtot th small{display:block;font-size:10.5px;font-weight:700;opacity:.9;margin-bottom:1px}
-.tbl tr.gtot th.rk1{background:#e0a800;border-color:#e0a800}.tbl tr.gtot th.rk2{background:#8c99ad;border-color:#8c99ad}.tbl tr.gtot th.rk3{background:#b07a4a;border-color:#b07a4a}.tbl tr.gtot th.rk4{background:#5b6b85;border-color:#5b6b85}
+/* 합계 줄: 흰 바탕, 칸 위에 팀 색 줄, 점수 아래 작은 등수 */
+.tbl tr.gtot th{background:#fff;color:var(--ink);border-top:4px solid var(--line);padding:6px 2px;font-size:17px;font-weight:600;letter-spacing:-.2px;line-height:1.3;font-variant-numeric:tabular-nums}.tbl tr.gtot th:first-child{font-size:15px}
+.tbl tr.gtot th small{display:block;font-size:11px;font-weight:500;color:var(--sub);letter-spacing:0}
+.tbl tr.gtot th.tt-빨강{border-top-color:var(--red)}.tbl tr.gtot th.tt-파랑{border-top-color:var(--blue)}.tbl tr.gtot th.tt-노랑{border-top-color:#e0b000}.tbl tr.gtot th.tt-초록{border-top-color:var(--green)}
 .lm{display:block;font-size:13.5px;font-weight:400;letter-spacing:-.4px;line-height:1.15;word-break:keep-all;color:var(--ink)}.ls{display:block;margin-top:0;line-height:1.2;font-size:11px;font-weight:500;letter-spacing:-.2px;color:#8a94a3;white-space:nowrap}
 .tbl .tot th{background:#eef3fb}
 .semh{margin:14px 0 4px;font-size:15px;color:var(--navy);border-bottom:2px solid #e3e9f3;padding-bottom:4px}.semh:first-child{margin-top:0}
@@ -412,13 +413,13 @@ nav a{position:relative}
 .rct{table-layout:fixed}.rct .rcg td{text-align:left;padding-left:8px}.rct .rcg span{font-size:12px}.rct .rcg-SP td{background:#fff0f0;color:#b3261e}.rct .rcg-TT td{background:#eaf5ee;color:#1e6b3a}
 .rct td.rv{text-align:left;padding-left:12px;font-weight:600;word-break:keep-all}.rct td.rk{text-align:left;padding-left:8px}.rcn{display:inline-flex;align-items:center;gap:3px;margin-right:10px;white-space:nowrap}
 /* 경기 점수표 자세히: 한 줄씩 건너 옅은 배경 */
-.gdt tr.z1 td{background:#f1f5fb}.gdt .lm{font-size:15px;font-weight:800;letter-spacing:-.9px;line-height:1.25}.gdt .lj{display:flex;justify-content:space-between}.gdt .lj i{font-style:normal}.gdt .lj .sp{flex:0 0 5px}.gdt td.lbl{padding-left:4px;padding-right:4px}.gdt td.gk{font-size:12px!important;line-height:1.25;color:var(--sub);letter-spacing:-.4px}.gdt .tag{margin:0;padding:3px 8px;font-size:13px;font-weight:700}.gdt tr.gtot th{letter-spacing:-.6px;font-size:15px}
+.gdt tr.z1 td{background:#f1f5fb}.gdt .lm{font-size:15px;font-weight:800;letter-spacing:-.9px;line-height:1.25}.gdt .lj{display:flex;justify-content:space-between}.gdt .lj i{font-style:normal}.gdt .lj .sp{flex:0 0 5px}.gdt td.lbl{padding-left:4px;padding-right:4px}.gdt td.gk{font-size:12px!important;line-height:1.25;color:var(--sub);letter-spacing:-.4px}.gdt .tag{margin:0;padding:3px 8px;font-size:13px;font-weight:700}
 /* ===== 표 기준 (앱 전체): 제목 줄 34px·13px, 일반 줄 40px·15px. 그림이나 두 줄 내용이 있는 줄만 더 높아집니다 ===== */
 @media screen{
 .tbl tr>th,.tct tr>th,.stg tr>th{font-size:13px;height:34px;padding-top:3px;padding-bottom:3px;line-height:1.25}
 .tbl tr>td,.tct tr>td{font-size:15px;height:40px;padding-top:3px;padding-bottom:3px;line-height:1.3}
 .tbl td .small,.tbl td small,.tct td small{font-size:12px}
-.tbl tr.gtot th{height:44px}
+.tbl tr.gtot th{height:54px;font-size:16px;letter-spacing:-.4px;padding:6px 1px}.tbl tr.gtot th.lg{font-size:14px}.tbl tr.gtot th:first-child{font-size:15px}
 .tbl tr.gsub th,.tbl tr.gsec td,.needt tr.pinlgr td{height:34px;font-size:13px}
 .tbl tr.gsub th{font-size:15px}
 .awt th,.awt tr.fhd th,.gemt tr.gh th{font-size:13px}
@@ -1954,7 +1955,7 @@ function viewGame(arg){
   const sec = (a, b) => `<tr class="gsec"><td colspan="${CLASSES.length+2}"><b>${a}</b> <span>${b}</span></td></tr>`;
   const sub = (a, f) => `<tr class="gsub"><th colspan="2">${a}</th>${CLASSES.map(t => `<th>${f(t).toLocaleString()}</th>`).join('')}</tr>`;
   const tv = CLASSES.map(t => teamTotal(date,club,t)), rkOf = v => 1 + tv.filter(x => x > v).length;
-  const tot = `<tr class="gtot"><th colspan="2">합계</th>${tv.map(v => `<th class="${v ? 'rk'+rkOf(v) : ''}">${v ? `<small>${rkOf(v)}등</small>` : ''}${v.toLocaleString()}</th>`).join('')}</tr>`;
+  const tot = `<tr class="gtot"><th colspan="2">합계</th>${tv.map((v, i) => `<th class="tt-${CLASSES[i]}${Math.abs(v) >= 10000 ? ' lg' : ''}">${v.toLocaleString()}${v ? `<small>${rkOf(v)}등</small>` : ''}</th>`).join('')}</tr>`;
   const pp = a => a.map((v,i) => +v ? `${i+1}등 ${v}` : '').filter(Boolean).join(' · ');
   return edTop('game') + `
   <section class="p"><h2>주간 최종 점수표 <span class="muted">· ${mdw(date)}</span></h2>
