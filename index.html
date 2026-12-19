@@ -83,11 +83,6 @@ h3{font-size:16px;margin:14px 0 8px}
 .st.red{border-color:var(--red);background:var(--redbg);color:var(--red)}
 .st.na{border:0;background:none;color:var(--sub);font-size:13px;cursor:default;min-width:0;text-align:right}
 .att{display:flex;gap:4px}
-.att button{width:44px;height:44px;border-radius:var(--r);border:1px solid var(--line);background:#fff;font-size:17px;font-weight:700}
-.att button.on[data-m="○"]{background:var(--green);border-color:var(--green);color:#fff}
-.att button.on[data-m="X"]{background:var(--red);border-color:var(--red);color:#fff}
-.att button.on[data-m="휴"]{background:#6b7584;border-color:#6b7584;color:#fff}
-.att button.on[data-m="△"]{background:#c98a00;border-color:#c98a00;color:#fff}
 .note{padding:10px 12px;border-radius:var(--r);background:var(--yellowbg);color:#6b4f00;font-size:14px;margin:8px 0}
 .empty{padding:20px 0;text-align:center;color:var(--sub)}
 /* 카드 격자 */
@@ -116,6 +111,7 @@ h3{font-size:16px;margin:14px 0 8px}
 .gh.left{text-align:left;padding-left:6px;display:flex;align-items:center}
 .bar{height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
 .bar b{display:block;height:100%;background:var(--green)}
+.pgl{display:flex;align-items:center;gap:8px;margin:4px 0 2px;font-size:13px;color:var(--sub)}.pgl span{flex:0 0 100px;white-space:nowrap}.pgl .bar{flex:1;min-width:0;background:#e3e8ef}.pgl em{flex:0 0 36px;font-style:normal;font-weight:700;text-align:right;color:var(--ink)}
 /* 현황표 */
 .tbl{width:100%;border-collapse:collapse;font-size:14px}
 .tbl th,.tbl td{border:1px solid var(--line);padding:6px 4px;text-align:center}
@@ -226,10 +222,10 @@ header .back{margin-left:-12px;margin-right:-4px}
 .cdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}.d-빨강{background:var(--red)}.d-파랑{background:var(--blue)}.d-노랑{background:#e0a800}.d-초록{background:var(--green)}
 .tbl.sum td.nm{white-space:nowrap;font-weight:400}
 .tbl.sumc th,.tbl.sumc td{padding-left:2px;padding-right:2px}.tbl.sumc tr>:first-child{width:17%}.tbl.sumc td.cb{font-size:11px;color:#8a94a3;font-weight:400}.tbl.sumc td.co{background:#f7f9fc}.tbl.sumc td.co span{font-size:11px;color:#9aa3af}.tbl.sumc tr.c2 td{border-top-color:#eef1f5}.tbl.sumc tr.c1 td{border-top:1px solid #cfd8e3}.ftb .ftot{display:inline-flex;align-items:center;gap:5px}.rkp{flex:0 0 auto;min-width:30px;padding:1px 0;border-radius:99px;font-size:10.5px;font-weight:700;letter-spacing:-.2px;color:#9aa3af;text-align:center}.rkp.r1{background:#fff0bf;color:#9a6f00}.rkp.r2{background:#e9edf3;color:#5b6778}
-.tbl tr.fhd th{background:#e3ebf8;color:var(--navy);font-weight:700;border-bottom:2px solid #b9cbe8}
+.tbl tr.fhd th{background:#6f8fbf;color:#fff;font-weight:500;border-color:#8aa5cd}.tbl tr.fhd th .small{color:inherit}
 .rdb{display:inline-block;padding:3px 12px;border-radius:99px;color:#fff;font-size:15px;background:var(--navy)}
 .rd2 .rdb{background:#6a4bb5}.rd3 .rdb{background:#0f7f6e}
-.rd2 .tbl tr.fhd th{background:#ece6f8;color:#4a3390;border-bottom-color:#cbbdec}.rd3 .tbl tr.fhd th{background:#ddf2ee;color:#0b5e52;border-bottom-color:#a9dbd2}
+.rd2 .tbl tr.fhd th{background:#8c7dbd;border-color:#a498cd}.rd3 .tbl tr.fhd th{background:#4f988c;border-color:#74b0a6}
 .rd2 .tbl tr:last-child th{background:#f5f1fc}.rd3 .tbl tr:last-child th{background:#eef8f6}
 .awt{table-layout:fixed;font-size:13px}.awt th,.awt td{text-align:center;padding:4px 1px;vertical-align:middle}
 .awt tr.fhd th{font-size:11.5px;line-height:1.2;padding:6px 1px}
@@ -262,7 +258,7 @@ header .back{margin-left:-12px;margin-right:-4px}
 .stg tr.pic td svg{display:block;margin:0 auto}.stg tr.pic td .gem{width:30px;height:26px}.stg tr.pic .pinx{display:block;width:26px;height:26px;margin:0 auto}
 .stg tr.nm td{height:34px;font-size:11.5px;font-weight:600;line-height:1.3}
 .stg tr.nm td span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
-.stg.sz tr.nm td{height:28px;font-size:11px;font-weight:500;color:var(--sub);background:#f5f7fb}
+.stg.sz tr.nm td{height:28px;font-size:11px;font-weight:500}.stg.sz tr.nm td,.stg.sz tr.nm>th{color:#fff;background:#6f8fbf;border-color:#8aa5cd}
 .stg tr.out td,.stg tr.stk-r td{height:28px;font-size:14px}.stg tr.out td{color:var(--navy);font-weight:700}
 .needg{margin-top:10px}.stg td.nil,.stg tr.out td.nil{color:#8a95a6;font-weight:500}.stg .lack{white-space:nowrap;font-size:13px;letter-spacing:-.02em}
 .stg td.short{background:#fdf1f1;color:var(--red);font-weight:700}.stg td.e{background:#fafbfd}
@@ -325,12 +321,13 @@ nav a{position:relative}
 .emolv{display:flex;height:44px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}.emolv button{border:0;border-left:1px solid var(--line);background:#fff;width:46px;padding:0;font-size:14px;font-weight:600;color:var(--sub)}.emolv button:first-child{border-left:0}.emolv button.on{background:var(--navy);color:#fff}
 .emopv{font-size:13.5px;max-height:150px;overflow:auto}
 .ntext{font-family:inherit;white-space:pre-wrap;word-break:break-all;background:var(--bg);border-radius:var(--r);padding:12px;font-size:15px;margin:0}
-.uni{min-width:52px;height:44px;border-radius:var(--r);border:1px dashed #aeb8c6;background:#fff;font-size:13px;font-weight:700;margin-left:4px}
-.uni.on{border:1px solid var(--blue);background:var(--blue);color:#fff}
-.uni.on[data-carry]{border-color:#8e24aa;background:#8e24aa;color:#fff}
-.attline{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:400px;margin:8px auto 0}
-.attline button{width:100%;min-width:0;height:36px;margin:0;padding:0 2px;line-height:1.1}
-.attline .uni{font-size:12px}
+/* 학생 카드 출석: 작은 동그란 아이콘 + 아래 이름 */
+.atts{display:flex;justify-content:center;gap:10px;margin:10px 0 0}
+.ab{border:0;background:none;padding:4px 0;width:60px;min-height:52px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:500;line-height:1.2;color:var(--sub);--c:var(--green);--l:#9fd3b0}
+.ab i{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--l);background:#fff;color:var(--c);display:flex;align-items:center;justify-content:center}.ab svg{width:14px;height:14px}
+.ab.n{--c:var(--red);--l:#f0b4b6}.ab.u{--c:var(--blue);--l:#a9c4ec}.ab.w{--c:#8e24aa;--l:#d9b3e3}
+.ab.t{--c:var(--navy);--l:#a9c0e6;width:88px;white-space:nowrap}
+.ab.on{color:var(--c);font-weight:700}.ab.on i{background:var(--c);border-color:var(--c);color:#fff}
 .rs{flex:0 0 auto;width:26px;height:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:#9aa3af}.rs svg{width:12px;height:12px}
 .rs.y{border-color:#9fd3b0;color:var(--green)}.rs.n{border-color:#f0b4b6;color:var(--red);margin-left:-4px}.rs.del{border-color:#f0b4b6;color:var(--red)}
 .rs.on.y{background:var(--green);border-color:var(--green);color:#fff}
@@ -405,7 +402,7 @@ nav a{position:relative}
 /* 표 제목은 한 줄로 쓰고, 칸이 좁을 때만 낱말 사이에서 저절로 줄바꿈 */
 .tbl th,.gdt td.gk{word-break:keep-all}.stg tr.nm td span{overflow-wrap:normal}
 /* 티·워크북 주문 */
-.ordtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:4px 0 8px}.ordtabs button{min-height:42px;border:1px solid var(--line);border-radius:var(--r);background:#fff;padding:0 2px;font-size:14px;font-weight:600;letter-spacing:-.3px}.ordtabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+
 .ordt{table-layout:fixed}.ordt thead th{line-height:1.2;letter-spacing:-.6px;padding-left:1px;padding-right:1px}.ordt tbody td{padding:0}.ordh{margin:18px 0 6px}.ordh:first-child{margin-top:0}
 .onx{display:block;font-size:11px;line-height:1.1;font-weight:500;color:var(--red)}
 .oc{display:flex;align-items:center;justify-content:center;width:100%;height:42px;border:0;background:none;padding:0}.oc i{width:20px;height:20px;border-radius:50%;border:1.5px solid #c3cad4;display:flex;align-items:center;justify-content:center;color:transparent}.oc svg{width:11px;height:11px}.oc.on i{background:var(--navy);border-color:var(--navy);color:#fff}
@@ -841,16 +838,18 @@ function setAtt(items){
   render(true);
   save('att', {items}).catch(()=>{});
 }
-/* 학생 카드 안의 출석 칸 (○ X 휴 △ · 단복 · 워크북 지참) */
+/* 학생 카드 안의 출석 칸 (출석 · 불출석 · 단복 · 워크북 지참). 예전에 넣은 휴·△ 기록은 글로만 보여 줍니다 */
 function attCard(st){
   const date = U.attDate || lastSunday();
   const m = S.att.get(st.id+'|'+date) || '';
   const rv = S.rsvp.get(date+'|'+st.id), uni = S.uniform.has(st.id+'|'+date), car = S.carry.has(st.id+'|'+date);
+  const ab = (cls, on, attr, name, path) => `<button class="ab ${cls} ${on?'on':''}" ${attr} aria-pressed="${!!on}" aria-label="${esc(st.name)} ${name}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${cls==='y'||cls==='n'?3:2}" stroke-linecap="round" stroke-linejoin="round">${path}</svg></i>${name}</button>`;
   return `<section class="p"><h2>출석 <span class="muted">· ${mdw(date)}</span></h2>
     <label class="fld" style="margin-top:0"><span>주일 날짜</span><input type="date" id="aDate" value="${date}"></label>
     ${rv?`<div class="small" style="color:${rv.status==='불참'?'var(--red)':'var(--green)'}">미리 회신: ${rv.status}${rv.reason?' ('+esc(rv.reason)+')':''}</div>`:''}
-    <div class="att attline">${['○','X','휴'].map(k => `<button data-m="${k}" class="${m===k?'on':''}" data-att="${st.id}" aria-pressed="${m===k}" aria-label="${esc(st.name)} ${k==='○'?'출석':k==='X'?'결석':k==='휴'?'휴강':'연락 후 결석'}">${k}</button>`).join('')}<button class="uni ${uni?'on':''}" data-uni="${st.id}" aria-pressed="${uni}" aria-label="${esc(st.name)} 단복">단복</button><button class="uni ${car?'on':''}" data-carry="${st.id}" aria-pressed="${car}" aria-label="${esc(st.name)} 워크북 지참">워크북<br>지참</button></div>
-    <p class="muted small" style="margin:8px 0 0">○ 출석 · X 결석 · 휴 휴강. 같은 표시를 다시 누르면 지워집니다. [워크북 지참]을 누르면 출석 ○도 함께 표시되고, X나 휴를 누르면 단복·워크북 지참이 꺼집니다. 출석 ○·단복·지참은 각각 팀 점수 ${gameCfg().att}·${gameCfg().uniform}·${gameCfg().carry}점입니다.</p>
+    <div class="atts">${ab('y', m==='○', `data-m="○" data-att="${st.id}"`, '출석', '<path d="M5 12l5 5 9-10"/>')}${ab('n', m==='X', `data-m="X" data-att="${st.id}"`, '불출석', '<path d="M6 6l12 12M18 6L6 18"/>')}${ab('u', uni, `data-uni="${st.id}"`, '단복', '<path d="M8 4L3 7l2 5 2-1v9h10v-9l2 1 2-5-5-3c-1 1.600-2.300 2.500-4 2.500S9 5.600 8 4z"/>')}${ab('w', car, `data-carry="${st.id}"`, '워크북 지참', '<path d="M5 5.500A2.500 2.500 0 0 1 7.500 3H19v18H7.500A2.500 2.500 0 0 1 5 18.500zM5 18.500A2.500 2.500 0 0 1 7.500 16H19"/>')}</div>
+    ${m==='휴'||m==='△'?`<p class="small" style="margin:8px 0 0;text-align:center">이날은 <b>${m==='휴'?'휴강':'연락 후 결석(△)'}</b>으로 기록되어 있습니다. 출석이나 불출석을 누르면 바뀝니다.</p>`:''}
+    <p class="muted small" style="margin:8px 0 0">같은 표시를 다시 누르면 지워집니다. [워크북 지참]을 누르면 출석도 함께 표시되고, [불출석]을 누르면 단복·워크북 지참이 꺼집니다. 출석·단복·지참은 각각 팀 점수 ${gameCfg().att}·${gameCfg().uniform}·${gameCfg().carry}점입니다.</p>
   </section>`;
 }
 
@@ -873,7 +872,7 @@ function stuRows(){
   setTimeout(() => { const n = $('#stuN'); if (n) n.textContent = list.length+'명'; });
   const row = st => { const b = curBook(st), pc = Math.round(doneCount(st.id,b,coreCells(b))/coreCells(b).length*100);
     return `<a class="row" href="#student/${st.id}" style="color:inherit;text-decoration:none"><div class="grow"><span class="name">${esc(st.name)}</span><span class="tag">${gradeLabel(st.grade)}</span><span class="tag">${clsLabel(clsKey(st))}</span>
-      <div class="small muted">${esc(BOOKS[b]?BOOKS[b].name:'')} ${pc}%${st.teacher?' · 담당 '+esc(st.teacher):''}${st.regDate?' · 등록 '+esc(st.regDate):''}</div></div><span aria-hidden="true">›</span></a>`; };
+      <div class="pgl"><span>${esc(BOOKS[b]?BOOKS[b].name:'')}</span>${barFill(b, pc)}<em>${pc}%</em></div></div><span aria-hidden="true">›</span></a>`; };
   if (!list.length) return '<div class="empty">학생이 없습니다.</div>';
   return semGroups(list).map(([k,l]) => `<h3 class="semh">${semLabel(k)} 등록 <span class="muted">${l.length}명</span></h3>${l.sort(byAge).map(row).join('')}`).join('');
 }
@@ -1014,7 +1013,7 @@ function bookSummary(st, b){
   if (k === 'mem') gems = `한글 ${doneCount(sid,b,memCells('K'))}/${memList('K').length} · 영어 ${doneCount(sid,b,memCells('E'))}/${memList('E').length}`;
   if (k === 'tt') gems = `성취씰 ${rng(1,8).filter(s => STAGE(s).every(c => getRec(sid,b,c))).length}/8 · Silver ${rng(1,8).filter(s => getRec(sid,b,`T${s}S`)).length} · Gold ${rng(1,8).reduce((n,s) => n + (getRec(sid,b,`T${s}G1`)?1:0) + (getRec(sid,b,`T${s}G2`)?1:0), 0)}`;
   const doneDate = isComplete(sid,b) ? md(coreCells(b).map(c => getRec(sid,b,c)).sort().pop()) : '';
-  return `<div class="bar" aria-hidden="true"><b style="width:${pc}%"></b></div><p class="small muted" style="margin:4px 0 0">진도 ${pc}%${gems?' · '+gems:''}${doneDate?' · 완성 '+doneDate:''}</p>`;
+  return `${barFill(b, pc)}<p class="small muted" style="margin:4px 0 0">진도 ${pc}%${gems?' · '+gems:''}${doneDate?' · 완성 '+doneDate:''}</p>`;
 }
 function viewStudent(id){
   const st = stu(id);
@@ -1060,7 +1059,7 @@ function awardRow(t){
   if (autoType(t.type)) cfg.itemId = itemOfTarget(t)[0];
   return `<div class="row"><div class="grow"><b>${esc(st?st.name:'')}</b> · ${esc(cfg.name)}<div class="small muted">${esc(t.detail)}${t.date?' · '+md(t.date)+' 달성':''}${cfg.itemId?' · '+esc(itemName(cfg.itemId))+' '+cfg.qty+'개':''}</div>
     ${holdOf(t.key)?`<div class="small" style="color:var(--red)">미지급: ${esc(holdOf(t.key).reason)} (${md(holdOf(t.key).date)})</div>`:''}</div>
-    ${isAdmin()?`<button class="cbtn ${isTC(st)?'csm ':''}give ${holdOf(t.key)?'':'on'}" data-give="${esc(t.key)}" aria-label="지급" title="지급"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></button><button class="cbtn ${isTC(st)?'csm ':''}hold ${holdOf(t.key)?'on':''}" data-hold="${esc(t.key)}" aria-label="미지급" title="미지급"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`:'<span class="small muted">관리자 지급</span>'}</div>`;
+    ${isAdmin()?`<button class="cbtn csm give ${holdOf(t.key)?'':'on'}" data-give="${esc(t.key)}" aria-label="지급" title="지급"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></button><button class="cbtn csm hold ${holdOf(t.key)?'on':''}" data-hold="${esc(t.key)}" aria-label="미지급" title="미지급"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`:'<span class="small muted">관리자 지급</span>'}</div>`;
 }
 function giveDialog(key){
   const sid = key.split('|')[0], st = stu(sid);
@@ -1132,6 +1131,9 @@ const AW_COLS = {SP:[['entry','입단 뺏지'],['rank','승급 표식'],['review
                  TT:[['entry','Start Zone'],['silver','Silver'],['gold','Gold'],['seal','완성씰'],['complete','완성 표식'],['pin','암송핀']]};
 /* 시상품 색 (한국어와나 쇼핑몰 상품 기준): 스팍스는 세 책 모두 같은 빨강·초록 보석, 티엔티는 책마다 색이 다른 성취씰 */
 const BOOK_GEM = {R:['#e8434a','#a51f26'], G:['#35b463','#1c7a3f'], A1:['#e5352b','#a81d16'], A2:['#2562d4','#173f8f'], C1:['#2fa84a','#1a6e2e'], C2:['#f2c230','#a87800']};
+/* 진도 막대 색: 핸드북마다 다르게. 티엔티는 성취씰 색과 같습니다 */
+const BOOK_BAR = {SPE:'#8a94a3', HG:'#12a5a5', WR:'#7b55c7', SS:'#ef7d22', TTZ:'#56657e', A1:'#dc3d33', A2:'#2f6fd6', C1:'#2fa04a', C2:'#e3ad00'};
+const barFill = (b, pc) => `<div class="bar" aria-hidden="true"><b style="width:${pc}%${BOOK_BAR[b] ? ';background:'+BOOK_BAR[b] : ''}"></b></div>`;
 const BOOK_BADGE = {HG:'#2457a8', WR:'#6a4bb5', SS:'#0f7f6e', A1:'#0f7f6e', A2:'#2457a8', C1:'#6a4bb5', C2:'#b5651d'};
 const CLS_DOT = {빨강:'#d8333a', 파랑:'#2457a8', 노랑:'#e0a800', 초록:'#2e9e4f'};
 const clsDot = s => `<i class="cdot2" style="background:${CLS_DOT[s.cls]||'#c3c9d3'}" aria-label="${esc(s.cls||'')}반"></i>`;
@@ -2417,7 +2419,7 @@ function viewOrder(kind){
   }
   return `<section class="p"><div style="display:flex;align-items:center;gap:4px"><h2 style="margin:0;flex:1">${cf.title}</h2>${kind === 'tee' ? `<button class="cbtn give on" id="shTee" aria-label="사이즈 고르기 카톡으로 보내기" title="사이즈 고르기 카톡으로 보내기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4C7 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9L6.5 20l3.6-2.2c.6.1 1.2.2 1.9.2 5 0 9-3.1 9-7s-4-7-9-7z"/></svg></button><button class="cbtn give" id="cpTee" aria-label="사이즈 고르기 글 복사" title="사이즈 고르기 글 복사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button>` : ''}</div>${S.ordersOk ? '' : '<p class="note">아직 저장할 수 없습니다. 구글 Apps Script에 새 Code.gs를 배포한 뒤 새로고침하세요.</p>'}
     <label class="fld" style="margin-top:0"><span>학기</span><select id="ordSem">${sems.map(x => `<option value="${x}" ${x===sem?'selected':''}>${semLabel(x)}</option>`).join('')}</select></label>
-    <div class="ordtabs">${[['cls','반별'],['free','반 미배정 코치'],['sum','전체 집계']].map(([t,n]) => `<button class="${t===tab?'on':''}" data-otab="${t}" aria-pressed="${t===tab}">${n}</button>`).join('')}</div>
+    <div class="atts" style="margin:4px 0 8px">${[['cls','반별','<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.500c2.200.800 3.500 2.800 3.500 5.500"/>'],['free','반 미배정 코치','<circle cx="10" cy="8" r="3.500"/><path d="M3.500 20c0-3.600 2.900-6 6.500-6 1.300 0 2.500.300 3.500.900M16 15.500l5 5M21 15.500l-5 5"/>'],['sum','전체 집계','<path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/>']].map(([t,n,p]) => `<button class="ab t ${t===tab?'on':''}" data-otab="${t}" aria-pressed="${t===tab}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg></i>${n}</button>`).join('')}</div>
     <p class="muted small" style="margin:0">${cf.pick} 칸을 누르면 선택되고, 다시 누르면 취소됩니다.</p></section>${body}`;
 }
 function setOrder(kind, sid, v){
@@ -3353,8 +3355,8 @@ $('#view').addEventListener('click', async e => {
   if (d.book){ const id = location.hash.split('/')[1]; U.book[id] = d.book; return render(true); }
   if (d.att){
     const sid = d.att, date = U.attDate || lastSunday(), k = sid+'|'+date, cur = S.att.get(k)||'';
-    /* 'X'나 '휴'를 켜면 단복·워크북 지참도 끕니다 (출석 ○는 저절로 바뀜) */
-    if ((d.m === '휴' || d.m === 'X') && cur !== d.m){
+    /* 불출석(X)을 켜면 단복·워크북 지참도 끕니다 (출석 ○는 저절로 바뀜) */
+    if (d.m === 'X' && cur !== d.m){
       if (S.uniform.delete(k)) save('uniform', {items:[{sid, date, on:false}]}).catch(()=>{});
       if (S.carry.delete(k)) save('carry', {items:[{sid, date, on:false}]}).catch(()=>{});
     }
