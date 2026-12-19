@@ -102,12 +102,12 @@ h3{font-size:16px;margin:14px 0 8px}
 .grv{grid-template-columns:repeat(auto-fill,minmax(58px,1fr))}
 .c{position:relative;min-height:44px;border:1px solid var(--line);border-radius:4px;background:#fff;padding:14px 1px 2px;font-size:13px;font-weight:700;text-align:center;line-height:1.1}
 .c i{position:absolute;left:3px;top:2px;font-style:normal;font-size:10px;font-weight:500;color:var(--sub)}
-.c.done{background:var(--navy);border-color:var(--navy);color:#fff}
-.c.done i{color:rgba(255,255,255,.85)}
+.c.done{background:#d6e6ff;border-color:rgba(20,40,80,.16);color:#1c2a44}
+.c.done i{color:#4a5670}
 .c.rv{color:var(--red)}
-.c.rv.done{background:#d8333a;border-color:#d8333a;color:#fff}
-.c.gr.done{background:#f07c00;border-color:#f07c00;color:#fff}
-.c.gg.done{background:#2e9e4f;border-color:#2e9e4f;color:#fff}
+.c.rv.done{color:#c4161f}
+.c.gr.done{border-bottom:3px solid #e0444b}
+.c.gg.done{border-bottom:3px solid #2e9e4f}
 .c.nob{cursor:default}
 .c.m{padding:5px 6px;text-align:left;min-height:52px;font-size:14px}
 .c.m i{position:static;display:block;font-size:12px;font-weight:600;color:var(--ink);margin-bottom:2px}
@@ -973,12 +973,19 @@ function viewTeacher(st){
 }
 
 /* ===== 13. 화면: 학생 카드 ===== */
+/* 통과한 날짜마다 다른 옅은 색: 그 아이·그 책의 날짜를 순서대로 놓고 차례로 색을 줍니다 (같은 날짜 = 같은 색) */
+const DAY_TINT = ['#d6e6ff','#ffe6c2','#d3f0d6','#f9d7e6','#e3dafa','#fff3b8','#cdeff0','#fbd9d0','#e2efbf','#d9def0','#f1dcc6','#efd5f5'];
+let dayTint = new Map();
+function setDayTint(sid, b){
+  const p = sid+'|'+b+'|', ds = new Set(); S.rec.forEach((d,k) => { if (d && k.startsWith(p)) ds.add(d); });
+  dayTint = new Map([...ds].sort().map((d,i) => [d, DAY_TINT[i % DAY_TINT.length]]));
+}
 function C(sid, b, c, label, live, extra){
-  const d = getRec(sid,b,c);
-  return `<button class="c ${extra||''} ${d?'done':''} ${isRed(c)?'rv':''} ${live?'':'nob'}" ${live?`data-tap="${sid}|${b}|${c}"`:'tabindex="-1"'} aria-label="${esc(cellLabel(c))} ${d?md(d):'빈칸'}"><i>${esc(label)}</i>${d?md(d):'&nbsp;'}</button>`;
+  const d = getRec(sid,b,c), bg = d && dayTint.get(d);
+  return `<button class="c ${extra||''} ${d?'done':''} ${isRed(c)?'rv':''} ${live?'':'nob'}"${bg?` style="background:${bg}"`:''} ${live?`data-tap="${sid}|${b}|${c}"`:'tabindex="-1"'} aria-label="${esc(cellLabel(c))} ${d?md(d):'빈칸'}"><i>${esc(label)}</i>${d?md(d):'&nbsp;'}</button>`;
 }
 function cardBook(st, b, live){
-  const sid = st.id, k = BOOKS[b].kind;
+  const sid = st.id, k = BOOKS[b].kind; setDayTint(sid, b);
   if (k === 'spe') return `<div class="g g6">${E_CELLS.map((c,i) => C(sid,b,c,String(i+1),live)).join('')}</div><div class="g" style="grid-template-columns:1fr 2fr"><div class="gh left">입단 날짜</div>${C(sid,b,'ED','입단',live)}</div>`;
   if (k === 'mem') return [['K','한글 암송'],['E','영어 암송']].map(([L,n]) => `<h3>${n} <span class="muted small">${doneCount(sid,b,memCells(L))}/${memList(L).length}</span></h3><div class="g" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">${memCells(L).map(c => C(sid,b,c,shortCell(c),live,'m')).join('')}</div>`).join('') + '<p class="muted small">구절을 다 외우면 칸을 누르세요. 암송핀 지급 대상으로 표시됩니다.</p>';
   if (k === 'ttz') return `<div class="g g7">${Z_CELLS.map((c,i) => C(sid,b,c,String(i+1),live)).join('')}</div>`;
