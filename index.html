@@ -1289,7 +1289,8 @@ function viewBoard(){
     <a class="stkbtn" href="#items"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>물품 재고 · 지급 기록 보기</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left:auto"><path d="M9 6l6 6-6 6"/></svg></a></section>
   ${awardTable('SP')}${awardTable('TT')}
   ${weekSection(U.bCls.split('-')[0], weekOf(lastSunday()))}
-  ${progressBoard()}`;
+  ${progressBoard()}
+  ${coachAttStats()}`;
 }
 
 /* 현황판: 받아야 할 물품 표 (스팍스·티엔티) */
@@ -1565,6 +1566,17 @@ function awDetail(sid, type){
     <div class="btns"><a class="btn" href="#student/${sid}" style="flex:1;text-decoration:none;display:flex;align-items:center;justify-content:center" data-close>학생 카드</a><button class="btn pri" data-close style="flex:1">닫기</button></div>`);
 }
 
+/* 현황판 맨 아래: 코치 시상 대상 · 월별 출석 (출석 탭의 코치 출석표에서 옮김) */
+function coachAttStats(){
+  const date = rsvpDate(), y = date.slice(0,4), all = activeTeachers();
+  const months = rng(1,12).filter(mm => all.some(t => [...S.att.keys()].some(k => k.startsWith(t.id+'|'+y+'-'+String(mm).padStart(2,'0')))));
+  const cnt = (t, mm) => { let n = 0; S.att.forEach((v,k) => { if (v === '○' && k.startsWith(t.id+'|'+y+'-'+String(mm).padStart(2,'0'))) n++; }); return n; };
+  const aw = all.map(t => [t, coachAwards(t, y)]).filter(([,a]) => a.length);
+  return `  <section class="p"><h2>${COACH}${y}년 코치 시상 대상</h2><p class="muted small" style="margin:0 0 6px">출석상 기준과 근속 년차는 출석 탭 오른쪽 위 [수정]에서 정합니다. 년차는 코치 시작일로 계산합니다.</p>
+    ${aw.map(([t,a]) => `<div class="row"><div class="grow"><b>${esc(t.name)}</b> <span class="small muted">${t.cls?t.cls+'반':''}</span></div><span class="small"><b>${a.join(' · ')}</b></span></div>`).join('') || '<p class="muted small">아직 대상이 없습니다.</p>'}</section>
+  ${all.length && months.length ? `<section class="p"><h2>${COACH}${y}년 코치 월별 출석 (○ 횟수)</h2><div class="scroll"><table class="tbl"><thead><tr><th>이름</th><th>반</th>${months.map(mm => `<th>${mm}월</th>`).join('')}</tr></thead><tbody>
+    ${[...all].sort((a,b) => CLASSES.indexOf(a.cls) - CLASSES.indexOf(b.cls) || byName(a,b)).map(t => `<tr><td class="nm">${esc(t.name)}</td><td>${t.cls ? `<i class="cdot2" style="width:11px;height:11px;margin:0;background:${CLS_DOT[t.cls]||'#c3c9d3'}" role="img" aria-label="${esc(t.cls)}반" title="${esc(t.cls)}반"></i>` : '-'}</td>${months.map(mm => `<td>${cnt(t,mm)||''}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>` : ''}`;
+}
 /* ===== 15. 화면: 물품 ===== */
 const ITEM_CATS = ['뺏지','수상대','보석','메달','워크북','암송핀','의류','기타'];
 function viewItems(){
@@ -3148,18 +3160,12 @@ function viewCoachAtt(){
   const hasCls = t => ALL_CLS.includes(t.grade+'-'+t.cls);
   const groups = [...CLASSES.map(c => [c, all.filter(t => hasCls(t) && t.cls === c).sort((a,b) => a.grade.localeCompare(b.grade) || byName(a,b))]), ['', all.filter(t => !hasCls(t))]].filter(([,l]) => l.length);
   const row = t => coachRow(t, date);
-  const months = rng(1,12).filter(mm => all.some(t => [...S.att.keys()].some(k => k.startsWith(t.id+'|'+y+'-'+String(mm).padStart(2,'0')))));
-  const cnt = (t, mm) => { let n = 0; S.att.forEach((v,k) => { if (v === '○' && k.startsWith(t.id+'|'+y+'-'+String(mm).padStart(2,'0'))) n++; }); return n; };
-  const aw = all.map(t => [t, coachAwards(t, y)]).filter(([,a]) => a.length);
   return `<section class="p"><h2>${COACH}코치 출석표 <span class="muted">· ${mdw(date)}</span></h2>
     <p class="muted small" style="margin:0 0 6px">위 모임 날짜 기준입니다. 반별 코치 출석과 같은 기록이라 어느 쪽에서 눌러도 함께 바뀝니다.</p>
     <p class="small" style="margin:0;text-align:center">코치 ${all.length}명 중 <b>${all.filter(t => S.att.get(t.id+'|'+date) === '○').length}명</b> 출석</p>
     ${all.length?`<div class="btns caBtns"><button class="btn" id="cAllO">빈 칸 모두 ○</button><button class="btn" id="cAllX">빈 칸 모두 X</button>${isAdmin()?'<button class="btn" id="bulkTc">코치 일괄 등록</button>':''}</div>`:''}</section>
   ${groups.map(([c,l]) => `<section class="p"><h2>${c?`<span class="t-${c}">${c}반</span>`:'반 미배정 코치'} <span class="muted">· ${mdw(date)} · ${l.filter(t => S.att.get(t.id+'|'+date) === '○').length}/${l.length}명</span></h2>${l.map(row).join('')}</section>`).join('') || '<section class="p"><div class="empty">등록된 코치가 없습니다. 메뉴 → 코치 암송에서 코치를 등록하세요.</div></section>'}
-  <section class="p"><h2>${y}년 시상 대상</h2><p class="muted small" style="margin:0 0 6px">출석상 기준과 근속 년차는 오른쪽 위 [수정]에서 정합니다. 년차는 코치 시작일로 계산합니다.</p>
-    ${aw.map(([t,a]) => `<div class="row"><div class="grow"><b>${esc(t.name)}</b> <span class="small muted">${t.cls?t.cls+'반':''}</span></div><span class="small"><b>${a.join(' · ')}</b></span></div>`).join('') || '<p class="muted small">아직 대상이 없습니다.</p>'}</section>
-  ${all.length && months.length ? `<section class="p"><h2>${y}년 월별 출석 (○ 횟수)</h2><div class="scroll"><table class="tbl"><thead><tr><th>이름</th><th>반</th>${months.map(mm => `<th>${mm}월</th>`).join('')}</tr></thead><tbody>
-    ${[...all].sort((a,b) => CLASSES.indexOf(a.cls) - CLASSES.indexOf(b.cls) || byName(a,b)).map(t => `<tr><td class="nm">${esc(t.name)}</td><td>${t.cls ? `<i class="cdot2" style="width:11px;height:11px;margin:0;background:${CLS_DOT[t.cls]||'#c3c9d3'}" role="img" aria-label="${esc(t.cls)}반" title="${esc(t.cls)}반"></i>` : '-'}</td>${months.map(mm => `<td>${cnt(t,mm)||''}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>` : ''}`;
+`;
 }
 
 /* ===== 15-19. 양식 파일로 학생·코치 일괄 등록 (엑셀·CSV·PDF·워드·txt) ===== */
