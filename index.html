@@ -483,13 +483,15 @@ nav a{position:relative}
 .olyNt{line-height:1.95}
 .olyColumnChoice.rs{width:20px;height:20px;border-width:1.5px}.olyColumnChoice.rs svg{width:10px;height:10px}
 /* 출전·불참·우수 글자 단추 */
-.olyPick{flex:none;min-width:52px;height:34px;padding:0 12px;margin-left:6px;border:1.5px solid var(--line);border-radius:8px;background:#fff;font-size:14px;font-weight:600;color:var(--sub)}
+.olyPick{flex:none;min-width:52px;height:34px;padding:0 12px;margin-left:6px;border:1.5px solid var(--line);border-radius:8px;background:#fff;font-size:15px;font-weight:600;color:var(--sub)}
 .olyPick.go.on,.olyPick.best.on{background:#e8f5ee;border-color:var(--green);color:var(--green);font-weight:700}
 .olyPick.no.on{background:var(--redbg);border-color:var(--red);color:var(--red);font-weight:700}
 /* 회비 납부: 한 줄 입력·작은 아이콘 */
-.olyPayLine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.3fr) minmax(0,3fr);gap:5px;margin:8px 0}.olyPayLine input[type=date]{font-size:13px;padding:4px 2px}
+.olyPayLine{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0}
+.olyDateBox{position:relative;min-height:38px;border:1px solid var(--line);border-radius:var(--r);background:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}.olyDateBox b{font-weight:400}
+.olyDateBox input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;cursor:pointer}
 .olyPayLine .olyFeeField{margin:0}.olyPayLine .olyFeeField span{font-size:11px;font-weight:600;color:var(--sub);margin-bottom:3px;white-space:nowrap}
-.olyPayLine .olyFeeField input{min-height:38px;padding:4px 4px;font-size:14px;text-align:center}
+.olyPayLine .olyFeeField input{min-height:38px;padding:4px;font-size:15px;text-align:center}
 .olyPayBtns{display:flex;justify-content:center;gap:10px;margin:8px 0 2px}.olyPayBtns .cbtn{margin:0}
 .olyPayHint{text-align:center;font-size:11px!important;margin:2px 0!important}
 /* 교육 */
@@ -504,9 +506,10 @@ nav a{position:relative}
 .olyFaq form input,.olyFaq form textarea,.olyFaq form select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;font:inherit;font-size:15px;font-weight:400;color:var(--ink)}
 /* 현황: 표는 .tbl, 상태는 .tag 모양 */
 .olyStatusScroll{overflow-x:auto;margin:0 0 6px}
-.olyStatus .tbl{white-space:nowrap}.olyStatus .tbl tbody th{text-align:left;font-size:15px;font-weight:600;background:#fff}
+.olyStatus .tbl{white-space:nowrap}.olyStu td:last-child{white-space:normal;min-width:72px}.olySum td,.olySum th{padding:6px 3px}.olyStatus .tbl tbody th{text-align:left;font-size:15px;font-weight:600;background:#fff}
 .olyStatus .tbl small{display:block;font-size:11px;color:var(--sub);font-weight:400}
-.olyStatus .tbl tfoot th,.olyStatus .tbl tfoot td,.olyStatus .tbl tr.olyGrandTotal>*{background:var(--bg);font-size:13px;font-weight:700}
+#olympicRoot .tbl tbody th,#olympicRoot .tbl tfoot th{font-size:15px;text-align:left}
+#olympicRoot .tbl tfoot th,#olympicRoot .tbl tfoot td,#olympicRoot .tbl tr.olyGrandTotal>*,#olympicRoot .tbl tr.olySubtotal>*{background:var(--bg);font-size:15px;font-weight:700}
 .olyStatusBadge{display:inline-block;font-size:11px;color:var(--sub);background:var(--bg);padding:2px 7px;border-radius:99px}
 .olyStatusBadge.paid{color:var(--green);background:var(--greenbg)}.olyStatusBadge.unpaid{color:var(--red);background:var(--redbg)}
 .olyColumnChoice.rs{margin:0 auto}
@@ -3934,11 +3937,13 @@ function individualReport(id){
 function shareIcon(){
  return '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/><path d="M14 11a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l2-2"/></svg>';
 }
+let payClub='ALL';
+const clubOk=row=>payClub==='ALL'||row.dataset.club===payClub;
 function applyPaidFilter(root){
  const only=root.querySelector('[data-paid-only]');if(!only)return;
  let n=0;root.querySelectorAll('[data-pay-id]').forEach(row=>{
   const paid=record(ctx.records[row.dataset.payId]).paid>0;
-  row.hidden=only.checked&&!paid;
+  row.hidden=(only.checked&&!paid)||!clubOk(row);
   const label=row.querySelector('[data-pay-number]');
   if(label){label.hidden=!only.checked||!paid;label.textContent=paid?++n+'. ':'';}
  });
@@ -3947,6 +3952,7 @@ function editField(k,label,type,d){
  const v=e(d[k]);return '<label class="olyFeeField"><span>'+label+'</span>'+(type==='textarea'?'<textarea data-fee-config="'+k+'" rows="3">'+v+'</textarea>':'<input data-fee-config="'+k+'" type="'+type+'" '+(type==='number'?'min="0" max="9999999"':'')+' value="'+v+'">')+'</label>';
 }
 function payField(k,label,r,type='number'){
+ if(type==='date'){const v=r[k]||'';return '<label class="olyFeeField"><span>'+label+'</span><div class="olyDateBox"><b data-date-show>'+(v?v.slice(5).replace('-','/'):'-')+'</b><input data-pay-field="'+k+'" type="date" value="'+e(v)+'" aria-label="'+label+'" onclick="try{this.showPicker()}catch(_){}"></div></label>';}
  return '<label class="olyFeeField"><span>'+label+'</span><input data-pay-field="'+k+'" type="'+type+'" '+(type==='number'?'min="0" max="9999999"':'')+' value="'+e(r[k]??'')+'"></label>';
 }
 function breakdown(r,d){
@@ -3958,7 +3964,7 @@ function payShareButton(){return '<button type="button" class="cbtn give on" dat
 function payRow(p){
  const r=record(ctx.records[p.id]),n=expected(r,ctx.data);
  const index=paidPeople().findIndex(x=>x.id===p.id);
- return '<details class="olyPayRow" data-pay-id="'+e(p.id)+'" '+(ctx.paidOnly&&r.paid<=0?'hidden':'')+'><summary><b><i data-pay-number '+(!ctx.paidOnly||index<0?'hidden':'')+'>'+(index<0?'':index+1+'. ')+'</i>'+e(p.name)+' ('+e(p.grade)+')</b><span data-pay-status>'+e(paySummary(r,ctx.data))+'</span></summary><div class="olyPayLine">'+
+ return '<details class="olyPayRow" data-pay-id="'+e(p.id)+'" data-club="'+e(p.club||'')+'" '+((ctx.paidOnly&&r.paid<=0)||(payClub!=='ALL'&&p.club!==payClub)?'hidden':'')+'><summary><b><i data-pay-number '+(!ctx.paidOnly||index<0?'hidden':'')+'>'+(index<0?'':index+1+'. ')+'</i>'+e(p.name)+' ('+e(p.grade)+')</b><span data-pay-status>'+e(paySummary(r,ctx.data))+'</span></summary><div class="olyPayLine">'+
  payField('adults','어른',r)+payField('children','어린이',r)+payField('pins','추가 핀',r)+payField('override','조정액',r)+payField('paidDate','입금일',r,'date')+
  '</div><div class="olyPayAmount" aria-live="polite"><span>입금 예정액</span><strong data-pay-total>'+money(n)+'</strong><small data-pay-breakdown>'+e(breakdown(r,ctx.data))+'</small></div><div class="olyPayBtns"><button type="button" class="cbtn give'+(status(r,ctx.data)==='완납'?' on':'')+'" data-pay-complete title="완납으로 저장 (다시 누르면 취소)" aria-label="완납으로 저장" aria-pressed="'+(status(r,ctx.data)==='완납')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></button><button type="button" class="cbtn give" data-pay-save title="입금 내역 저장" aria-label="입금 내역 저장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg></button>'+payShareButton(r)+'</div><p class="olyPayHint">완납 · 저장 · 카톡 &nbsp;|&nbsp; 완납은 다시 누르면 취소됩니다</p><p data-pay-feedback aria-live="polite"></p></details>';
 }
@@ -3966,7 +3972,7 @@ function view(opts){
  ctx=Object.assign({},opts,{data:Object.assign({},defaults,opts.data||{}),records:opts.records||{},people:opts.people||[]});
  const d=ctx.data;
  const edit=ctx.admin?'<details class="olyFeeCard" data-fee-editor><summary>회비 안내 수정</summary><div class="olyFeeGrid">'+fields.map(([k,n,t])=>editField(k,n,t,d)).join('')+'</div><p>현재 위치에서 바로 길찾기하려면 네이버 지도 장소의 위도와 경도를 입력하세요.</p><button type="button" class="btn pri" data-fee-save>안내 저장</button><p data-fee-feedback aria-live="polite"></p></details>':'';
- const pay=ctx.admin?'<section class="p" id="olyPaymentManagement"><h2>회비 납부 현황</h2><p class="muted small">위에서 출전(✓)을 고른 어린이만 나옵니다. 이름을 눌러 함께 오는 가족 수를 넣고 완납을 누르세요.</p><p data-pay-summary>'+summary()+'</p>'+
+ const pay=ctx.admin?'<section class="p" id="olyPaymentManagement"><h2>회비 납부 현황</h2><p class="muted small">위에서 출전(✓)을 고른 어린이만 나옵니다. 이름을 눌러 함께 오는 가족 수를 넣고 완납을 누르세요.</p><div class="chips" style="margin:6px 0">'+[['SP','스팍스'],['TT','티엔티'],['ALL','전체']].map(([k,n])=>chip(n,payClub===k,'type="button" data-pay-club="'+k+'"','sm')).join('')+'</div><p data-pay-summary>'+summary()+'</p>'+
  (ctx.people.map(payRow).join('')||'<p>출전 신청자가 없습니다.</p>')+
  '<label><input type="checkbox" data-paid-only '+(ctx.paidOnly?'checked':'')+'> 납부자만 보기</label> '+
  '<button type="button" class="cbtn give on" data-fee-report title="납부 명단 카톡으로 보내기" aria-label="납부 명단 카톡으로 보내기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4C7 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9L6.5 20l3.6-2.2c.6.1 1.2.2 1.9.2 5 0 9-3.1 9-7s-4-7-9-7z"/></svg></button><p>입금액이 있는 신청자만 공유합니다. 링크는 관리자 로그인 후 열립니다.</p><p data-fee-feedback aria-live="polite"></p></section>':'';
@@ -3975,7 +3981,7 @@ function view(opts){
  return '<div class="olyFeeRoot">'+content+'</div>';
 }
 function summary(){
- const a=ctx.people.map(p=>record(ctx.records[p.id])),counts={};a.forEach(r=>{const s=status(r,ctx.data);counts[s]=(counts[s]||0)+1;});
+ const a=ctx.people.filter(p=>payClub==='ALL'||p.club===payClub).map(p=>record(ctx.records[p.id])),counts={};a.forEach(r=>{const s=status(r,ctx.data);counts[s]=(counts[s]||0)+1;});
  return '전체 '+a.length+'명 · 완납 '+(counts['완납']||0)+'명 · 일부 납부 '+(counts['일부 납부']||0)+'명 · 미납 '+(counts['미납']||0)+'명 · 초과 확인 '+(counts['초과 확인']||0)+'명';
 }
 function readRow(row){const v={};row.querySelectorAll('[data-pay-field]').forEach(el=>v[el.dataset.payField]=el.value);return record(v);}
@@ -3991,7 +3997,7 @@ document.addEventListener('change',ev=>{
 document.addEventListener('input',ev=>{
  const root=ev.target.closest('.olyFeeRoot');if(!root||!ctx)return;
  const row=ev.target.closest('[data-pay-id]');
- if(row){const r=readRow(row);
+ if(row){const r=readRow(row);if(ev.target.type==='date'){const s=row.querySelector('[data-date-show]');if(s)s.textContent=ev.target.value?ev.target.value.slice(5).replace('-','/'):'-';}
   row.querySelector('[data-pay-total]').textContent=money(expected(r,ctx.data));
   row.querySelector('[data-pay-breakdown]').textContent=breakdown(r,ctx.data);
  }
@@ -3999,6 +4005,7 @@ document.addEventListener('input',ev=>{
 document.addEventListener('click',async ev=>{
  const root=ev.target.closest('.olyFeeRoot');if(!root||!ctx)return;
  const b=ev.target.closest('button');if(!b)return;
+ if(b.hasAttribute('data-pay-club')){payClub=b.dataset.payClub;root.querySelectorAll('[data-pay-club]').forEach(x=>x.classList.toggle('on',x===b));applyPaidFilter(root);root.querySelector('[data-pay-summary]').textContent=summary();return;}
  if(b.hasAttribute('data-fee-edit')&&ctx.admin){
   const editor=root.querySelector('[data-fee-editor]');if(editor){editor.open=true;editor.scrollIntoView({behavior:'smooth',block:'start'});editor.querySelector('input')?.focus({preventScroll:true});}return;
  }
@@ -4026,7 +4033,7 @@ document.addEventListener('click',async ev=>{
    else{r.paid=due;if(!r.paidDate)r.paidDate=today();msg.textContent='완납으로 저장했습니다.';}
   }else msg.textContent='저장했습니다.';
   ctx.saveRecord(id,r);ctx.records[id]=r;
-  row.querySelector('[data-pay-field="paidDate"]').value=r.paidDate||'';
+  row.querySelector('[data-pay-field="paidDate"]').value=r.paidDate||'';row.querySelector('[data-date-show]').textContent=r.paidDate?r.paidDate.slice(5).replace('-','/'):'-';
   const done=status(r,ctx.data)==='완납',cb=row.querySelector('[data-pay-complete]');cb.classList.toggle('on',done);cb.setAttribute('aria-pressed',done);
   row.querySelector('[data-pay-status]').textContent=paySummary(r,ctx.data);
   row.querySelector('[data-pay-total]').textContent=money(expected(r,ctx.data));
@@ -4073,7 +4080,7 @@ function totalRow(label,t,grand=false){
  '<td>'+states+'<small>입금 합계 '+money(t.paid)+'</small></td></tr>';
 }
 function studentTable(label,people,records,data){
- return '<h3>'+label+' · '+people.length+'명</h3><div class="olyStatusScroll"><table class="tbl"><thead><tr>'+
+ return '<h3>'+label+' · '+people.length+'명</h3><div class="olyStatusScroll"><table class="tbl olyStu"><thead><tr>'+
  ['이름','학생','학부모','어린이','추가 핀','납부'].map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+
  (people.map(p=>{const r=records[p.id],st=payment(r,data);
  return '<tr><th scope="row">'+e(p.name)+(p.grade?' <small>'+e(p.grade)+'</small>':'')+'</th>'+
@@ -4117,11 +4124,12 @@ function grandTable(people,coaches,records,data){
   (names?'<p class="small" style="margin:4px 0 0">'+names+'</p>':'<p class="small muted" style="margin:4px 0 0">아래 코치 표에서 참여하는 코치를 고르면 여기에 더해집니다.</p>');
 }
 function feeTable(people,records,data){
+ const won=n=>(Number(n)||0).toLocaleString('ko-KR');
  const f=list=>{const t={n:list.length,done:0,due:0,paid:0};list.forEach(p=>{const r=OlyFee.record(records[p.id]);t.due+=OlyFee.expected(r,data);t.paid+=r.paid;if(OlyFee.status(r,data)==='완납')t.done++;});return t;};
  const sp=f(people.filter(p=>p.club==='SP')),tt=f(people.filter(p=>p.club==='TT')),all=f(people);let cum=0;
- const row=(l,t,g)=>{if(!g)cum+=t.paid;return '<tr'+(g?' class="olyGrandTotal"':'')+'><th scope="row">'+l+'</th><td>'+t.n+'</td><td>'+t.done+'</td><td>'+(t.n-t.done)+'</td><td>'+money(t.due)+'</td><td>'+money(t.paid)+'</td><td>'+money(g?all.paid:cum)+'</td></tr>';};
+ const row=(l,t,g)=>{if(!g)cum+=t.paid;return '<tr'+(g?' class="olyGrandTotal"':'')+'><th scope="row">'+l+'</th><td>'+t.n+'</td><td>'+t.done+'</td><td>'+(t.n-t.done)+'</td><td>'+won(t.due)+'</td><td>'+won(t.paid)+'</td><td>'+won(g?all.paid:cum)+'</td></tr>';};
  return '<h3>회비 합계</h3><div class="olyStatusScroll"><table class="tbl olySum"><thead><tr>'+['구분','대상','완납','미납','예정액','입금액','누계'].map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+
-  row('스팍스',sp)+row('티엔티',tt)+'</tbody><tfoot>'+row('총 합계',all,true)+'</tfoot></table></div>';
+  row('스팍스',sp)+row('티엔티',tt)+'</tbody><tfoot>'+row('총 합계',all,true)+'</tfoot></table></div><p class="small muted" style="margin:2px 0 0;text-align:right">금액 단위: 원</p>';
 }
 function summaryBody(opts){
  const data=Object.assign({},OlyFee.defaults,opts.data||{}),records=opts.records||{},people=opts.people||[],coaches=opts.coaches||[];
@@ -4426,7 +4434,7 @@ let payChain=Promise.resolve(),payN=0,paySrv={};
 function feeView(section='payments'){return OlyFee.view({
  section,
  year:yr,paidOnly:/^#olympic\/(?:fees|notice)\/paid\//.test(location.hash),data:S.settings['olympicFee:'+yr],records:S.settings['olympicPayments:'+yr]||{},
- people:applicants().map(p=>({id:p.id,name:p.name,grade:p.gradeLabel})),admin:isAdmin(),
+ people:applicants().map(p=>({id:p.id,name:p.name,grade:p.gradeLabel,club:p.club})),admin:isAdmin(),
  saveData:async d=>{const k='olympicFee:'+yr;await save('setting',{key:k,value:d});S.settings[k]=d;},
  saveRecord:(id,r)=>{const year=yr,k='olympicPayments:'+year;if(!S.settings[k])S.settings[k]={};
   const prev=S.settings[k][id]||null;if(!(id in paySrv))paySrv[id]=prev;S.settings[k][id]=Object.assign({},prev||{},r);payN++;
