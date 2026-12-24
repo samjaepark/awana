@@ -1599,11 +1599,35 @@ function recTable(s){
     return `<h3 class="semh">${club === 'SP' ? VEST : POLO}${CLUBS[club]}</h3><div class="scroll"><table class="tbl recT">${head}${l.map(r => `<tr><td class="k-${r.cls}"><i class="cdot2" style="width:9px;height:9px;margin:0 4px 0 0;background:${CLS_DOT[r.cls]}"></i>${r.cls}</td><td>${r.kids}</td><td>${r.att}</td><td>${r.uni}</td><td>${r.carry}</td><td>${r.sec}</td><td>${r.mem}</td><td><b>${(+r.total||0).toLocaleString()}</b></td></tr>`).join('')}<tr class="recSum"><td>합계</td>${['kids','att','uni','carry','sec','mem'].map(f => `<td>${sum(f)}</td>`).join('')}<td><b>${sum('total').toLocaleString()}</b></td></tr></table></div>`; }).join('')
     + `<p class="small" style="margin:8px 0 0;text-align:center">${COACH}코치 출석 <b>${s.coach.att}</b> / ${s.coach.all}명</p>`;
 }
+/* 연말 시상용: 기간(올해 / 1학기 / 2학기) 누계 */
+function recPeriod(){
+  const y = semOf(today()).slice(0,4), per = U.recPer || 'Y';
+  return {y, per, label: per === 'Y' ? y+'년 전체' : y+'년 '+per+'학기', inPer: d => !!d && (per === 'Y' ? semOf(d).startsWith(y+'-') : semOf(d) === y+'-'+per)};
+}
+function recYear(){
+  const P = recPeriod(), dot = s => CLS_DOT[s.cls] ? `<i class="cdot2" style="width:9px;height:9px;margin:0 4px 0 0;background:${CLS_DOT[s.cls]}"></i>` : '';
+  const attN = new Map(); S.att.forEach((m,k) => { const [sid,d] = k.split('|'); if (m === '○' && P.inPer(d)) attN.set(sid, (attN.get(sid)||0) + 1); });
+  const people = ALL_CLS.map(x => [x, clsStudents(x).map(s => ({s, att:attN.get(s.id)||0, tal:talentsOf(s).filter(t => P.inPer(t.date)).reduce((n,t) => n + t.n, 0)})).sort((a,b) => b.att-a.att || b.tal-a.tal || byName(a.s,b.s))]).filter(([,l]) => l.length);
+  const ind = people.map(([x,l]) => `<h3 class="semh">${clsLabel(x)} <span class="muted">${l.length}명</span></h3><table class="tbl recT"><tr class="fhd"><th>이름</th><th>출석</th><th>달란트</th></tr>${l.map(r => `<tr><td><a class="nmk" href="#student/${r.s.id}">${dot(r.s)}${esc(r.s.name)}</a></td><td>${r.att}회</td><td><b>${r.tal.toLocaleString()}</b></td></tr>`).join('')}</table>`).join('');
+  const weeks = new Set(); weekIdx().forEach((v,k) => { const w = k.split('|')[0]; if (P.inPer(w)) weeks.add(w); }); S.scores.forEach((v,k) => { const w = weekOf(k.split('|')[0]); if (P.inPer(w)) weeks.add(w); });
+  const cls = ['SP','TT'].map(club => { const rows = CLASSES.map(t => { let g = 0, bk = 0; weeks.forEach(w => { g += gamePts(w,club,t); bk += bookPts(w,club,t); }); return {t, g, bk, s:g+bk}; }).sort((a,b) => b.s-a.s);
+    return `<h3 class="semh">${club === 'SP' ? VEST : POLO}${CLUBS[club]}</h3><table class="tbl recT"><tr class="fhd"><th>반</th><th>경기</th><th>워크북</th><th>합계</th><th>순위</th></tr>${rows.map((r,i) => `<tr><td class="k-${r.t}"><i class="cdot2" style="width:9px;height:9px;margin:0 4px 0 0;background:${CLS_DOT[r.t]}"></i>${r.t}</td><td>${r.g.toLocaleString()}</td><td>${r.bk.toLocaleString()}</td><td><b>${r.s.toLocaleString()}</b></td><td>${rkMark(i+1)}</td></tr>`).join('')}</table>`; }).join('');
+  const byId = new Map(S.students.map(s => [s.id, s]));
+  const rc = [...S.recite].map(([k,v]) => { const [d,sid] = k.split('|'); return {d, s:byId.get(sid), v}; }).filter(r => r.s && P.inPer(r.d)).sort((a,b) => b.d.localeCompare(a.d) || byName(a.s,b.s));
+  const people2 = new Set(rc.map(r => r.s.id)).size;
+  const chips = [['Y','올해 전체'],['1','1학기'],['2','2학기']].map(([k,n]) => `<button class="chip${(U.recPer||'Y')===k?' on':''}" type="button" data-recper="${k}" aria-pressed="${(U.recPer||'Y')===k}">${n}</button>`).join('');
+  return `<section class="p"><a href="#menu" class="small" style="color:var(--sub)">‹ 메뉴</a><h2 style="margin-top:6px">기록 <span class="muted">· ${P.label}</span></h2>
+    <p class="muted small" style="margin:0 0 6px">연말 시상에 쓰는 누계입니다. 기간을 고르면 그 기간 기록만 셉니다. (1학기 2~7월, 2학기 8월~다음 해 1월)</p>
+    <div class="chips" style="justify-content:center">${chips}</div></section>
+  <section class="p"><h2>개인별 출석 · 달란트</h2><p class="muted small" style="margin:0 0 6px">반마다 출석이 많은 순서입니다. 이름을 누르면 학생 카드가 열립니다.</p>${ind || '<p class="muted small">학생이 없습니다.</p>'}</section>
+  <section class="p"><h2>반별 점수 누계</h2><p class="muted small" style="margin:0 0 6px">경기 = 현황판 게임 점수, 워크북 = 출석·단복·지참·핸드북·말씀 점수의 ${weeks.size}주 합계입니다.</p>${cls}</section>
+  <section class="p"><h2>암송핀 도전자 <span class="muted">${rc.length}건 · ${people2}명</span></h2>${rc.map(r => `<div class="row"><div class="grow"><b>${dot(r.s)}${esc(r.s.name)}</b> <span class="small muted">${clsLabel(clsKey(r.s))}</span><div class="small">${esc(r.v)}</div></div><span class="small muted">${md(r.d)}</span></div>`).join('') || '<p class="muted small">이 기간 도전자가 없습니다.</p>'}</section>`;
+}
 const recStamp = v => v ? String(v).slice(5,16).replace('-','/').replace('T',' ') : '';
 function viewRecords(){
   const date = U.recDate || lastSunday(), w = weekOf(date), sv = S.settings[REC_KEY(w)];
   const saved = Object.keys(S.settings).filter(k => k.startsWith('weekRec:')).map(k => k.slice(8)).sort().reverse();
-  return `<section class="p"><a href="#menu" class="small" style="color:var(--sub)">‹ 메뉴</a><h2 style="margin-top:6px">주간 기록</h2>
+  return recYear() + `<section class="p"><h2>주간 기록</h2>
     <p class="muted small" style="margin:0 0 6px">출석·단복·워크북 지참·핸드북 암송·말씀 암송·주간 점수를 반별로 모은 표입니다. 고른 날짜가 들어 있는 주(일~토)로 셉니다.</p>
     <label class="fld" style="margin-top:0"><span>모임 날짜</span><input type="date" id="recDate" value="${date}"></label></section>
   <section class="p"><h2>${mdw(w)} 주 <span class="muted">${sv ? '· '+recStamp(sv.savedAt)+' 저장됨' : '· 아직 저장 안 함'}</span></h2>
@@ -3842,6 +3866,7 @@ $('#view').addEventListener('click', async e => {
   if (d.jump){ const el = document.getElementById(d.jump); if (el) window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - 64, behavior:'smooth'}); return; }
   if (d.gstat){ U.gStat = d.gstat; return render(true); }
   if (d.recview) return recView(d.recview);
+  if (d.recper){ U.recPer = d.recper; return render(true); }
   if (d.catt){ const date = d.cdate || rsvpDate(), cur = S.att.get(d.catt+'|'+date)||''; return setAtt([{sid:d.catt, date, mark: cur === d.m ? '' : d.m}]); }
   if (d.otab){ U.ordTab = d.otab; return render(true); }
   if (d.ord){ const [sid, v] = d.ord.split('|'); return setOrder(location.hash.startsWith('#tee') ? 'tee' : 'wb', sid, v); }
