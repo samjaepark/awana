@@ -159,6 +159,7 @@ header .back{margin-left:-12px;margin-right:-4px}
 .docs-seg,.seg:has([data-docb]){grid-template-columns:repeat(2,1fr)}.seg [data-docb]:nth-child(odd){border-right:1px solid var(--navy)}.seg [data-docb]:nth-child(-n+2){border-bottom:1px solid var(--navy)}.about .seg{grid-template-columns:repeat(3,1fr);margin:0}.about .seg button+button{border-left:1px solid var(--navy)}
 .about h3{margin:18px 0 6px;color:var(--navy)}
 .tbl.otb{font-size:12px;line-height:1.45;margin:6px 0 4px}.tbl.otb th{font-size:12px;padding:6px 3px}.tbl.otb td{padding:6px 4px;word-break:keep-all;overflow-wrap:anywhere;vertical-align:middle}.tbl.otb.sp6{min-width:560px}.tbl.otb.sp4{min-width:420px}.tbl.otb.tt4{min-width:640px}.tbl.otb.tt4 td{text-align:left}.tbl.otb.tt4 td[rowspan]{text-align:center}
+.lblimg{display:flex;align-items:stretch;gap:6px;margin:6px 0 10px}.lblimg .aimg{flex:1;margin:0;min-width:0}.lblcol{flex:0 0 auto;display:flex;flex-direction:column;justify-content:space-around;padding:4px 0}.lblcol span{font-size:13px;font-weight:700;color:#1d2a44;background:#eef3fb;border-radius:6px;padding:3px 6px;white-space:nowrap}
 .about h4.ash{margin:14px 0 4px;font-size:16px;color:#cd5250}.about h4.agr{margin:14px 0 4px;font-size:15px;color:#3a9a5b}.about .acap{text-align:center;font-size:13px;color:var(--sub)}
 
 .about p{line-height:1.7;margin:0 0 8px;font-size:15px}
@@ -479,9 +480,9 @@ nav a{position:relative}
 .olyQuota{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px;font-size:13px}.olyQuota b{color:var(--sub)}.olyQuota span{align-self:center;font-size:15px}.olyQuota input{width:100%;min-width:0}
 .olyTeam{border-top:1px solid var(--line);padding:4px 0 8px;margin:8px 0 0}.olyTeam h3{margin:10px 0 4px}
 /* 팀 편성 (칩·작은 아이콘) */
-.olySet{display:grid;gap:6px;margin:6px 0 4px}.olySet .cgl{flex-basis:40px}
+.olySet{display:grid;gap:6px;margin:6px 0 4px}.olySet .cgl{flex-basis:34px}.olySet .chips{flex-wrap:nowrap;gap:4px;min-width:0;flex:1}.olySet .chip.sm{flex:1 1 auto;min-width:0;padding:4px 5px;font-size:12.5px;letter-spacing:-.6px;white-space:nowrap}
 .olyNum{width:64px;min-height:36px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:15px;text-align:center;background:#fff}
-.olyQt{max-width:260px}.olyQt td,.olyQt th{text-align:center;padding:4px 6px}.olyQt .olyNum{width:56px;min-height:32px}
+.olyQt{width:100%;max-width:none}.olyQt td,.olyQt th{text-align:center;padding:4px 6px}.olyQt .olyNum{width:100%;max-width:120px;min-height:34px;text-align:center}
 .olyTools{display:flex;justify-content:center;gap:22px;margin:14px 0 4px}
 .olyTool{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:0;font-size:11px;color:var(--sub)}.olyTool .cbtn{margin:0;width:40px;height:40px}.olyTool .cbtn svg{width:18px;height:18px}
 .olyStar{color:#c9a400;border-color:#e6cf6a}.olyStar svg{fill:none;stroke:currentColor;stroke-width:1.8}.olyStar.on{background:#f2c200;border-color:#f2c200;color:#fff}.olyStar.on svg{fill:currentColor}
@@ -2946,7 +2947,7 @@ function viewAbout(){
     <h4 class="ash">입단과정 완성</h4>
     <p>T&amp;T에 처음 들어오는 어린이들은 누구나 제일 먼저 T&amp;T 입단과정인 스타트 존Start Zone을 완성해야 합니다. 입단과정을 마치면 단복과 각 클럽의 첫 번째 핸드북 및 수상대를 받습니다. 3, 4학년이라면 어드벤처 핸드북 1권을, 5, 6학년이라면 챌린지 핸드북 1권을 받습니다.</p>
     <h4 class="ash">핸드북 완성</h4>
-    ${AIMG(20,'수상대와 디스커버리 성취씰')}
+    <div class="lblimg"><div class="lblcol"><span>수상대 ▶</span><span>성취씰 ▶</span></div>${AIMG(20,'수상대와 디스커버리 성취씰')}</div>
     <p>T&amp;T 핸드북은 8개 과정으로 이루어져 있으며 한 과정을 완료할 때마다 성취씰을 받습니다. 어드벤처 핸드북의 성취씰은 디스커버리 씰, 챌린지 핸드북의 성취씰은 챌린지 씰입니다. 성취씰은 현재 진행하는 핸드북에 맞는 수상대에 부착합니다.</p>
     ${AIMG(21,'교회·클럽 출석 스티커')}
     <p>교회 출석상은 1년에 2회, 클럽 출석상은 1년에 4회 시상하며 각각 스티커를 받습니다. 스티커는 T&amp;T 핸드북의 출석 차트에 부착합니다.</p>
@@ -3664,7 +3665,7 @@ function backOf(p, arg, tc){
   if (p === 'game' && arg) return '#game';
   if (p === 'verse' && arg) return U.vFrom || '#verse';
   if (p === 'hand') return '#items';
-  if (['items','settings','meet','students','teachers','photos','coachatt','print','tee','workbook','docs','rules','qa','prayer'].includes(p)) return '#menu';
+  if (['items','settings','meet','students','teachers','photos','coachatt','print','tee','workbook','docs','rules','qa','prayer','olympic'].includes(p)) return '#menu';
   return '';
 }
 $('#btnBack').onclick = () => { location.hash = $('#btnBack').dataset.go || '#menu'; };
