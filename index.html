@@ -4210,6 +4210,30 @@ async function update(op,data){
  try{const r=await save('olympicUpdate',Object.assign({year,op,base},data));S.settings['olympic:'+year]=r.state;return true;}
  catch(e){return false;}finally{updating=false;}
 }
+/* 출전·우수: 누르면 화면을 먼저 바꾸고, 저장은 뒤에서 차례로 보냅니다(기다리지 않음). */
+const clone=o=>JSON.parse(JSON.stringify(o));
+let srvState=null;const opQ=[];let opRun=false;
+function applyOp(st,o){st.responses=st.responses||{};st.ratings=st.ratings||{};st.confirmed=st.confirmed||{};
+ if(o.op==='response'){st.responses[o.sid]=o.value;if(o.value!=='출전'){delete st.confirmed[o.sid];delete st.ratings[o.sid];}}
+ else st.ratings[o.sid]=o.value;
+ if(st.teams&&st.teams.length)st.teamsStale=true;}
+function showQueued(year){const k='olympic:'+year,st=clone(srvState||{});opQ.filter(o=>o.year===year).forEach(o=>applyOp(st,o));S.settings[k]=st;}
+function queueOp(op,sid,value){
+ if(serverReady!==true){message='구글 저장 서버(Apps Script)가 아직 새 버전이 아니라 저장할 수 없습니다.';toast(message);redraw();return;}
+ const year=yr,k='olympic:'+year;
+ if(!opRun&&!opQ.length)srvState=clone(S.settings[k]||{});
+ opQ.push({op,sid,value,year});showQueued(year);plan=null;redraw();
+ if(!opRun)runQ();
+}
+async function runQ(){opRun=true;
+ while(opQ.length){const o=opQ[0],s=Object.assign(defaults(),srvState||{});
+  const base={response:(s.responses||{})[o.sid]||'',rating:(s.ratings||{})[o.sid]||'',confirmed:(s.confirmed||{})[o.sid]||false};
+  try{const r=await save('olympicUpdate',{year:o.year,op:o.op,sid:o.sid,value:o.value,base});srvState=r.state;}
+  catch(e){srvState=clone(S.settings['olympic:'+o.year]||{});}
+  opQ.shift();showQueued(o.year);
+  if(!opQ.length&&o.year===yr&&document.getElementById('olympicRoot'))redraw();
+ }
+ opRun=false;}
 const pick=(p,val,label,cur)=>'<button type="button" class="olyPick '+(val==='출전'?'go':'no')+(cur===val?' on':'')+'" '+attr('response',val)+' '+attr('id',p.id)+' aria-pressed="'+(cur===val)+'" aria-label="'+esc(p.name)+' '+label+'">'+label+'</button>';
 function entry(){const eligible=roster().filter(entryEligible),classes=ALL_CLS.filter(k=>eligible.some(p=>p.cls===k));if(!classes.includes(cls))cls=classes[0]||'';const list=eligible.filter(p=>p.cls===cls),s=state();const c={y:0,n:0,none:0};list.forEach(p=>{const v=s.responses[p.id];v==='출전'?c.y++:v==='미출전'?c.n++:c.none++;});const rows=list.map(p=>{const v=s.responses[p.id]||'';return '<div class="row rr"><div class="grow"><div class="name">'+esc(p.name)+' <span class="small muted">'+esc(p.gradeLabel)+'</span></div></div>'+pick(p,'출전','출전',v)+pick(p,'미출전','불참',v)+'</div>';}).join('');return '<section class="p"><h2>출전 회신</h2>'+clsPick(classes,cls)+'<p class="small" style="margin:0"><b>'+(cls?clsLabel(cls):'')+'</b> 출전 '+c.y+' · 불참 '+c.n+' · 미회신 '+c.none+'</p></section>'+'<section class="p"><h2>'+(cls?clsLabel(cls):'')+' 어린이</h2><p class="muted small" style="margin:0 0 6px">출전·불참을 눌러 주세요. 같은 단추를 다시 누르면 지워집니다. 출전을 고른 어린이는 현황 표와 팀 편성에 들어갑니다.</p>'+(rows||'<div class="empty">출전할 수 있는 어린이가 없습니다.</div>')+'<div style="display:flex;justify-content:center;gap:8px;margin-top:12px"><button class="cbtn give on" type="button" '+attr('entry-share','1')+' aria-label="반 출전 명단 카톡으로 보내기" title="카톡으로 보내기" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4C7 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9L6.5 20l3.6-2.2c.6.1 1.2.2 1.9.2 5 0 9-3.1 9-7s-4-7-9-7z"/></svg></button><button class="cbtn give" type="button" '+attr('entry-copy','1')+' aria-label="명단 복사" title="명단 복사" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></div></section>'+statusSummary();}
 function entryText(){const ev=olyEvent(),s=state(),list=roster().filter(entryEligible).filter(p=>p.cls===cls);const L=['어와나 올림픽'+(ev?'('+md(ev.date)+')':'')+' 출전 회신~ '+clsName(cls)+' 명단입니다 ^^'];list.forEach((p,i)=>L.push((i+1)+'. '+p.name+' - '+({'출전':'출전','미출전':'불참'}[s.responses[p.id]]||'')));L.push((list.length+1)+'.','','출전 회신 입력: '+location.href.split('#')[0]+'#olympic');return L.join('\n');}
@@ -4422,8 +4446,8 @@ document.addEventListener('click',async e=>{
  if(d.olyRefreshCoaches){try{await loadAll();message='코치 명부를 새로 불러왔습니다.';}catch(e){message='명부를 불러오지 못했습니다.';}redraw();return;}
  if(d.olyCls){cls=d.olyCls;redraw();return;}
  if(d.olyClub){club=d.olyClub;redraw();return;}
- if(d.olyResponse){const value=state().responses[d.olyId]===d.olyResponse?'':d.olyResponse;if(await update('response',{sid:d.olyId,value})){plan=null;redraw();}return;}
- if(d.olyRating){if(await update('rating',{sid:d.olyId,value:ratings()[d.olyId]==='우수'?'보통':'우수'})){plan=null;redraw();}return;}
+ if(d.olyResponse){const value=state().responses[d.olyId]===d.olyResponse?'':d.olyResponse;queueOp('response',d.olyId,value);return;}
+ if(d.olyRating){queueOp('rating',d.olyId,ratings()[d.olyId]==='우수'?'보통':'우수');return;}
  if(d.olyGenerate){generate(d.olyGenerate);coachPlan=plan?(state().coachDraft?.length===plan.length?JSON.parse(JSON.stringify(state().coachDraft)):assignCoaches(plan.length)):null;planKey=key();redraw();return;}
  if(d.olySaveTeams){if(!plan||plan.some((g,i)=>!valid(g,i))||!coachesValid()){message='팀 조건을 확인해 주세요.';redraw();return;}if(await update('teams',{config,gradeRules,teams:plan.map(g=>g.map(p=>p.id)),teamCoaches:coachPlan})){message='편성 결과를 저장했습니다.';redraw();}return;}
  if(d.olyNoticeShare){shareText(olyNoticeText());return;}
