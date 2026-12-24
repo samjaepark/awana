@@ -487,6 +487,7 @@ nav a{position:relative}
 .olyPick.go.on,.olyPick.best.on{background:#e8f5ee;border-color:var(--green);color:var(--green);font-weight:700}
 .olyPick.no.on{background:var(--redbg);border-color:var(--red);color:var(--red);font-weight:700}
 /* 회비 납부: 한 줄 입력·작은 아이콘 */
+.tct tr.tcFlash>td{background:#fff6d6;transition:background .4s}
 .olyPayLine{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0}
 .olyDateBox{position:relative;min-height:38px;border:1px solid var(--line);border-radius:var(--r);background:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}.olyDateBox b{font-weight:400}
 .olyDateBox input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;cursor:pointer}
@@ -1075,9 +1076,10 @@ function viewTeachers(){
 function memDone(sid){ return [...memCells('K'), ...memCells('E')].filter(c => getRec(sid,'MEM',c)); }
 function tVerseList(sid){
   const st = stu(sid), l = memDone(sid);
-  dlg(`<h2>${esc(st.name)} · 암송한 말씀</h2><p class="muted small" style="margin:0 0 8px">구절을 누르면 성경 말씀이 열립니다.</p>
+  const d = dlg(`<h2>${esc(st.name)} · 암송한 말씀</h2><p class="muted small" style="margin:0 0 8px">구절을 누르면 성경 말씀이 열립니다.</p>
     ${l.map(c => { const m = c.match(/^M([KE])(\d+)$/), L = m[1], n = +m[2]; return `<a class="row" href="#verse/${c}" data-close style="color:inherit;text-decoration:none"><div class="grow"><b>${esc(memList(L)[n-1]||'')}</b><div class="small muted">${L==='K'?'한글':'영어'} ${n}번 · ${md(getRec(sid,'MEM',c))} 암송</div></div><span class="muted">›</span></a>`; }).join('')}
     <div class="btns"><button class="btn" data-close style="flex:1">닫기</button></div>`);
+  d.querySelectorAll('a.row').forEach(a => a.addEventListener('click', () => { U.tcFocus = sid; }));
 }
 function memPick(sid){
   const st = stu(sid), L = U.tmLang || 'K';
@@ -3634,7 +3636,7 @@ function render(keepScroll){
     if ($('#btnSet').dataset.mode !== mode){ $('#btnSet').dataset.mode = mode; $('#btnSet').innerHTML = HICO[mode]; $('#btnSet').setAttribute('aria-label', mode); $('#btnSet').title = mode; } }
   $('#btnSet').classList.toggle('on', !!canEd && U.ed === p);
   document.querySelectorAll('#nav a').forEach(a => { const on = a.dataset.t === tab; a.classList.toggle('on', on); on ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'); });
-  if (keepScroll) window.scrollTo(0, sy); else if (p === 'game' && !arg && U.gBack){ window.scrollTo(0, U.gScroll); U.gBack = false; } else if (p === 'board' && U.vBack){ window.scrollTo(0, U.vScroll); U.vBack = false; } else window.scrollTo(0, 0);
+  if (keepScroll) window.scrollTo(0, sy); else if (p === 'game' && !arg && U.gBack){ window.scrollTo(0, U.gScroll); U.gBack = false; } else if (p === 'board' && U.vBack){ window.scrollTo(0, U.vScroll); U.vBack = false; } else if (p === 'teachers' && U.tcBack){ const b = document.querySelector(`[data-tverse="${U.tcFocus}"]`), tr = b && b.closest('tr'); U.tcBack = false; if (tr){ window.scrollTo(0, tr.getBoundingClientRect().top + window.scrollY - 140); tr.classList.add('tcFlash'); setTimeout(() => tr.classList.remove('tcFlash'), 1800); } else window.scrollTo(0, 0); } else window.scrollTo(0, 0);
 }
 function backOf(p, arg, tc){
   if (p === 'student') return tc ? '#teachers' : (U.cardFrom || '#students');
@@ -3659,7 +3661,8 @@ window.addEventListener('hashchange', e => { U.ed = '';
   if (oldH === '#game' && location.hash.startsWith('#game/')) U.gScroll = window.scrollY;
   U.gBack = oldH.startsWith('#game/') && location.hash === '#game' && U.gScroll != null;
   /* 현황판의 암송핀 도전 → 말씀으로 갈 때 보던 위치를 기억, ‹ 로 돌아오면 그 위치로 */
-  if (location.hash.startsWith('#verse/')){ if (oldH === '#board'){ U.vFrom = '#board'; U.vScroll = window.scrollY; } else if (!oldH.startsWith('#verse/')) U.vFrom = ''; }
+  if (location.hash.startsWith('#verse/')){ if (oldH === '#board'){ U.vFrom = '#board'; U.vScroll = window.scrollY; } else if (oldH === '#teachers' && U.tcFocus){ U.vFrom = '#teachers'; } else if (!oldH.startsWith('#verse/')) U.vFrom = ''; }
+  U.tcBack = location.hash === '#teachers' && oldH.startsWith('#verse/') && U.vFrom === '#teachers' && U.tcFocus;
   if (oldH === '#board' && location.hash.startsWith('#student/')) U.vScroll = window.scrollY;
   U.vBack = location.hash === '#board' && (oldH.startsWith('#verse/') && U.vFrom === '#board' || oldH.startsWith('#student/') && U.cardFrom === '#board');
   if (location.hash.startsWith('#student/') && prev && prev !== 'student') U.cardFrom = ['today','board','students','rsvp','hand','items'].includes(prev) ? '#'+prev : ''; if (!publicId() && S.token && !S.loaded) start(); else render(); });
