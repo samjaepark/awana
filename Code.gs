@@ -68,7 +68,7 @@ function handle_(req) {
       ensureSheets_();
       setPw_('ADMIN', req.adminPw); setPw_('TEACHER', req.teacherPw);
       props.setProperty('SECRET', Utilities.getUuid());
-    } finally { lock0.releaseLock(); }
+    } finally { try { SpreadsheetApp.flush(); } finally { lock0.releaseLock(); } }
     return loginResult_('admin');
   }
   if (a === 'login') {
@@ -88,6 +88,7 @@ function handle_(req) {
   var by = String(req.by || '관리자').slice(0, 20);
   var now = stamp_();
 
+  if (a === 'olympicStatus') return {ok:true,version:9};
   if (a === 'load') return load_(role);
   if (a === 'photoGet') {
     var okIds = {};
@@ -99,6 +100,8 @@ function handle_(req) {
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     ensureSheets_();
+    if (a === 'olympicPay') return olympicPay_(req, role);
+    if (a === 'olympicUpdate') return olympicUpdate_(req, role);
     if (a === 'rec') {
       var rows = (req.items || []).map(function (it) {
         return [now, s_(it.sid), s_(it.book), s_(it.cell), s_(it.date), by];
@@ -219,8 +222,14 @@ function handle_(req) {
       append_('stock', [[now, s_(req.itemId), Number(req.delta), s_(req.reason), by]]);
       return { ok: true };
     }
+    if (a === 'setting' && Object.prototype.hasOwnProperty.call(req, 'base')) {
+      checkSettingBase_(s_(req.key), req.base);
+    }
     if (a === 'settings') {
-      (req.items || []).forEach(function (it) { upsert_('settings', { key: s_(it.key), value: JSON.stringify(it.value) }, 'key'); });
+      (req.items || []).forEach(function (it) {
+        if (Object.prototype.hasOwnProperty.call(it, 'base')) checkSettingBase_(s_(it.key), it.base);
+      });
+      upsertSettingsBatch_(req.items || []);
       return { ok: true };
     }
     if (a === 'photo') {
@@ -248,7 +257,7 @@ function handle_(req) {
       props.setProperty('SECRET', Utilities.getUuid()); // 모든 휴대폰 로그아웃
       return loginResult_('admin');
     }
-  } finally { lock.releaseLock(); }
+  } finally { try { SpreadsheetApp.flush(); } finally { lock.releaseLock(); } }
   throw new Error('알 수 없는 요청: ' + a);
 }
 
@@ -265,7 +274,7 @@ function load_(role) {
   var attendance = [];
   Object.keys(att).forEach(function (k) { var r = att[k]; if (r.mark) attendance.push([r.sid, r.date, r.mark]); });
   var settings = {};
-  readAll_('settings').forEach(function (r) { try { settings[r.key] = JSON.parse(r.value); } catch (e) {} });
+  readAll_('settings').forEach(function (r) { if(role!=='admin' && /^olympicPayments:/.test(r.key)) return; try { settings[r.key] = JSON.parse(r.value); } catch (e) {} });
   return {
     ok: true, role: role,
     students: students, records: records, attendance: attendance,
@@ -317,18 +326,21 @@ function activeAwards_() {
 /* ---------- 시트 도우미 ---------- */
 var BOOK_; function book_() { return BOOK_ || (BOOK_ = SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById('1DIyDNo-UQXtlLtRH7ShlnRmtD0FpIE2czIZEVVlMcfQ')); }
 
-var ENSURED_; function ensureSheets_() { if (ENSURED_) return; ENSURED_ = true;
-  var ss = book_();
+var ENSURED_; function ensureSheets_() { if (ENSURED_) return;
+  var ss = book_(), existing = {};
+  ss.getSheets().forEach(function(sh){ existing[sh.getName()] = sh; });
+  ENSURED_ = true;
   Object.keys(TABLES).forEach(function (k) {
     var t = TABLES[k];
-    if (ss.getSheetByName(t.name)) return;
-    var sh = ss.insertSheet(t.name);
+    if (existing[t.name]) { SH_[k] = existing[t.name]; return; }
+    var sh = ss.insertSheet(t.name); SH_[k] = sh;
     sh.getRange('A:Z').setNumberFormat('@'); // 날짜·칸 이름이 자동으로 바뀌지 않게 글자로 저장
     sh.getRange(1, 1, 1, t.head.length).setValues([t.head]).setFontWeight('bold');
     sh.setFrozenRows(1);
   });
 }
 
+var READ_ = {};
 var SH_ = {}; function sheet_(k) {
   var sh = SH_[k] || (SH_[k] = book_().getSheetByName(TABLES[k].name));
   if (!sh) { ensureSheets_(); sh = book_().getSheetByName(TABLES[k].name); }
@@ -336,18 +348,21 @@ var SH_ = {}; function sheet_(k) {
 }
 
 function readAll_(k) {
+  if (Object.prototype.hasOwnProperty.call(READ_, k)) return READ_[k].map(function(r){return Object.assign({},r);});
   var sh = sheet_(k), cols = TABLES[k].cols, n = sh.getLastRow() - 1;
-  if (n < 1) return [];
+  if (n < 1) { READ_[k] = []; return []; }
   var vals = sh.getRange(2, 1, n, cols.length).getValues();
-  return vals.map(function (row) {
+  READ_[k] = vals.map(function (row) {
     var o = {};
     cols.forEach(function (c, i) { o[c] = norm_(row[i]); });
     return o;
   });
+  return READ_[k].map(function(r){return Object.assign({},r);});
 }
 
 function append_(k, rows) {
   if (!rows.length) return;
+  delete READ_[k];
   var sh = sheet_(k), start = sh.getLastRow() + 1;
   var rng = sh.getRange(start, 1, rows.length, rows[0].length);
   rng.setNumberFormat('@');
@@ -418,4 +433,170 @@ function hex_(bytes) {
 }
 function out_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+
+// Compare the value seen by the editor with the current saved value while holding the write lock.
+function sameValue_(a,b) {
+  function stable(v) {
+    if (Array.isArray(v)) return v.map(stable);
+    if (v && typeof v === 'object') { var o = {}; Object.keys(v).sort().forEach(function(k){o[k]=stable(v[k]);}); return o; }
+    return v === undefined ? null : v;
+  }
+  return JSON.stringify(stable(a)) === JSON.stringify(stable(b));
+}
+function checkSettingBase_(key, base) {
+  var row = readAll_('settings').filter(function(r){return r.key===key;})[0], current = null;
+  if (row) { try { current=JSON.parse(row.value); } catch(e) { throw new Error('저장된 설정을 읽지 못했습니다'); } }
+  if (!sameValue_(current, base)) throw new Error('다른 회원이 먼저 저장했습니다. 최신 내용을 확인한 뒤 다시 입력해 주세요.');
+}
+
+// Called under the script lock. Write imported settings in blocks.
+function upsertSettingsBatch_(items) {
+  if (!items.length) return;
+  var sh=sheet_('settings'), n=sh.getLastRow()-1, positions={}, pending={}, added=[];
+  if(n>0) sh.getRange(2,1,n,1).getValues().forEach(function(r,i){positions[norm_(r[0])]=i+2;});
+  items.forEach(function(it){pending[s_(it.key)]=JSON.stringify(it.value);});
+  var changes=[];
+  Object.keys(pending).forEach(function(k){
+    if(positions[k]) changes.push({row:positions[k],values:[k,pending[k]]});
+    else added.push([k,pending[k]]);
+  });
+  changes.sort(function(a,b){return a.row-b.row;});
+  for(var i=0;i<changes.length;){
+    var start=changes[i].row, block=[changes[i].values]; i++;
+    while(i<changes.length&&changes[i].row===start+block.length){block.push(changes[i].values);i++;}
+    sh.getRange(start,1,block.length,2).setValues(block);
+  }
+  if(added.length) append_('settings',added);
+  delete READ_.settings;
+}
+
+
+function olympicUpdate_(req, role) {
+  var year = String(req.year || '');
+  if (!/^20\d\d$|^2100$/.test(year)) throw new Error('연도를 확인하세요');
+  var key = 'olympic:' + year, state = {responses:{}, confirmed:{}, ratings:{}, notice:{}, config:{scope:'SP',mode:'mixed',count:2,size:null,types:['mixed','mixed','mixed','mixed']}, gradeRules:[], teams:[], teamCoaches:[], coachDraft:null, teamsStale:false};
+  for (var j=0;j<6;j++) state.gradeRules.push({min:0,max:null});
+  readAll_('settings').forEach(function(r){if(r.key===key){try{var old=JSON.parse(r.value);Object.keys(old).forEach(function(k){if(Object.prototype.hasOwnProperty.call(state,k))state[k]=old[k];});}catch(e){throw new Error('올림픽 설정을 읽지 못했습니다');}}});
+  var people={};
+  readAll_('students').forEach(function(s){if(s.active!=='0' && (s.club==='SP'||s.club==='TT')) people[s.id]=s;});
+  var op=String(req.op||''), sid=String(req.sid||''), p=people[sid];
+  if (['response','rating','confirm'].indexOf(op)>=0 && !p) throw new Error('등록된 선수를 찾을 수 없습니다');
+  if (['confirm','teams','notice','coachDraft'].indexOf(op)>=0 && role!=='admin') throw new Error('관리자만 할 수 있습니다');
+  if (Object.prototype.hasOwnProperty.call(req,'base')) {
+    var current;
+    if (op==='response'||op==='rating'||op==='confirm') current={response:state.responses[sid]||'',rating:state.ratings[sid]||'',confirmed:state.confirmed[sid]||false};
+    else if (op==='notice') current=state.notice||{};
+    else if (op==='coachDraft') current=state.coachDraft||null;
+    else if (op==='teams') current={responses:state.responses,ratings:state.ratings,teams:state.teams,teamCoaches:state.teamCoaches,config:state.config,gradeRules:state.gradeRules};
+    if (!sameValue_(current,req.base)) throw new Error('다른 회원이 먼저 저장했습니다. 최신 내용을 확인한 뒤 다시 입력해 주세요.');
+  }
+  if (op==='response') {
+    if (['','출전','미출전'].indexOf(req.value)<0) throw new Error('출전 값을 확인하세요');
+    state.responses[sid]=req.value;
+    if(req.value!=='출전'){delete state.confirmed[sid];delete state.ratings[sid];}
+    if(state.teams.length) state.teamsStale=true;
+  } else if(op==='confirm') {
+    if(state.responses[sid]!=='출전') throw new Error('출전 회신을 먼저 확인하세요');
+    state.confirmed[sid]=req.value===true;
+    if(!state.confirmed[sid]) delete state.ratings[sid];
+    if(state.teams.length) state.teamsStale=true;
+  } else if(op==='rating') {
+    if(state.responses[sid]!=='출전') throw new Error('출전 선수가 아닙니다');
+    if(['우수','보통'].indexOf(req.value)<0) throw new Error('평가 값을 확인하세요');
+    state.ratings[sid]=req.value;if(state.teams.length) state.teamsStale=true;
+  } else if(op==='notice') {
+    var n=req.notice||{}, clean={};
+    ['title','date','time','meeting','venue','address','conditions','parking','items','extra'].forEach(function(k){clean[k]=String(n[k]||'').slice(0,['extra','conditions','parking','items'].indexOf(k)>=0?2000:200);});
+    if(clean.date && !/^\d{4}-\d{2}-\d{2}$/.test(clean.date)) throw new Error('날짜를 확인하세요');
+    if(clean.time && !/^\d{2}:\d{2}$/.test(clean.time)) throw new Error('시간을 확인하세요');
+    state.notice=clean;
+  } else if(op==='coachDraft') {
+    var draft=req.teamCoaches, payments={}, allowed={}, used={};
+    if(!Array.isArray(draft)||draft.length<1||draft.length>4)throw new Error('팀 수를 확인하세요');
+    readAll_('settings').forEach(function(r){if(r.key==='olympicPayments:'+year){try{payments=JSON.parse(r.value)||{};}catch(e){throw new Error('코치 명단을 읽지 못했습니다');}}});
+    readAll_('students').forEach(function(s){var v=payments[s.id]||{};if(s.active!=='0'&&s.club==='TC'&&['봉사자','선심'].indexOf(v.coachRole)<0&&['미참여','불참'].indexOf(v.participation)<0)allowed[s.id]=true;});
+    state.coachDraft=draft.map(function(g){if(!Array.isArray(g)||g.length!==2)throw new Error('팀코치 칸을 확인하세요');return g.map(function(id){id=String(id||'');if(id&&(!allowed[id]||used[id]))throw new Error('코치 명단과 중복 배정을 확인하세요');if(id)used[id]=true;return id;});});
+  } else if(op==='teams') {
+    var c=req.config||{}, modes=['mixed','male','female','any','custom'];
+    if(['SP','TT','ALL'].indexOf(c.scope)<0||modes.indexOf(c.mode)<0||[1,2,3,4].indexOf(Number(c.count))<0) throw new Error('팀 설정을 확인하세요');
+    var count=Number(c.count), types=Array.isArray(c.types)?c.types.slice(0,4):[];
+    var size=c.size===null||c.size===undefined||c.size===''?null:Number(c.size);
+    if(size!==null&&(!Number.isInteger(size)||size<1||size>12))throw new Error('팀당 인원을 확인하세요');
+    if(c.mode==='custom' && (types.length<count||types.some(function(x){return ['mixed','male','female','any'].indexOf(x)<0;}))) throw new Error('팀 유형을 확인하세요');
+    var rules=req.gradeRules;
+    if(!Array.isArray(rules)||rules.length!==6) throw new Error('학년 규칙을 확인하세요');
+    rules=rules.map(function(r){var min=Number(r.min), max=r.max===null?null:Number(r.max);
+      if(!Number.isInteger(min)||min<0||min>99||(max!==null&&(!Number.isInteger(max)||max<min||max>99)))throw new Error('학년 인원 범위를 확인하세요');
+      return {min:min,max:max};});
+    if(!Array.isArray(req.teams)||req.teams.length!==count) throw new Error('팀 수를 확인하세요');
+    var seen={};
+    var teams=req.teams.map(function(g,i){
+      if(!Array.isArray(g)||!g.length)throw new Error('빈 팀이 있습니다');
+      if(g.length>12)throw new Error('팀당 선수는 최대 12명입니다');
+      if(size!==null&&g.length!==size)throw new Error('팀당 인원 조건을 확인하세요');
+      var mode=c.mode==='custom'?types[i]:c.mode, sexes={}, grades={};
+      g.forEach(function(id){id=String(id);var s=people[id];
+        if(!s||seen[id]||state.responses[id]!=='출전'||Number(s.grade)<1||Number(s.grade)>6||(c.scope!=='ALL'&&s.club!==c.scope))throw new Error('팀 선수 명단을 확인하세요');
+        if((mode==='male'&&s.gender!=='남')||(mode==='female'&&s.gender!=='여'))throw new Error('성별 조건을 확인하세요');
+        seen[id]=true;sexes[s.gender]=true;grades[s.grade]=(grades[s.grade]||0)+1;});
+      if(mode==='mixed'&&(!sexes['남']||!sexes['여']))throw new Error('혼성팀 조건을 확인하세요');
+      rules.forEach(function(r,j){var n=grades[j+1]||0;if(n<r.min||(r.max!==null&&n>r.max))throw new Error('학년별 인원 조건을 확인하세요');});
+      return g.map(String);
+    });
+    Object.keys(people).forEach(function(id){var s=people[id],eligible=state.responses[id]==='출전'&&Number(s.grade)>=1&&Number(s.grade)<=6&&(c.scope==='ALL'||s.club===c.scope)&&(c.mode!=='male'||s.gender==='남')&&(c.mode!=='female'||s.gender==='여');
+      if(eligible&&!seen[id])throw new Error('대상 선수가 팀에서 빠졌습니다');});
+    var payments={},coachIds={},used={};
+    readAll_('settings').forEach(function(r){if(r.key==='olympicPayments:'+year){try{payments=JSON.parse(r.value)||{};}catch(e){throw new Error('코치 명단을 읽지 못했습니다');}}});
+    readAll_('students').forEach(function(s){var v=payments[s.id]||{};if(s.active!=='0'&&s.club==='TC'&&['봉사자','선심'].indexOf(v.coachRole)<0&&['미참여','불참'].indexOf(v.participation)<0)coachIds[s.id]=true;});
+    if(!Array.isArray(req.teamCoaches)||req.teamCoaches.length!==count)throw new Error('팀별 코치 2명을 선택하세요');
+    var teamCoaches=req.teamCoaches.map(function(g){
+      if(!Array.isArray(g)||g.length!==2)throw new Error('팀별 코치 2명을 선택하세요');
+      return g.map(function(id){id=String(id);if(!coachIds[id]||used[id])throw new Error('팀코치 명단과 중복 배정을 확인하세요');used[id]=true;return id;});
+    });
+    state.teamCoaches=teamCoaches;state.coachDraft=null;
+    state.config={scope:c.scope,mode:c.mode,count:count,size:size,types:types};state.gradeRules=rules;state.teams=teams;state.teamsStale=false;
+  } else throw new Error('알 수 없는 올림픽 요청입니다');
+  upsert_('settings',{key:key,value:JSON.stringify(state)},'key');
+  return {ok:true,state:state};
+}
+
+
+function olympicPay_(req,role){
+ if(role!=='admin')throw new Error('관리자만 할 수 있습니다');
+ var year=String(req.year||''),sid=String(req.sid||'');
+ if(!/^(20\d\d|2100)$/.test(year))throw new Error('연도를 확인하세요');
+ var person=readAll_('students').filter(function(s){return s.id===sid&&s.active!=='0'&&(['SP','TT','TC'].indexOf(s.club)>=0)&&!(s.club==='SP'&&Number(s.grade)===0);})[0];
+ if(!person)throw new Error('신청자를 찾을 수 없습니다');
+ var settings=readAll_('settings'),eligible=false,key='olympicPayments:'+year,records={};
+ settings.forEach(function(row){
+  try{var v=JSON.parse(row.value);if(row.key===key)records=v||{};
+   if(row.key==='olympic:'+year&&v.responses&&v.responses[sid]==='출전')eligible=true;
+  }catch(e){}
+ });
+ if(!eligible&&person.club!=='TC')throw new Error('출전 신청자가 아닙니다');
+ var r=req.record||{};
+ function number(v,max){var n=Number(v||0);if(!Number.isInteger(n)||n<0||n>max)throw new Error('입력한 금액과 인원을 확인하세요');return n;}
+ var clean={adults:number(r.adults,99),children:number(r.children,99),pins:number(r.pins,99),paid:number(r.paid,9999999),override:r.override===null||r.override===undefined||r.override===''?null:number(r.override,9999999),paidDate:String(r.paidDate||'')};
+ if(person.club==='TC'){
+  var change={};
+  if(Object.prototype.hasOwnProperty.call(r,'participation')){
+   if(['미확인','참여','미참여'].indexOf(r.participation)<0)throw new Error('코치 참여 여부를 확인하세요');
+   change.participation=r.participation;
+  }
+  if(Object.prototype.hasOwnProperty.call(r,'coachRole')){
+   if(['','팀코치','봉사자','선심'].indexOf(r.coachRole)<0)throw new Error('코치 역할을 확인하세요');
+   change.coachRole=r.coachRole;
+   if(r.coachRole)change.participation='미확인';
+  }
+  if(!Object.keys(change).length)throw new Error('코치 정보를 확인하세요');
+  clean=Object.assign({},records[sid]||{},change);
+  if(clean.coachRole&&clean.participation!=='미확인')throw new Error('역할을 해제한 뒤 코치 또는 불참을 선택하세요');
+ }
+ if(clean.paidDate&&!/^\d{4}-\d{2}-\d{2}$/.test(clean.paidDate))throw new Error('입금일을 확인하세요');
+ if(Object.prototype.hasOwnProperty.call(req,'base')&&!sameValue_(records[sid]||null,req.base))
+  throw new Error('다른 회원이 이 신청자의 납부 내역을 먼저 저장했습니다. 최신 내용을 확인해 주세요.');
+ records[sid]=clean;upsert_('settings',{key:key,value:JSON.stringify(records)},'key');
+ return {ok:true,record:clean};
 }
