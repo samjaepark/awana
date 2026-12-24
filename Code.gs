@@ -476,7 +476,7 @@ function upsertSettingsBatch_(items) {
 function olympicUpdate_(req, role) {
   var year = String(req.year || '');
   if (!/^20\d\d$|^2100$/.test(year)) throw new Error('연도를 확인하세요');
-  var key = 'olympic:' + year, state = {responses:{}, confirmed:{}, ratings:{}, notice:{}, config:{scope:'SP',mode:'mixed',count:2,size:null,types:['mixed','mixed','mixed','mixed']}, gradeRules:[], teams:[], teamCoaches:[], coachDraft:null, teamsStale:false};
+  var key = 'olympic:' + year, state = {responses:{}, confirmed:{}, ratings:{}, notice:{}, config:{scope:'SP',mode:'mixed',count:2,size:null,types:['mixed','mixed','mixed','mixed']}, gradeRules:[], teams:[], teamCoaches:[], coachDraft:null, teamsStale:false, teamsByClub:{}};
   for (var j=0;j<6;j++) state.gradeRules.push({min:0,max:null});
   readAll_('settings').forEach(function(r){if(r.key===key){try{var old=JSON.parse(r.value);Object.keys(old).forEach(function(k){if(Object.prototype.hasOwnProperty.call(state,k))state[k]=old[k];});}catch(e){throw new Error('올림픽 설정을 읽지 못했습니다');}}});
   var people={};
@@ -557,6 +557,10 @@ function olympicUpdate_(req, role) {
     });
     state.teamCoaches=teamCoaches;state.coachDraft=null;
     state.config={scope:c.scope,mode:c.mode,count:count,size:size,types:types};state.gradeRules=rules;state.teams=teams;state.teamsStale=false;
+    var by=(state.teamsByClub&&typeof state.teamsByClub==='object')?state.teamsByClub:{};
+    if(c.scope==='ALL')by={};else delete by.ALL;
+    by[c.scope]={teams:teams,teamCoaches:teamCoaches,config:state.config,savedAt:new Date().toISOString()};
+    state.teamsByClub=by;
   } else throw new Error('알 수 없는 올림픽 요청입니다');
   upsert_('settings',{key:key,value:JSON.stringify(state)},'key');
   return {ok:true,state:state};
