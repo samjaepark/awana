@@ -1609,8 +1609,10 @@ function recYear(){
   const attN = new Map(); S.att.forEach((m,k) => { const [sid,d] = k.split('|'); if (m === '○' && P.inPer(d)) attN.set(sid, (attN.get(sid)||0) + 1); });
   const people = ALL_CLS.map(x => [x, clsStudents(x).map(s => ({s, att:attN.get(s.id)||0, tal:talentsOf(s).filter(t => P.inPer(t.date)).reduce((n,t) => n + t.n, 0)})).sort((a,b) => b.att-a.att || b.tal-a.tal || byName(a.s,b.s))]).filter(([,l]) => l.length);
   const ind = people.map(([x,l]) => `<h3 class="semh">${clsLabel(x)} <span class="muted">${l.length}명</span></h3><table class="tbl recT"><tr class="fhd"><th>이름</th><th>출석</th><th>달란트</th></tr>${l.map(r => `<tr><td><a class="nmk" href="#student/${r.s.id}">${dot(r.s)}${esc(r.s.name)}</a></td><td>${r.att}회</td><td><b>${r.tal.toLocaleString()}</b></td></tr>`).join('')}</table>`).join('');
-  const weeks = new Set(); weekIdx().forEach((v,k) => { const w = k.split('|')[0]; if (P.inPer(w)) weeks.add(w); }); S.scores.forEach((v,k) => { const w = weekOf(k.split('|')[0]); if (P.inPer(w)) weeks.add(w); });
-  const cls = ['SP','TT'].map(club => { const rows = CLASSES.map(t => { let g = 0, bk = 0; weeks.forEach(w => { g += gamePts(w,club,t); bk += bookPts(w,club,t); }); return {t, g, bk, s:g+bk}; }).sort((a,b) => b.s-a.s);
+  const tcs = activeTeachers().map(t => ({s:t, att:attN.get(t.id)||0}));
+  const coachInd = tcs.length ? `<h3 class="semh" style="margin-top:14px">${COACH}코치 <span class="muted">${tcs.length}명</span></h3><table class="tbl recT"><tr class="fhd"><th>이름</th><th>반</th><th>출석</th></tr>${tcs.sort((a,b) => b.att-a.att || byName(a.s,b.s)).map(r => `<tr><td><a class="nmk" href="#student/${r.s.id}">${dot(r.s)}${esc(r.s.name)}</a></td><td class="small">${ALL_CLS.includes(r.s.grade+'-'+r.s.cls) ? clsLabel(r.s.grade+'-'+r.s.cls) : '미배정'}</td><td>${r.att}회</td></tr>`).join('')}</table>` : '';
+  const rd = U.recDate || lastSunday(), wk = weekOf(rd);   // 반별 점수는 고른 주만
+  const cls = ['SP','TT'].map(club => { const rows = CLASSES.map(t => { const g = gamePts(wk,club,t), bk = bookPts(wk,club,t); return {t, g, bk, s:g+bk}; }).sort((a,b) => b.s-a.s);
     return `<h3 class="semh">${club === 'SP' ? VEST : POLO}${CLUBS[club]}</h3><table class="tbl recT"><tr class="fhd"><th>반</th><th>경기</th><th>워크북</th><th>합계</th><th>순위</th></tr>${rows.map((r,i) => `<tr><td class="k-${r.t}"><i class="cdot2" style="width:9px;height:9px;margin:0 4px 0 0;background:${CLS_DOT[r.t]}"></i>${r.t}</td><td>${r.g.toLocaleString()}</td><td>${r.bk.toLocaleString()}</td><td><b>${r.s.toLocaleString()}</b></td><td>${rkMark(i+1)}</td></tr>`).join('')}</table>`; }).join('');
   const byId = new Map(S.students.map(s => [s.id, s]));
   const rc = [...S.recite].map(([k,v]) => { const [d,sid] = k.split('|'); return {d, s:byId.get(sid), v}; }).filter(r => r.s && P.inPer(r.d)).sort((a,b) => b.d.localeCompare(a.d) || byName(a.s,b.s));
@@ -1619,8 +1621,9 @@ function recYear(){
   return `<section class="p"><a href="#menu" class="small" style="color:var(--sub)">‹ 메뉴</a><h2 style="margin-top:6px">기록 <span class="muted">· ${P.label}</span></h2>
     <p class="muted small" style="margin:0 0 6px">연말 시상에 쓰는 누계입니다. 기간을 고르면 그 기간 기록만 셉니다. (1학기 2~7월, 2학기 8월~다음 해 1월)</p>
     <div class="chips" style="justify-content:center">${chips}</div></section>
-  <section class="p"><h2>개인별 출석 · 달란트</h2><p class="muted small" style="margin:0 0 6px">반마다 출석이 많은 순서입니다. 이름을 누르면 학생 카드가 열립니다.</p>${ind || '<p class="muted small">학생이 없습니다.</p>'}</section>
-  <section class="p"><h2>반별 점수 누계</h2><p class="muted small" style="margin:0 0 6px">경기 = 현황판 게임 점수, 워크북 = 출석·단복·지참·핸드북·말씀 점수의 ${weeks.size}주 합계입니다.</p>${cls}</section>
+  <section class="p"><h2>개인별 출석 · 달란트</h2><p class="muted small" style="margin:0 0 6px">반마다 출석이 많은 순서입니다. 이름을 누르면 카드가 열립니다. 코치는 달란트가 없어 출석만 셉니다.</p>${ind || '<p class="muted small">학생이 없습니다.</p>'}${coachInd}</section>
+  <section class="p"><h2>반별 점수 <span class="muted">· ${mdw(wk)} 주</span></h2><p class="muted small" style="margin:0 0 6px">고른 날짜가 든 주(일~토)의 점수만 나옵니다. 경기 = 현황판 게임 점수, 워크북 = 출석·단복·지참·핸드북·말씀 점수입니다. 아래 주간 기록도 같은 주로 바뀝니다.</p>
+    <label class="fld" style="margin-top:0"><span>모임 날짜</span><input type="date" id="recDate2" value="${rd}"></label>${cls}</section>
   <section class="p"><h2>암송핀 도전자 <span class="muted">${rc.length}건 · ${people2}명</span></h2>${rc.map(r => `<div class="row"><div class="grow"><b>${dot(r.s)}${esc(r.s.name)}</b> <span class="small muted">${clsLabel(clsKey(r.s))}</span><div class="small">${esc(r.v)}</div></div><span class="small muted">${md(r.d)}</span></div>`).join('') || '<p class="muted small">이 기간 도전자가 없습니다.</p>'}</section>`;
 }
 const recStamp = v => v ? String(v).slice(5,16).replace('-','/').replace('T',' ') : '';
@@ -3967,7 +3970,7 @@ $('#view').addEventListener('change', e => {
   if (e.target.id === 'aDate'){ U.attDate = e.target.value; render(true); }
   if (e.target.id === 'rDate'){ U.rDate = e.target.value; render(true); }
   if (e.target.id === 'cDate'){ U.rDate = e.target.value; render(true); }
-  if (e.target.id === 'recDate'){ U.recDate = e.target.value; render(true); }
+  if (e.target.id === 'recDate' || e.target.id === 'recDate2'){ U.recDate = e.target.value; render(true); }
   if (e.target.id === 'ordSem'){ U.ordSem = e.target.value; render(true); }
   if (e.target.id === 'bDate'){ U.bDate = e.target.value; render(true); }
   if (e.target.id === 'awWeek'){ U.awWeek = e.target.value; render(true); }
