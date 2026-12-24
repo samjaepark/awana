@@ -465,6 +465,7 @@ nav a{position:relative}
 /* 표·달력·핸드북 칸의 선: 다른 선(#d5dbe4)보다 흐리게 */
 .tbl,.tct,.stg,.calg,.g,.hline{--line:#e8ebf0}
 .tbl.gdt tr.gsec td{vertical-align:bottom;padding-bottom:2px}.tbl.gdt tr.fhd.tmh th.gst{padding-bottom:2px;line-height:1.3}
+.caBtns{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;max-width:460px;margin:10px auto 0}.caBtns .btn{width:100%;min-width:0;margin:0;padding:10px 4px;font-size:13px;letter-spacing:-.3px;white-space:nowrap;text-align:center;justify-content:center}
 </style>
 <style>
 /* ===== 올림픽·경기 규칙: 앱 기본 규칙(흰 카드 .p, 표 .tbl, 칩 .chip, 동그란 단추 .cbtn·.rs, 글씨 19·16·15·13·11)을 그대로 씁니다 ===== */
@@ -994,7 +995,17 @@ function viewStudents(){
     <div class="btns">${isAdmin()?'<button class="btn pri" id="addSt">학생 등록</button><button class="btn" id="bulkSt">일괄 등록 (엑셀)</button>':''}${U.stCls?'<button class="btn" id="prCls">이 반 카드 인쇄</button>':''}</div>
   </section>
   <section class="p" id="stuList">${stuRows()}</section>
+  ${regCoaches()}
   ${isAdmin() && gone.length ? `<section class="p"><h3 style="margin-top:0">퇴단·휴면 ${gone.length}명</h3>${gone.map(s => `<a class="row" href="#student/${s.id}" style="color:inherit">${esc(s.name)} <span class="tag">${clsLabel((clsKey(s)))}</span></a>`).join('')}</section>`:''}`;
+}
+/* 등록 탭: 코치 명단 (학생과 따로). 반을 고르면 그 반 코치만 */
+function regCoaches(){
+  const all = activeTeachers().filter(t => !U.stCls || t.grade+'-'+t.cls === U.stCls);
+  const groups = [['SP','스팍스'],['TT','티엔티'],['ETC','커맨더 외'],['','클럽 미정']].map(([k,nm]) => [nm, all.filter(t => (t.grade||'') === k || (!k && !['SP','TT','ETC'].includes(t.grade)))]).filter(([,l]) => l.length);
+  const dot = t => CLS_DOT[t.cls] ? `<i class="cdot2" style="width:9px;height:9px;margin:0 5px 0 0;background:${CLS_DOT[t.cls]}" role="img" aria-label="${esc(t.cls)}반" title="${esc(t.cls)}반"></i>` : '';
+  return `<section class="p"><h2>${COACH}코치 <span class="muted">${all.length}명</span></h2>
+    ${isAdmin()?'<div class="btns"><button class="btn pri" id="addTc">코치 등록</button><button class="btn" id="bulkTc">일괄 등록 (엑셀)</button></div>':''}
+    ${groups.map(([nm,l]) => `<div class="rgr"><span class="rgl">${nm}<small>${l.length}명</small></span><div class="rgn">${l.map(t => `<a href="#student/${t.id}">${dot(t)}${esc(t.name)}</a>`).join('')}</div></div>`).join('') || '<div class="empty">등록된 코치가 없습니다.</div>'}</section>`;
 }
 /* 해야 할 핸드북 전체: 지금 하는 책보다 앞선 책은 마친 것으로 보고 100%, 나머지는 기록된 만큼 (기록은 바꾸지 않음) */
 function bookPath(st){
@@ -1120,7 +1131,7 @@ function teacherForm(t){
 }
 function viewTeacher(st){
   const pend = pendingOf(st), given = S.awards.filter(a => a.sid === st.id).sort((a,b) => (b.date||'').localeCompare(a.date||''));
-  return `<section class="p"><a href="#teachers" class="small" style="color:var(--sub)">‹ 코치 암송 목록</a>
+  return `<section class="p">${U.cardFrom === '#students' ? '<a href="#students" class="small" style="color:var(--sub)">‹ 등록</a>' : '<a href="#teachers" class="small" style="color:var(--sub)">‹ 코치 암송 목록</a>'}
     <h2 style="margin-top:6px">${esc(st.name)} <span class="tag">코치</span></h2>
     ${isAdmin()?'<div class="btns"><button class="btn" id="edTc">정보 고치기</button></div>':''}</section>
   <section class="p"><h2>암송 말씀</h2>${bookSummary(st,'MEM')}${cardBook(st,'MEM',true)}</section>
@@ -2195,7 +2206,7 @@ const ICO = {
   students:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
   settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'};
 function viewMenu(){
-  const t = [['olympic','올림픽'],['qa','Q&A'],['prayer','기도'],['meet','공지'],['students','등록'],['teachers','코치 암송'],['coachatt','코치 출석표'],['tee','티 주문'],['workbook','워크북 주문'],['photos','사진첩'],['docs','자료실'],['items','물품 재고'],['print','출력'],['settings','설정']];
+  const t = [['olympic','올림픽'],['qa','Q&A'],['prayer','기도'],['meet','공지'],['students','등록'],['teachers','코치 암송'],['tee','티 주문'],['workbook','워크북 주문'],['photos','사진첩'],['docs','자료실'],['items','물품 재고'],['print','출력'],['settings','설정']];
   return `<div class="menu">${t.map(([k,n]) => `<a href="#${k}"><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>${n}</a>`).join('')}</div>`;
 }
 
@@ -2477,7 +2488,7 @@ function viewRsvp(){
   const coaches = activeTeachers().filter(t => t.grade+'-'+t.cls === k);
   const cRows = coaches.map(t => coachRow(t, date)).join('');
   const rc = list.filter(s => S.recite.get(date+'|'+s.id));
-  return `<section class="p"><h2>참석 회신</h2>
+  return edTop('rsvp') + `<section class="p"><h2>참석 회신</h2>
     <label class="fld" style="margin-top:0"><span>모임 날짜${m?' · '+esc(m.no)+' 모임':''}</span><input type="date" id="rDate" value="${date}"></label>
     ${clsChips(k,'data-cls')}
     <p class="small" style="margin:0"><b>${clsLabel(k)}</b> 참석 ${c['참석']} · 불참 ${c['불참']} · 미회신 ${c.none}</p></section>
@@ -2493,7 +2504,8 @@ function viewRsvp(){
       <button class="cbtn give on" id="shRsvp" aria-label="반 명단 카톡으로 보내기" title="반 명단 카톡으로 보내기" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4C7 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9L6.5 20l3.6-2.2c.6.1 1.2.2 1.9.2 5 0 9-3.1 9-7s-4-7-9-7z"/></svg></button>
       <button class="cbtn give" id="cpRsvp" aria-label="명단 복사" title="명단 복사" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button>
     </div></section>
-  ${attStats()}`;
+  ${attStats()}
+  ${viewCoachAtt()}`;
 }
 /* 관리자: 반 전체 취합 (간식·핀 준비용) */
 function rsvpTotal(date){
@@ -2711,7 +2723,7 @@ function edGame(){
     <div class="btns"><button class="btn pri" id="saveGame">체육 설정 저장</button></div></section>`;
 }
 /* 각 탭의 [수정] 단추가 여는 화면 */
-const EDIT_PANEL = {coachatt:edCoach, about:1, cal:1, game:edGame, verse:edVerse, items:edAward};
+const EDIT_PANEL = {rsvp:edCoach, about:1, cal:1, game:edGame, verse:edVerse, items:edAward};
 const edTop = p => (U.ed === p && isAdmin() && typeof EDIT_PANEL[p] === 'function') ? EDIT_PANEL[p]() : '';
 
 /* ===== 15-13. 여러 형식의 파일에서 글자 꺼내기 (PDF·워드·한글 hwpx·txt·md) ===== */
@@ -3139,12 +3151,12 @@ function viewCoachAtt(){
   const months = rng(1,12).filter(mm => all.some(t => [...S.att.keys()].some(k => k.startsWith(t.id+'|'+y+'-'+String(mm).padStart(2,'0')))));
   const cnt = (t, mm) => { let n = 0; S.att.forEach((v,k) => { if (v === '○' && k.startsWith(t.id+'|'+y+'-'+String(mm).padStart(2,'0'))) n++; }); return n; };
   const aw = all.map(t => [t, coachAwards(t, y)]).filter(([,a]) => a.length);
-  return edTop('coachatt') + `<section class="p"><a href="#menu" class="small" style="color:var(--sub)">‹ 메뉴</a><h2 style="margin-top:6px">코치 출석표</h2>
-    <label class="fld" style="margin-top:0"><span>모임 날짜 (출석 탭과 같은 날짜)</span><input type="date" id="cDate" value="${date}"></label>
-    <p class="small" style="margin:0">코치 ${all.length}명 중 <b>${all.filter(t => S.att.get(t.id+'|'+date) === '○').length}명</b> 출석</p>
-    ${all.length?`<div class="btns"><button class="btn" id="cAllO">빈 칸 모두 ○</button>${isAdmin()?'<button class="btn" id="bulkTc">코치 일괄 등록</button>':''}</div>`:''}</section>
+  return `<section class="p"><h2>${COACH}코치 출석표 <span class="muted">· ${mdw(date)}</span></h2>
+    <p class="muted small" style="margin:0 0 6px">위 모임 날짜 기준입니다. 반별 코치 출석과 같은 기록이라 어느 쪽에서 눌러도 함께 바뀝니다.</p>
+    <p class="small" style="margin:0;text-align:center">코치 ${all.length}명 중 <b>${all.filter(t => S.att.get(t.id+'|'+date) === '○').length}명</b> 출석</p>
+    ${all.length?`<div class="btns caBtns"><button class="btn" id="cAllO">빈 칸 모두 ○</button><button class="btn" id="cAllX">빈 칸 모두 X</button>${isAdmin()?'<button class="btn" id="bulkTc">코치 일괄 등록</button>':''}</div>`:''}</section>
   ${groups.map(([c,l]) => `<section class="p"><h2>${c?`<span class="t-${c}">${c}반</span>`:'반 미배정 코치'} <span class="muted">· ${mdw(date)} · ${l.filter(t => S.att.get(t.id+'|'+date) === '○').length}/${l.length}명</span></h2>${l.map(row).join('')}</section>`).join('') || '<section class="p"><div class="empty">등록된 코치가 없습니다. 메뉴 → 코치 암송에서 코치를 등록하세요.</div></section>'}
-  <section class="p"><h2>${y}년 시상 대상</h2><p class="muted small" style="margin:0 0 6px">출석상 기준과 근속 년차는 위의 [수정]에서 정합니다. 년차는 코치 시작일로 계산합니다.</p>
+  <section class="p"><h2>${y}년 시상 대상</h2><p class="muted small" style="margin:0 0 6px">출석상 기준과 근속 년차는 오른쪽 위 [수정]에서 정합니다. 년차는 코치 시작일로 계산합니다.</p>
     ${aw.map(([t,a]) => `<div class="row"><div class="grow"><b>${esc(t.name)}</b> <span class="small muted">${t.cls?t.cls+'반':''}</span></div><span class="small"><b>${a.join(' · ')}</b></span></div>`).join('') || '<p class="muted small">아직 대상이 없습니다.</p>'}</section>
   ${all.length && months.length ? `<section class="p"><h2>${y}년 월별 출석 (○ 횟수)</h2><div class="scroll"><table class="tbl"><thead><tr><th>이름</th><th>반</th>${months.map(mm => `<th>${mm}월</th>`).join('')}</tr></thead><tbody>
     ${[...all].sort((a,b) => CLASSES.indexOf(a.cls) - CLASSES.indexOf(b.cls) || byName(a,b)).map(t => `<tr><td class="nm">${esc(t.name)}</td><td>${t.cls ? `<i class="cdot2" style="width:11px;height:11px;margin:0;background:${CLS_DOT[t.cls]||'#c3c9d3'}" role="img" aria-label="${esc(t.cls)}반" title="${esc(t.cls)}반"></i>` : '-'}</td>${months.map(mm => `<td>${cnt(t,mm)||''}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>` : ''}`;
@@ -3564,7 +3576,7 @@ const EXPORTS = {
 };
 /* 탭마다 받을 수 있는 출력 */
 const TAB_EXPORTS = {students:['students','hand','att'], student:['students','hand','att'], today:['hand','rec'], board:['hand','pending','weekly'], game:['weekly','game','talents'],
-  coachatt:['coachatt','coaches'], teachers:['coaches'], items:['items','awards','pending'], hand:['awards'], cal:['events']};
+  rsvp:['coachatt','coaches'], teachers:['coaches'], items:['items','awards','pending'], hand:['awards'], cal:['events']};
 async function runExport(keys, fname){
   try { await loadXlsx(); } catch(e){ return toast(e.message); }
   const X = window.XLSX, wb = X.utils.book_new();
@@ -3613,6 +3625,7 @@ function render(keepScroll){
   if (!S.token){ viewLogin(); return; }
   if (!S.loaded) return;
   const sy = window.scrollY;
+  if (location.hash === '#coachatt') history.replaceState(null, '', '#rsvp');   // 코치 출석표는 출석 탭 아래로 옮김
   const [p, arg] = (location.hash.slice(1) || 'about').split('/');
   const titles = {olympic:'올림픽', rules:'경기 규칙', qa:'Q&A', prayer:'기도', tee:'티 주문', workbook:'워크북 주문', print:'출력', docs:'자료실', hand:'실물 전달 확인', about:'어와나 소개', cal:'달력', rsvp:'출석', coachatt:'코치 출석표', today:'핸드북', meet:'공지', game:'경기', students:'등록', student:'학생 카드', board:'현황판', items:'물품', settings:'설정', menu:'메뉴', verse:'말씀 암송', teachers:'코치 암송', photos:'사진첩'};
   let html;
@@ -3620,7 +3633,6 @@ function render(keepScroll){
     case 'cal': html = viewCal(); break;
     case 'about': html = viewAbout(); setTimeout(fitVerse); Promise.all([document.fonts.load('700 30px "Gowun Batang"','부끄러울'), document.fonts.load('italic 700 20px "Gowun Batang"','Approved')]).then(fitVerse, fitVerse); break;
     case 'rsvp': if (arg){ const [ak, ad] = decodeURIComponent(location.hash.slice(1)).split('/').slice(1); if (ALL_CLS.includes(ak)) U.cls = ak; if (/^\d{4}-\d{2}-\d{2}$/.test(ad||'')) U.rDate = ad; history.replaceState(null, '', '#rsvp'); } html = viewRsvp(); break;
-    case 'coachatt': html = viewCoachAtt(); break;
     case 'tee': if (arg) openTee(); html = viewOrder('tee'); break;
     case 'workbook': html = viewOrder('wb'); break;
     case 'docs': html = viewDocs(); break;
@@ -3801,6 +3813,7 @@ $('#view').addEventListener('click', async e => {
     case 'shRsvp': return shareText(rsvpText(rsvpDate(), U.cls));
     case 'cpRsvp': return copyText(rsvpText(rsvpDate(), U.cls));
     case 'addEv': return evForm();
+    case 'cAllX': { const date = rsvpDate(); return setAtt(activeTeachers().filter(t => !S.att.get(t.id+'|'+date)).map(t => ({sid:t.id, date, mark:'X'}))); }
     case 'cAllO': { const date = rsvpDate(); return setAtt(activeTeachers().filter(t => !S.att.get(t.id+'|'+date)).map(t => ({sid:t.id, date, mark:'○'}))); }
     case 'shFinal': return shareText(finalText(weekOf(U.gDate || lastSunday())));
     case 'cpFinal': return copyText(finalText(weekOf(U.gDate || lastSunday())));
