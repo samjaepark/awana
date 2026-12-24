@@ -4443,7 +4443,9 @@ const LU={SP:[['Sparks 사파리',[[1,3,5],[6,8,10]]],['Sparks 단거리 이어�
 let luClub='',luTeam=0,luDraft=null,luMsg='',luEdit=false;
 const luSv=()=>(S.settings['olympicLineup:'+yr]||{})[luClub]||{};
 const luNeed=r=>{const n=luDraft&&luDraft.needs?luDraft.needs[r.k]:undefined;return Number.isInteger(n)?n:r.def.length;};
-const luRows=c=>LU[c].flatMap(([n,gs,x],ei)=>gs.map((g,gi)=>({k:ei+'-'+gi,label:(ei+1)+'. '+n+(gs.length>1?' '+(gi+1)+'조':''),no:ei+1,n,gr:gs.length>1?(gi+1)+'조':'',x:x||'',def:g})));
+const luRows=c=>LU[c].map(([n,gs,x],ei)=>({k:'e'+ei,label:(ei+1)+'. '+n,no:ei+1,n,gr:'',x:x||'',def:[...new Set(gs.flat())].sort((a,b)=>a-b)}));
+/* 예전 저장(조별 '0-1' 키)도 경기 한 줄로 합쳐 읽기 */
+const luPk=(pk,r)=>{if(!pk)return null;if(pk[r.k])return [...pk[r.k]];const ei=r.k.slice(1),o=Object.keys(pk).filter(k=>k.split('-')[0]===ei);return o.length?[...new Set(o.flatMap(k=>pk[k]))].sort((a,b)=>a-b):null;};
 function luBy(){const s=state();let by=Object.assign({},s.teamsByClub||{});if(!Object.keys(by).length&&s.teams&&s.teams.length)by[(s.config&&s.config.scope)||'ALL']={teams:s.teams};return by;}
 const luClubs=()=>{const by=luBy();return ['SP','TT'].filter(c=>(by[c]||by.ALL)?.teams?.length);};
 const luPeople=()=>{const P=new Map(roster().map(p=>[p.id,p]));S.students.forEach(p=>{if(!P.has(p.id))P.set(p.id,{id:p.id,name:p.name,grade:Number(p.grade),gradeLabel:gradeLabel(p.grade)});});return P;};
@@ -4456,7 +4458,7 @@ function luGet(){
    const sorted=[...ids].sort((x,y)=>{const a=P.get(x)||{},b=P.get(y)||{};return (Number(a.grade)||99)-(Number(b.grade)||99)||String(a.name||'').localeCompare(String(b.name||''),'ko');});
    sorted.forEach(id=>{if(o.nums&&o.nums[id])nums[id]=o.nums[id];});
    sorted.forEach(id=>{if(!nums[id]){let n=1;while(Object.values(nums).includes(n))n++;nums[id]=n;}});
-   const picks={};luRows(luClub).forEach(r=>picks[r.k]=(o.picks&&o.picks[r.k])?[...o.picks[r.k]]:[...r.def]);
+   const picks={};luRows(luClub).forEach(r=>picks[r.k]=luPk(o.picks,r)||[...r.def]);
    return {ids:sorted,nums,picks};})};
  }
  if(luTeam>=luDraft.teams.length)luTeam=0;
@@ -4466,14 +4468,13 @@ const luName=c=>c==='SP'?'스팍스':'티앤티';
 function luTable(t,P,edit,ti,fin,needs){
  const byNo={};t.ids.forEach(id=>{(byNo[t.nums[id]]=byNo[t.nums[id]]||[]).push(id);});
  const M=Math.max(10,...Object.values(t.nums)),cols=Array.from({length:M},(_,i)=>i+1),all=luRows(luClub);
- const grs=[...new Set(all.map(r=>r.gr).filter(Boolean))].sort();if(all.some(r=>!r.gr))grs.push('');
- return grs.map(gr=>'<h5 class="luGrpH">'+(gr?gr:'전원 경기')+'</h5>'+luTableRows(t,P,edit,ti,fin,needs,byNo,cols,all.filter(r=>r.gr===gr))).join('');
+ return luTableRows(t,P,edit,ti,fin,needs,byNo,cols,all);
 }
 function luTableRows(t,P,edit,ti,fin,needs,byNo,cols,rows){
  const nm=n=>(byNo[n]||[]).map(id=>esc((P.get(id)||{}).name||'')).join('·');
  let h='<div class="luWrap"><table class="tbl luT'+(fin?' luTF':'')+'"><thead><tr><th class="luEv">경기</th><th class="luNd">필요</th>'+cols.map(n=>'<th class="luH'+(byNo[n]?'':' luNo')+'"><i class="luHn">'+n+'</i><b>'+(nm(n)||'—')+'</b></th>').join('')+'</tr></thead><tbody>';
  h+=rows.map(r=>{const pk=t.picks[r.k]||[],need=fin?(Number.isInteger((needs||{})[r.k])?needs[r.k]:r.def.length):luNeed(r),ok=pk.length===need&&pk.every(n=>byNo[n]),seq=pk.filter(n=>byNo[n]).sort((a,b)=>a-b);
-  const over=pk.length>need;return '<tr class="'+(r.no%2?'':'luAlt')+(over?' luOver':'')+'"><td class="luEv"><span class="luEn">'+r.no+'</span><span class="luEt">'+esc(r.n)+(r.x?' <small>'+r.x+'</small>':'')+'</span></td><td class="luNd '+(ok?'ok':'bad')+'" title="고른 수 '+pk.length+'">'+(over?'<b class="luOv">+'+(pk.length-need)+'</b>':'')+(edit&&luEdit?'<input type="number" min="0" max="20" class="olyNum luNdIn" '+attr('lu-need',r.k)+' value="'+need+'" aria-label="'+esc(r.label)+' 필요 인원">':need)+'</td>'+cols.map(n=>{const on=pk.includes(n);return '<td class="luC'+(on?' on':'')+(on&&!byNo[n]?' miss':'')+'">'+(fin?(on&&byNo[n]?'<i class="luB b'+(seq.indexOf(n)%10+1)+'">'+(seq.indexOf(n)+1)+'</i>':''):edit?'<button type="button" '+attr('lu-cell',ti+'|'+r.k+'|'+n)+' aria-pressed="'+on+'" aria-label="'+esc(r.label)+' '+n+'번">'+(on?'✓':'')+'</button>':(on?'✓':''))+'</td>';}).join('')+'</tr>';}).join('');
+  const over=pk.length>need;return '<tr class="'+(r.no%2?'':'luAlt')+(over?' luOver':'')+'"><td class="luEv"><span class="luEn">'+r.no+'</span><span class="luEt">'+esc(r.n)+(r.gr?' <em class="luGr">'+r.gr+'</em>':'')+(r.x?' <small>'+r.x+'</small>':'')+'</span></td><td class="luNd '+(ok?'ok':'bad')+'" title="고른 수 '+pk.length+'">'+(over?'<b class="luOv">+'+(pk.length-need)+'</b>':'')+(edit&&luEdit?'<input type="number" min="0" max="20" class="olyNum luNdIn" '+attr('lu-need',r.k)+' value="'+need+'" aria-label="'+esc(r.label)+' 필요 인원">':need)+'</td>'+cols.map(n=>{const on=pk.includes(n);return '<td class="luC'+(on?' on':'')+(on&&!byNo[n]?' miss':'')+'">'+(fin?(on&&byNo[n]?'<i class="luB b'+(seq.indexOf(n)%10+1)+'">'+(seq.indexOf(n)+1)+'</i>':''):edit?'<button type="button" '+attr('lu-cell',ti+'|'+r.k+'|'+n)+' aria-pressed="'+on+'" aria-label="'+esc(r.label)+' '+n+'번">'+(on?'✓':'')+'</button>':(on?'✓':''))+'</td>';}).join('')+'</tr>';}).join('');
  h+='<tr class="luSum"><td class="luEv">선수별 경기 수</td><td></td>'+cols.map(n=>'<td>'+(byNo[n]?rows.filter(r=>(t.picks[r.k]||[]).includes(n)).length:'')+'</td>').join('')+'</tr></tbody></table></div>';
  return h;
 }
@@ -4482,7 +4483,7 @@ const luIcon=(k,label,a,on)=>'<div class="olySaveT luIc"><button class="cbtn giv
 /* 최종 확정: 저장된 출전표에서 경기마다 고른 선수를 번호 순서대로 1, 2, 3… 동그라미로 */
 function luFinal(i,P,sv){
  const t=(sv.teams||[])[i];if(!t||!sv.savedAt)return '';
- return luTable({ids:Object.keys(t.nums||{}),nums:t.nums||{},picks:t.picks||{}},P,false,i,true,sv.needs||{});
+ const pk={};luRows(luClub).forEach(r=>pk[r.k]=luPk(t.picks||{},r)||[]);return luTable({ids:Object.keys(t.nums||{}),nums:t.nums||{},picks:pk},P,false,i,true,sv.needs||{});
 }
 function lineupView(){
  const g=luGet();if(!g)return card('경기 출전표','<p class="muted">위에서 팀 편성을 저장하면 팀마다 출전표를 만들 수 있습니다.</p>');
