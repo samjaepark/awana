@@ -510,7 +510,9 @@ nav a{position:relative}
 .olyStatus .tbl{white-space:nowrap}.olyStu td:last-child{white-space:normal;min-width:72px}.olySum td,.olySum th{padding:6px 3px}.olyStatus .tbl tbody th{text-align:left;font-size:15px;font-weight:600;background:#fff}
 .olyStatus .tbl small{display:block;font-size:11px;color:var(--sub);font-weight:400}
 #olympicRoot .tbl tbody th,#olympicRoot .tbl tfoot th{font-size:15px;text-align:center}
-#olympicRoot .tbl tfoot th,#olympicRoot .tbl tfoot td,#olympicRoot .tbl tr.olyGrandTotal>*,#olympicRoot .tbl tr.olySubtotal>*{background:var(--bg);font-size:15px;font-weight:700}
+#olympicRoot .tbl tfoot th,#olympicRoot .tbl tfoot td,#olympicRoot .tbl tr.olyGrandTotal>*,#olympicRoot .tbl tr.olySubtotal>*{background:#eef3fb;font-size:15px;font-weight:700}
+#olympicRoot .tbl thead th{background:#6f8fbf;color:#fff;font-weight:500;border-color:#7e9bc7}
+#olympicRoot .tbl tr.olyGrandTotal>*{background:#fdf1d4;border-color:#f1dfb0;color:#5a4410}
 .olyStatusBadge{display:inline-block;font-size:11px;color:var(--sub);background:var(--bg);padding:2px 7px;border-radius:99px}
 .olyStatusBadge.paid{color:var(--green);background:var(--greenbg)}.olyStatusBadge.unpaid{color:var(--red);background:var(--redbg)}
 .olyColumnChoice.rs{margin:0 auto}
@@ -3940,10 +3942,10 @@ function paidLine(p,i){
  parts.push('입금 '+money(r.paid),status(r,ctx.data));
  return parts.join(' / ');
 }
-function report(){return ['어와나 올림픽 납부 확인',...paidPeople().map(paidLine),paidPeople().length+1+'.',paidPeople().length+2+'.','','회비 납부 현황: '+feeUrl(),'관리자 로그인 후 납부자만 확인할 수 있습니다.'].join('\n');}
+function report(){return ['어와나 올림픽 납부 확인',...paidPeople().map(paidLine),paidPeople().length+1+'.',paidPeople().length+2+'.','','회비 납부: '+feeUrl(),'관리자 로그인 후 납부자만 확인할 수 있습니다.'].join('\n');}
 function individualReport(id){
  const p=ctx.people.find(x=>x.id===id);if(!p||record(ctx.records[id]).paid<=0)return '';
- return ['어와나 올림픽 납부 확인',paidLine(p,0),'','회비 납부 현황: '+feeUrl(),'관리자 로그인 후 납부자만 확인할 수 있습니다.'].join('\n');
+ return ['어와나 올림픽 납부 확인',paidLine(p,0),'','회비 납부: '+feeUrl(),'관리자 로그인 후 납부자만 확인할 수 있습니다.'].join('\n');
 }
 function shareIcon(){
  return '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/><path d="M14 11a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l2-2"/></svg>';
@@ -3983,12 +3985,12 @@ function view(opts){
  ctx=Object.assign({},opts,{data:Object.assign({},defaults,opts.data||{}),records:opts.records||{},people:opts.people||[]});
  const d=ctx.data;
  const edit=ctx.admin?'<details class="olyFeeCard" data-fee-editor><summary>회비 안내 수정</summary><div class="olyFeeGrid">'+fields.map(([k,n,t])=>editField(k,n,t,d)).join('')+'</div><p>현재 위치에서 바로 길찾기하려면 네이버 지도 장소의 위도와 경도를 입력하세요.</p><button type="button" class="btn pri" data-fee-save>안내 저장</button><p data-fee-feedback aria-live="polite"></p></details>':'';
- const pay=ctx.admin?'<section class="p" id="olyPaymentManagement"><h2>회비 납부 현황</h2><p class="muted small">위에서 출전(✓)을 고른 어린이만 나옵니다. 이름을 눌러 함께 오는 가족 수를 넣고 완납을 누르세요.</p><div class="chips" style="margin:6px 0">'+[['SP','스팍스'],['TT','티엔티'],['ALL','전체']].map(([k,n])=>chip(n,payClub===k,'type="button" data-pay-club="'+k+'"','sm')).join('')+'</div><p data-pay-summary>'+summary()+'</p>'+
+ const pay=ctx.admin?'<section class="p" id="olyPaymentManagement"><h2>회비 납부</h2><p class="muted small">위에서 출전(✓)을 고른 어린이만 나옵니다. 이름을 눌러 함께 오는 가족 수를 넣고 완납을 누르세요.</p><div class="chips" style="margin:6px 0">'+[['SP','스팍스'],['TT','티엔티'],['ALL','전체']].map(([k,n])=>chip(n,payClub===k,'type="button" data-pay-club="'+k+'"','sm')).join('')+'</div><p data-pay-summary>'+summary()+'</p>'+
  (ctx.people.map(payRow).join('')||'<p>출전 신청자가 없습니다.</p>')+
  '<label><input type="checkbox" data-paid-only '+(ctx.paidOnly?'checked':'')+'> 납부자만 보기</label> '+
  '<button type="button" class="cbtn give on" data-fee-report title="납부 명단 카톡으로 보내기" aria-label="납부 명단 카톡으로 보내기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4C7 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9L6.5 20l3.6-2.2c.6.1 1.2.2 1.9.2 5 0 9-3.1 9-7s-4-7-9-7z"/></svg></button><p>입금액이 있는 신청자만 공유합니다. 링크는 관리자 로그인 후 열립니다.</p><p data-fee-feedback aria-live="polite"></p></section>':'';
  const announcement='<section class="p"><h2>회비 안내</h2><p>새 행사에 맞게 회비 안내를 수정하세요.</p>'+noticeHtml(d)+mapActions(d)+(ctx.admin?'<button type="button" class="btn" data-fee-edit>수정</button> ':'')+'<button type="button" class="btn pri" data-fee-notice-share>카톡으로 공유</button></section>'+edit;
- const content=opts.section==='notice'?announcement:opts.section==='payments'?(pay||'<section class="p"><h2>회비 납부 현황</h2><p>관리자만 납부 내역을 확인할 수 있습니다.</p></section>'):announcement+pay;
+ const content=opts.section==='notice'?announcement:opts.section==='payments'?(pay||'<section class="p"><h2>회비 납부</h2><p>관리자만 납부 내역을 확인할 수 있습니다.</p></section>'):announcement+pay;
  return '<div class="olyFeeRoot">'+content+'</div>';
 }
 function summary(){
