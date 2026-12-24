@@ -466,6 +466,7 @@ nav a{position:relative}
 .tbl,.tct,.stg,.calg,.g,.hline{--line:#e8ebf0}
 .tbl.gdt tr.gsec td{vertical-align:bottom;padding-bottom:2px}.tbl.gdt tr.fhd.tmh th.gst{padding-bottom:2px;line-height:1.3}
 .caBtns{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;max-width:460px;margin:10px auto 0}.caBtns .btn{width:100%;min-width:0;margin:0;padding:10px 4px;font-size:13px;letter-spacing:-.3px;white-space:nowrap;text-align:center;justify-content:center}
+.stkTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:10px 12px 0;padding:4px;background:#e9eef6;border-radius:14px}.stkTab{display:flex;align-items:center;justify-content:center;gap:5px;min-height:42px;border-radius:10px;font-size:14px;font-weight:700;color:var(--sub);text-decoration:none;white-space:nowrap}.stkTab svg{width:17px;height:17px;flex:none}.stkTab.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(20,40,80,.15)}
 </style>
 <style>
 /* ===== 올림픽·경기 규칙: 앱 기본 규칙(흰 카드 .p, 표 .tbl, 칩 .chip, 동그란 단추 .cbtn·.rs, 글씨 19·16·15·13·11)을 그대로 씁니다 ===== */
@@ -1020,7 +1021,7 @@ function stuRows(){
   setTimeout(() => { const n = $('#stuN'); if (n) n.textContent = list.length+'명'; });
   if (!list.length) return '<div class="empty">학생이 없습니다.</div>';
   return byClub(list).map(([c,l]) => `<h3 class="semh">${CLUBS[c]} <span class="muted">${l.length}명</span></h3>${[...new Set(l.map(s => +s.grade||0))].map(g => { const gl = l.filter(s => (+s.grade||0) === g);
-    return `<div class="rgr"><span class="rgl">${gradeLabel(g)}<small>${gl.length}명</small></span><div class="rgn">${gl.map(s => `<a href="#student/${s.id}">${esc(s.name)}</a>`).join('')}</div></div>`; }).join('')}`).join('');
+    return `<div class="rgr"><span class="rgl">${gradeLabel(g)}<small>${gl.length}명</small></span><div class="rgn">${gl.map(s => `<a href="#student/${s.id}">${CLS_DOT[s.cls] ? `<i class="cdot2" style="width:9px;height:9px;margin:0 5px 0 0;background:${CLS_DOT[s.cls]}" role="img" aria-label="${esc(s.cls)}반" title="${esc(s.cls)}반"></i>` : ''}${esc(s.name)}</a>`).join('')}</div></div>`; }).join('')}`).join('');
 }
 /* 스팍스 → 티엔티, 어린 학년부터, 같은 학년은 가나다 */
 const byGrade = (a,b) => ((+a.grade||0) - (+b.grade||0)) || byName(a,b);
@@ -1090,7 +1091,6 @@ function viewTeachers(){
       return l.map((t, i) => { const pn = pendingOf(t).length;
         return `<tr>${i || !showCls ? '' : `<td class="k" rowspan="${l.length}">${c ? `<i class="cdot2" style="background:${CLS_DOT[c]}" role="img" aria-label="${c}반" title="${c}반"></i>` : '<span class="small muted">미정</span>'}</td>`}<td class="n"><a href="#student/${t.id}">${esc(t.name)}</a></td><td>${doneCount(t.id,'MEM',memCells('K'))}<small>/${nK}</small></td><td>${doneCount(t.id,'MEM',memCells('E'))}<small>/${nE}</small></td><td>${memDone(t.id).length ? `<button class="cbtn csm give" data-tverse="${t.id}" aria-label="${esc(t.name)} 암송한 말씀 보기" title="암송한 말씀 보기" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v18H6.5A2.5 2.5 0 0 0 4 22.5z"/><path d="M4 20V4.5M9 7h7"/></svg></button>` : '<span class="muted">·</span>'}</td><td><button class="cbtn give vmb" data-tmem="${t.id}" aria-label="${esc(t.name)} 말씀 암송 기록" title="말씀 암송 기록"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h6a3 3 0 0 1 3 3v12a2.5 2.5 0 0 0-2.5-2.5H3z"/><path d="M21 5h-6a3 3 0 0 0-3 3v12a2.5 2.5 0 0 1 2.5-2.5H21z"/></svg></button></td></tr>`; }).join(''); }).join('');
     return `<section class="p"><h2>${nm} <span class="muted">${inK.length}명</span></h2><table class="tct"><tr>${showCls ? '<th style="width:12%">반</th>' : ''}<th>이름</th><th style="width:19%">한글</th><th style="width:19%">영어</th><th style="width:13%">말씀</th><th style="width:15%">암송</th></tr>${rows}</table></section>`; }).join('')}
-  ${all.length?`<section class="p"><h2>${COACH}코치 핀 지급 대상 <span class="muted">${all.length}개</span></h2>${all.map(awardRow).join('')}</section>`:''}
   ${isAdmin() && gone.length ? `<section class="p"><h3 style="margin-top:0">${COACH}쉬는 코치 ${gone.length}명</h3>${gone.map(s => `<a class="row" href="#student/${s.id}" style="color:inherit">${esc(s.name)}</a>`).join('')}</section>`:''}`;
 }
 function memDone(sid){ return [...memCells('K'), ...memCells('E')].filter(c => getRec(sid,'MEM',c)); }
@@ -1585,7 +1585,7 @@ function viewItems(){
   const shown = U.histMore ? hist : hist.slice(0,15);
   const hw = S.awards.filter(a => a.type === 'pin' && !handedOf(a.id)).length;
   const pinOf = Object.fromEntries(Object.entries(S.settings.pinItems||{}).map(([c, id]) => [id, c.slice(1)]));
-  return edTop('items') + `<section class="p"><h2>실물 전달 확인</h2><p class="small" style="margin:0 0 6px">앱에 지급 기록은 했지만 아이가 받았는지 아직 확인하지 않은 핀 <b style="color:${hw?'var(--red)':'var(--green)'}">${hw}개</b></p>
+  return edTop('items') + stockTabs('items') + `<section class="p"><h2>실물 전달 확인</h2><p class="small" style="margin:0 0 6px">앱에 지급 기록은 했지만 아이가 받았는지 아직 확인하지 않은 핀 <b style="color:${hw?'var(--red)':'var(--green)'}">${hw}개</b></p>
     <div class="btns"><a class="btn pri" href="#hand" style="text-decoration:none;display:flex;align-items:center;justify-content:center">전달 확인하러 가기</a></div></section>
   <section class="p"><h2>물품 재고</h2>
     ${stockGrid(stockItems(), pinOf)}
@@ -2217,8 +2217,10 @@ const ICO = {
   items:'<path d="M21 8l-9-5-9 5 9 5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
   students:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
   settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'};
+/* 물품 탭 안의 고르기: 물품 재고 · 티 주문 · 워크북 주문 */
+const stockTabs = cur => `<div class="stkTabs" role="navigation" aria-label="물품 구분">${[['items','물품 재고'],['tee','티 주문'],['workbook','워크북 주문']].map(([k,n]) => `<a href="#${k}" class="stkTab${k===cur?' on':''}"${k===cur?' aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>${n}</a>`).join('')}</div>`;
 function viewMenu(){
-  const t = [['olympic','올림픽'],['qa','Q&A'],['prayer','기도'],['meet','공지'],['students','등록'],['teachers','코치 암송'],['tee','티 주문'],['workbook','워크북 주문'],['photos','사진첩'],['docs','자료실'],['items','물품 재고'],['print','출력'],['settings','설정']];
+  const t = [['olympic','올림픽'],['qa','Q&A'],['prayer','기도'],['meet','공지'],['students','등록'],['teachers','코치 암송'],['photos','사진첩'],['docs','자료실'],['items','물품 · 주문'],['print','출력'],['settings','설정']];
   return `<div class="menu">${t.map(([k,n]) => `<a href="#${k}"><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>${n}</a>`).join('')}</div>`;
 }
 
@@ -2641,7 +2643,7 @@ function viewOrder(kind){
       <a class="stkbtn" href="#items"><span>물품 재고에서 보기</span></a></section>
       <section class="p"><h2>미선택 <span class="muted">${none.length}명</span></h2>${[...ALL_CLS.map(x => [clsLabel(x), none.filter(s => isTC(s) ? s.grade+'-'+s.cls === x : clsKey(s) === x)]), ['반 미배정 코치', none.filter(s => isTC(s) && noCls(s))]].filter(([,l]) => l.length).map(([lab,l]) => `<div class="row"><div class="grow"><b>${lab}</b> <span class="small muted">${l.length}명</span><div class="small">${l.map(s => esc(s.name)+(isTC(s)?'(코치)':'')).join(', ')}</div></div></div>`).join('') || '<p class="muted small">모두 골랐습니다.</p>'}</section>`;
   }
-  return `<section class="p"><div style="display:flex;align-items:center;gap:4px"><h2 style="margin:0;flex:1">${cf.title}</h2>${kind === 'tee' ? `<button class="cbtn give on" id="shTee" aria-label="사이즈 고르기 카톡으로 보내기" title="사이즈 고르기 카톡으로 보내기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4C7 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9L6.5 20l3.6-2.2c.6.1 1.2.2 1.9.2 5 0 9-3.1 9-7s-4-7-9-7z"/></svg></button><button class="cbtn give" id="cpTee" aria-label="사이즈 고르기 글 복사" title="사이즈 고르기 글 복사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button>` : ''}</div>${S.ordersOk ? '' : '<p class="note">아직 저장할 수 없습니다. 구글 Apps Script에 새 Code.gs를 배포한 뒤 새로고침하세요.</p>'}
+  return stockTabs(kind === 'tee' ? 'tee' : 'workbook') + `<section class="p"><div style="display:flex;align-items:center;gap:4px"><h2 style="margin:0;flex:1">${cf.title}</h2>${kind === 'tee' ? `<button class="cbtn give on" id="shTee" aria-label="사이즈 고르기 카톡으로 보내기" title="사이즈 고르기 카톡으로 보내기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4C7 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9L6.5 20l3.6-2.2c.6.1 1.2.2 1.9.2 5 0 9-3.1 9-7s-4-7-9-7z"/></svg></button><button class="cbtn give" id="cpTee" aria-label="사이즈 고르기 글 복사" title="사이즈 고르기 글 복사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button>` : ''}</div>${S.ordersOk ? '' : '<p class="note">아직 저장할 수 없습니다. 구글 Apps Script에 새 Code.gs를 배포한 뒤 새로고침하세요.</p>'}
     <label class="fld" style="margin-top:0"><span>학기</span><select id="ordSem">${sems.map(x => `<option value="${x}" ${x===sem?'selected':''}>${semLabel(x)}</option>`).join('')}</select></label>
     <div class="atts" style="margin:4px 0 8px">${[['cls','반별','<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.500c2.200.800 3.500 2.800 3.500 5.500"/>'],['free','반 미배정 코치','<circle cx="10" cy="8" r="3.500"/><path d="M3.500 20c0-3.600 2.900-6 6.500-6 1.300 0 2.500.300 3.500.900M16 15.500l5 5M21 15.500l-5 5"/>'],['sum','전체 집계','<path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/>']].map(([t,n,p]) => `<button class="ab t ${t===tab?'on':''}" data-otab="${t}" aria-pressed="${t===tab}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg></i>${n}</button>`).join('')}</div>
     <p class="muted small" style="margin:0">${cf.pick} 칸을 누르면 선택되고, 다시 누르면 취소됩니다.</p></section>${body}`;
