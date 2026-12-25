@@ -201,6 +201,7 @@ header .back{margin-left:-12px;margin-right:-4px}
 .about .goal{font-size:16px;font-weight:700}
 .aimg{display:block;margin:6px 0 10px}.aimg img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:8px;background:#f2f4f7;min-height:30px}
 .abPh{position:relative}.abPh img{aspect-ratio:auto;min-height:120px}.abEd{position:absolute;top:8px;right:8px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer}.abEd svg{width:18px;height:18px}
+@keyframes rspin{to{transform:rotate(360deg)}}#btnReload.spin svg{animation:rspin .8s linear infinite}
 #newVer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:25;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 24px);padding:8px 6px 8px 16px;border-radius:99px;background:#16202e;color:#fff;font-size:15px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.28)}#newVer .go{min-height:36px;padding:0 14px;border:0;border-radius:99px;background:#ffd34d;color:#3d2c00;font-weight:700;cursor:pointer}#newVer .x{width:36px;height:36px;border:0;background:none;color:#cfd6e2;font-size:22px;line-height:1;cursor:pointer}body:has(#newVer) #toast{bottom:140px}@media print{#newVer{display:none!important}}
 .aimgb{display:block;width:100%;border:0;background:none;padding:0;cursor:zoom-in}
 .aed{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-top:6px}.aed .btn{min-height:36px;padding:0 10px;font-size:13px;flex:0 0 auto}
@@ -601,7 +602,7 @@ nav a{position:relative}
   <button class="hbtn" id="btnHome" aria-label="바탕화면에 바로가기 만들기" title="바탕화면에 바로가기 만들기" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.500" width="12" height="19" rx="2.500"/><path d="M12 8v7M8.500 11.500h7"/></svg></button>
   <button class="hbtn" id="btnShare" aria-label="이 앱 공유하기" title="이 앱 공유하기" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
   <button class="hbtn" id="btnXls" aria-label="엑셀로 받기" title="엑셀로 받기" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></button>
-  <button class="hbtn" id="btnReload" aria-label="새로고침" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+  <button class="hbtn" id="btnReload" aria-label="새로고침" title="새로고침" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
   <button class="hbtn" id="btnSet" aria-label="설정" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 <main id="view"></main>
@@ -875,19 +876,24 @@ window.addEventListener('focus', autoReload);
 /* 새 버전 안내: 지금 열린 앱 파일의 날짜(document.lastModified)보다 사이트의 파일이 새것이면 알려 줌. 올릴 때 따로 고칠 번호는 없음 */
 const APP_AT = Date.parse(document.lastModified) || Date.now();
 let verChecked = 0, verSkip = 0;
+async function newerApp(){   // 사이트에 더 새로운 앱이 있으면 그 날짜, 없으면 0
+  const r = await fetch(location.pathname + location.search, {method:'HEAD', cache:'no-store'}), at = Date.parse(r.headers.get('last-modified') || '');
+  return r.ok && at && at >= APP_AT + 2000 ? at : 0;
+}
+async function updateApp(){
+  for (let i = 0; i < 50 && savePending; i++) await new Promise(ok => setTimeout(ok, 200));   // 저장 중이면 끝날 때까지 기다림
+  try { await fetch(location.pathname + location.search, {cache:'reload'}); } catch(_){}
+  location.reload();
+}
 async function checkVersion(){
   if (document.hidden || publicId() || $('#newVer') || Date.now() - verChecked < 60000) return;
   verChecked = Date.now();
   try {
-    const r = await fetch(location.pathname + location.search, {method:'HEAD', cache:'no-store'}), at = Date.parse(r.headers.get('last-modified') || '');
-    if (!r.ok || !at || at < APP_AT + 2000 || at <= verSkip || $('#newVer')) return;
+    const at = await newerApp(); if (!at || at <= verSkip || $('#newVer')) return;
     const el = document.createElement('div'); el.id = 'newVer'; el.setAttribute('role', 'status');
     el.innerHTML = '<span>새 버전이 있습니다</span><button type="button" class="go">업데이트</button><button type="button" class="x" aria-label="나중에 하기">×</button>';
     el.querySelector('.x').onclick = () => { verSkip = at; el.remove(); };
-    el.querySelector('.go').onclick = async e => { e.target.disabled = true; e.target.textContent = '받는 중…';
-      for (let i = 0; i < 50 && savePending; i++) await new Promise(ok => setTimeout(ok, 200));   // 저장 중이면 끝날 때까지 기다림
-      try { await fetch(location.pathname + location.search, {cache:'reload'}); } catch(_){}
-      location.reload(); };
+    el.querySelector('.go').onclick = e => { e.target.disabled = true; e.target.textContent = '받는 중…'; updateApp(); };
     document.body.appendChild(el);
   } catch(_){}
 }
@@ -3963,7 +3969,11 @@ $('#btnShare').onclick = async () => {
   if (navigator.share){ try { await navigator.share({title:'어와나 클럽', text:'어와나 클럽 앱', url}); return; } catch(e){ if (e.name === 'AbortError') return; } }
   copyText('어와나 클럽 앱\n' + url, '공유 창을 열 수 없어 주소를 복사했습니다. 카톡에 붙여 넣으세요');
 };
-$('#btnReload').onclick = async () => { busy(1); try { await loadAll(); toast('새로 불러왔습니다'); verChecked = 0; checkVersion(); } catch(e){ toast(e.message); } finally { busy(-1); } };
+/* 새로고침: 앱의 새 버전이 있으면 앱째 다시 열고, 없으면 최신 기록만 받음 */
+$('#btnReload').onclick = async () => { const b = $('#btnReload'); if (b.disabled) return; b.disabled = true; b.classList.add('spin');
+  try { if (await newerApp().catch(() => 0)){ toast('새 버전으로 새로고침합니다'); await updateApp(); return; }
+    await loadAll(); toast('새로고침했습니다'); }
+  catch(e){ toast('새로고침하지 못했습니다: ' + e.message); } finally { b.disabled = false; b.classList.remove('spin'); } };
 
 $('#view').addEventListener('click', async e => {
   const rg = e.target.closest('[data-rgo]'); if (rg) U.rDate = rg.dataset.rgo;
