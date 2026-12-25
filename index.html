@@ -1652,7 +1652,7 @@ function weekPeople(){
     ${clubs.map(([c, l]) => `<tr class="wpg wpg-${c}"><td colspan="3">${clubIc(c)}<b>${CLUBS[c]}</b> ${l.length}명</td></tr>` + l.map(([s, t]) => `<tr><td class="wpn"><a class="nmk" href="#student/${s.id}">${clsDot(s)}${esc(s.name)}</a></td><td class="wpl">${t.map(line).join('')}</td><td class="wps">${sum(t)}</td></tr>`).join('')).join('')}
     <tr class="tot"><th colspan="2">합계 ${all.length}명</th><th>${sum(all.flatMap(x => x[1]))}</th></tr></tbody></table>
     <p class="muted small" style="margin:6px 0 0">아직 지급하지 않은 물품만 나옵니다. 이름을 누르면 학생 카드로 갑니다.</p>
-    <h3 style="margin:18px 0 6px">물품별 준비 수량 <span class="muted small">${goods.length}가지</span></h3>
+    <h3 style="margin:18px 0 6px">시상물품 준비 <span class="muted small">${goods.length}가지</span></h3>
     <table class="tbl wpt wpq"><colgroup><col><col style="width:20%"><col style="width:20%"></colgroup><thead><tr class="fhd"><th>물품</th><th>받을 사람</th><th>수량</th></tr></thead><tbody>
     ${goods.map(o => `<tr><td class="wpl"><div class="wpi">${pic(o)}<span class="wpt1">${esc(o.nm)}</span></div></td><td>${o.n}명</td><td class="wps">${o.q}</td></tr>`).join('')}
     <tr class="tot"><th colspan="2">합계 ${goods.length}가지</th><th>${sum(goods)}</th></tr></tbody></table>`;
