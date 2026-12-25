@@ -127,7 +127,7 @@ h3{font-size:16px;margin:14px 0 8px}
 .tbl td.nm{text-align:center;font-weight:600;white-space:nowrap}
 .tbl td.lbl{text-align:left;padding-top:3px;padding-bottom:3px}
 .tbl tr.gsec td{text-align:left;background:#fff;color:var(--navy);font-size:13px;padding:7px 8px;border-left:0;border-right:0}.tbl tr.gsec td span{font-size:11px;color:var(--sub);font-weight:400;margin-left:4px}
-.tbl tr.gsub th{background:#f7f8fb;font-size:15px;font-weight:700;color:var(--ink);padding:8px 4px}
+.tbl tr.gdt .gsub th{letter-spacing:-.4px;padding-left:1px;padding-right:1px}.gsub th{background:#f7f8fb;font-size:15px;font-weight:700;color:var(--ink);padding:8px 4px}
 /* 합계 줄: 흰 바탕, 칸 위에 팀 색 줄, 점수 아래 작은 등수 */
 .tbl tr.gtot th{background:#fff;color:var(--ink);border-top:4px solid var(--line);padding:6px 2px;font-size:16px;font-weight:600;letter-spacing:-.2px;line-height:1.3;font-variant-numeric:tabular-nums}.tbl tr.gtot th:first-child{font-size:15px}
 .tbl tr.gtot th small{display:block;font-size:11px;font-weight:400;color:var(--sub);letter-spacing:0}
@@ -450,13 +450,13 @@ nav a{position:relative}
 .rct{table-layout:fixed}.rct .rcg td{text-align:left;padding-left:8px}.rct .rcg span{font-size:inherit}.rct .rcg-SP td{background:#fff0f0;color:#b3261e}.rct .rcg-TT td{background:#eaf5ee;color:#1e6b3a}
 .rct td.rv{text-align:left;padding-left:12px;font-weight:600;word-break:keep-all}.rct td.rv:has(a){padding:0}.rct td.rv a{display:flex;align-items:center;gap:4px;min-height:40px;padding:4px 5px 4px 10px;color:inherit;text-decoration:none}.rct td.rv a:active{background:#eef3fb}.rct td.rv i{margin-left:auto;font-style:normal;font-weight:400;color:var(--sub)}.rct td.rk{text-align:left;padding-left:8px}.rcn{display:inline-flex;align-items:center;gap:3px;margin-right:10px;white-space:nowrap}
 /* 경기 점수표 자세히: 한 줄씩 건너 옅은 배경 */
-.gdt tr.z1 td{background:#f1f5fb}.gdt .lm{width:70%;margin:0 auto;font-size:13px;font-weight:700;letter-spacing:-.9px;line-height:1.3}.gdt .l5{font-size:11px;letter-spacing:-1.1px;line-height:1.47}.gdt .lj{display:flex;justify-content:space-between}.gdt .lj i{font-style:normal}.gdt .lj .sp{flex:0 0 2px}.gdt td.lbl{padding-left:4px;padding-right:4px}.gdt td.gk{font-size:11px!important;line-height:1.25;color:var(--sub);letter-spacing:-.4px}.gdt .tag{margin:0;padding:3px 8px;font-size:13px;font-weight:700}
+.gdt tr.z1 td{background:#f1f5fb}.gdt .gil .lm{margin:0}.gdt .gil{display:flex;align-items:center;justify-content:center;gap:4px}.gico{flex:0 0 auto;width:22px;height:22px}.gdt .lm{width:46px;margin:0 auto;font-size:13px;font-weight:700;letter-spacing:-.9px;line-height:1.3}.gdt .l5{font-size:11px;letter-spacing:-1.1px;line-height:1.47}.gdt .lj{display:flex;justify-content:space-between}.gdt .lj i{font-style:normal}.gdt .lj .sp{flex:0 0 2px}.gdt td.lbl{padding-left:4px;padding-right:4px}.gdt td.gk{font-size:11px!important;line-height:1.25;color:var(--sub);letter-spacing:-.4px}.gdt .tag{margin:0;padding:3px 8px;font-size:13px;font-weight:700}
 /* ===== 표 기준 (앱 전체): 제목 줄 34px·13px, 일반 줄 40px·15px. 그림이나 두 줄 내용이 있는 줄만 더 높아집니다 ===== */
 @media screen{
 .tbl tr>th,.tct tr>th,.stg tr>th{font-size:13px;height:34px;padding-top:3px;padding-bottom:3px;line-height:1.25}
 .tbl tr>td,.tct tr>td{font-size:15px;height:40px;padding-top:3px;padding-bottom:3px;line-height:1.3}
 .tbl td .small,.tbl td small,.tct td small{font-size:11px}
-.tbl tr.gtot th{height:54px;font-size:16px;letter-spacing:-.4px;padding:6px 1px}.tbl tr.gtot th.lg{font-size:13px}.tbl tr.gtot th:first-child{font-size:15px}
+.tbl tr.gtot th{height:54px;font-size:16px;letter-spacing:-.4px;padding:6px 1px}.tbl tr.gtot th.big5{font-size:13px}.tbl tr.gtot th:first-child{font-size:15px}
 .tbl tr.gsub th,.tbl tr.gsec td,.needt tr.pinlgr td{height:34px;font-size:13px}
 .tbl tr.gsub th{font-size:15px}
 .awt th,.awt tr.fhd th,.gemt tr.gh th{font-size:13px}
@@ -2278,23 +2278,44 @@ function fitLabel(t){
   String(t).replace(/\//g,'/ ').split(/\s+/).filter(Boolean).flatMap(w => len(w) > 5 ? w.match(/.{1,5}/gu) : [w]).forEach(w => { const p = out[out.length-1]; if (p && !p.endsWith('/') && len(p+w) <= 4.6) out[out.length-1] = p+' '+w; else out.push(w); });
   return `<span class="lm" role="text" aria-label="${esc(t)}">${out.map(l => `<span class="lj${len(l) > 4.5 ? ' l5' : ''}" aria-hidden="true">${[...l].map(c => c === ' ' ? '<i class="sp"></i>' : `<i>${esc(c)}</i>`).join('')}</span>`).join('')}</span>`;
 }
+/* 경기 점수표의 종목 아이콘. 종목 이름에 든 낱말로 고르고, 맞는 것이 없으면 깃발 */
+const GI_RUN = '<circle cx="15" cy="4.500" r="2" fill="#ffd9b8"/><path d="M13.500 8l-3 5 3.500 3-1.500 5M10.500 13l-2 3.500h-4M13.500 8l-4 .5-2 3M13.500 8.500l2.500 3.500h3"/>';
+const GAME_ICO = [
+  [/콩주머니/, '<path fill="#ee5a52" d="M5.500 8.500c-2.200 3-2.200 8 .5 11h12c2.700-3 2.700-8 .5-11-3-1.600-10-1.600-13 0z"/><path d="M5.500 8.500L4 6M18.500 8.500L20 6M8 13c2.500 1.200 5.500 1.200 8 0"/>'],
+  [/소방/, '<path fill="#ee5a52" d="M4.500 15.500c0-6 3-10 7.500-10s7.500 4 7.500 10z"/><path fill="#ee5a52" d="M2.500 15.500h19l-1.500 3H4z"/><path fill="#ffd34d" d="M12 8l2.200 1v2.500L12 13.200l-2.200-1.700V9z"/>'],
+  [/줄다리기/, '<path d="M9.500 9.500L5 5M14.500 9.500L19 5M9.500 14.500L5 19M14.500 14.500L19 19"/><circle cx="12" cy="12" r="3.500" fill="#e8c98a"/><circle cx="4" cy="4" r="1.500" fill="#d8333a"/><circle cx="20" cy="4" r="1.500" fill="#2f6fd6"/><circle cx="4" cy="20" r="1.500" fill="#e0a800"/><circle cx="20" cy="20" r="1.500" fill="#2e9e4f"/>'],
+  [/농구/, '<circle cx="12" cy="12" r="9" fill="#f59a4a"/><path d="M12 3v18M3 12h18M5.600 5.600c3.400 3.500 3.400 9.300 0 12.800M18.400 5.600c-3.400 3.500-3.400 9.300 0 12.800"/>'],
+  [/스택|컵/, '<path fill="#ffb347" d="M10 3.500h4l1.300 7.500H8.700z"/><path fill="#ffb347" d="M5.500 13h4l1.300 7.500H4.200z"/><path fill="#ffb347" d="M14.500 13h4l1.300 7.500h-6.600z"/>'],
+  [/훌라/, '<circle cx="12" cy="4.500" r="2" fill="#ffd9b8"/><path d="M12 7v7M12 9L8 6.500M12 9l4-2.500M12 14l-2.500 7M12 14l2.500 7"/><ellipse cx="12" cy="13.500" rx="9" ry="3.500" stroke="#0f8f8f" stroke-width="2"/>'],
+  [/풍선/, '<ellipse cx="12" cy="9.500" rx="5.500" ry="6.500" fill="#f07fb2"/><path fill="#f07fb2" d="M12 16l-1.500 2h3z"/><path d="M12 18c-1.500 1.500 1.500 2.500 0 4M3.500 4L5 5M20.500 4L19 5M2.500 10H4M21.500 10H20"/>'],
+  [/삼각|3각|캥거루/, '<circle cx="8" cy="4.500" r="2" fill="#ffd9b8"/><circle cx="16" cy="4.500" r="2" fill="#ffd9b8"/><path d="M8 7v6.500M16 7v6.500M8 9l4 1.500L16 9M8 13.500L5.500 21M16 13.500l2.500 7.500M8 13.500l3.500 3.500v4M16 13.500L12.500 17v4"/><path stroke="#d8333a" stroke-width="2.200" d="M10.500 18.500h3"/>'],
+  [/핀/, '<path fill="#fff4e0" d="M14 2.500c-1.900 0-2.600 1.700-2.200 3.500.5 1.800.3 2.800-.7 5-1.300 2.800-1.300 7.200.3 10.500h5.200c1.600-3.300 1.600-7.700.3-10.500-1-2.200-1.200-3.200-.7-5 .4-1.800-.3-3.500-2.200-3.500z"/><path stroke="#d8333a" d="M11.700 8h4.600"/><circle cx="5.500" cy="18" r="3.500" fill="#ef7d22"/>'],
+  [/이어달리기|계주/, GI_RUN + '<path stroke="#ee5a52" stroke-width="2.200" d="M18 9.500l3 4.500"/>'],
+  [/달리기/, GI_RUN + '<path d="M2.500 7h3M2 10.500h2.500"/>'],
+  [/볼|공/, '<circle cx="12" cy="12" r="9" fill="#5cc48a"/><path d="M12 3c-4 5-4 13 0 18M3.600 9c5 2.500 11.800 2.500 16.800 0"/>'],
+  [/^응원/, '<path fill="#ffb347" d="M4 10v4h3l9 4.500v-13L7 10z"/><path d="M8 14.500l1.500 5H12l-1-3.500M19 9.500c1.300 1.500 1.300 3.500 0 5"/>'],
+  [/^다섯/, '<path fill="#ffd9b8" d="M8 13V5.500a1.500 1.500 0 0 1 3 0V12M11 5.500v-2a1.500 1.500 0 1 1 3 0V12M14 5.500a1.500 1.500 0 0 1 3 0V12M17 7.500a1.500 1.500 0 0 1 3 0V16a6 6 0 0 1-6 6h-2c-2.100-.3-4-1.400-5-3l-2.700-5.200a1.700 1.700 0 0 1 2.800-2L8 13.500"/>'],
+  [/^특별/, '<path fill="#ffd34d" d="M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200-5.600-3.100L6.400 20l1.200-6.200L3 9.500l6.300-.8z"/>'],
+  [/./, '<path fill="#8db4ee" d="M6 4c4-2 8 2 12.500 0v9C14 15 10 11 6 13z"/><path d="M6 3v18.500"/>']];
+const gameIco = n => `<svg class="gico" viewBox="0 0 24 24" fill="none" stroke="#27364f" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GAME_ICO.find(x => x[0].test(n))[1]}</svg>`;
+const gameLbl = n => `<span class="gil">${gameIco(n)}${fitLabel(n)}</span>`;
 function viewGame(arg){
   if (arg !== undefined && arg !== '') return gameDetail(arg);
   if (!U.gClub) U.gClub = U.cls.split('-')[0];
   const date = weekOf(U.gDate || lastSunday()), club = U.gClub, cfg = gameCfg();
-  const th = `<colgroup><col style="width:22.4%"><col style="width:13%"><col span="4"></colgroup><tr class="fhd tmh"><th colspan="2" class="gst"><b>게임 점수</b></th>${CLASSES.map(t => `<th><span class="tag tg-${t}">${t}</span></th>`).join('')}</tr>`;
+  const th = `<colgroup><col style="width:25.4%"><col style="width:11%"><col span="4"></colgroup><tr class="fhd tmh"><th colspan="2" class="gst"><b>게임 점수</b></th>${CLASSES.map(t => `<th><span class="tag tg-${t}">${t}</span></th>`).join('')}</tr>`;
   const body = gameRows(club).map(([row,label,type], gi) => {
     if (row.startsWith('g:')){
-      return `<tr class="z${gi%2}"><td class="nm lbl" style="white-space:normal"><a href="#game/${gi}" class="glink">${fitLabel(label)}</a></td><td class="gk"><a href="#game/${gi}" class="glink">${type==='indiv'?'개인':'단체'} ›</a></td>${CLASSES.map(t => { const p = gamePts(date, club, t, r => r === row || r.startsWith(row+'#'));
+      return `<tr class="z${gi%2}"><td class="nm lbl" style="white-space:normal"><a href="#game/${gi}" class="glink">${gameLbl(label)}</a></td><td class="gk"><a href="#game/${gi}" class="glink">${type==='indiv'?'개인':'단체'} ›</a></td>${CLASSES.map(t => { const p = gamePts(date, club, t, r => r === row || r.startsWith(row+'#'));
         return `<td style="padding:2px"><a class="sc" href="#game/${gi}" aria-label="${esc(label)} ${t} ${p}점">${p ? p.toLocaleString() : '<span class="scz">·</span>'}</a></td>`; }).join('')}</tr>`; }
-    return `<tr class="z${gi%2}"><td class="nm lbl" style="white-space:normal">${fitLabel(label)}</td><td class="gk">단체</td>${CLASSES.map(t => {
+    return `<tr class="z${gi%2}"><td class="nm lbl" style="white-space:normal">${gameLbl(label)}</td><td class="gk">단체</td>${CLASSES.map(t => {
       const p = gamePts(date, club, t, ofExtra(row)), own = pts(scoreRaw(date,club,row,t), type);
       return `<td style="padding:2px"><button class="sc ${p<0?'neg':''}" data-sc="${esc(row)}|${t}|${type}" aria-label="${esc(label)} ${t} ${p}점">${p ? p.toLocaleString() : '<span class="scz">·</span>'}${p !== own && own ? `<br><span class="small">종목 밖 ${own}</span>` : ''}</button></td>`; }).join('')}</tr>`; }).join('');
   const auto = AUTO_ROWS.map(([f,label,unit], ai) => `<tr class="z${ai%2}"><td class="nm lbl" style="white-space:normal">${fitLabel(label)}</td><td class="gk">자동 ${autoPts(f)}점</td>${CLASSES.map(t => { const n = weekAuto(date,club,t)[f]; return `<td>${n?'<span class="rkl">'+n+unit+'</span>'+(n*autoPts(f)).toLocaleString():'0'}</td>`; }).join('')}</tr>`).join('');
   const sec = a => `<tr class="gsec"><td colspan="${CLASSES.length+2}"><b>${a}</b></td></tr>`;
   const sub = (a, f) => `<tr class="gsub"><th colspan="2">${a}</th>${CLASSES.map(t => `<th>${f(t).toLocaleString()}</th>`).join('')}</tr>`;
   const tv = CLASSES.map(t => teamTotal(date,club,t)), rkOf = v => 1 + tv.filter(x => x > v).length;
-  const tot = `<tr class="gtot"><th colspan="2">합계</th>${tv.map((v, i) => `<th class="tt-${CLASSES[i]}${Math.abs(v) >= 10000 ? ' lg' : ''}">${v.toLocaleString()}${v ? `<small>${rkOf(v)}등</small>` : ''}</th>`).join('')}</tr>`;
+  const tot = `<tr class="gtot"><th colspan="2">합계</th>${tv.map((v, i) => `<th class="tt-${CLASSES[i]}${Math.abs(v) >= 10000 ? ' big5' : ''}">${v.toLocaleString()}${v ? `<small>${rkOf(v)}등</small>` : ''}</th>`).join('')}</tr>`;
   const pp = a => a.map((v,i) => +v ? `${i+1}등 ${v}` : '').filter(Boolean).join(' · ');
   return edTop('game') + `
   <section class="p"><h2>주간 최종 점수표 <span class="muted">· ${mdw(date)}</span></h2>
