@@ -4705,15 +4705,43 @@ function availableCoaches(){
  const r=S.settings['olympicPayments:'+yr]||{};
  return activeTeachers().filter(p=>{const v=r[p.id]||{};return !['봉사자','선심'].includes(v.coachRole)&&!['미참여','불참'].includes(v.participation);});
 }
-function assignCoaches(n){
- const ids=availableCoaches().map(p=>p.id);
- return Array.from({length:n},(_,i)=>[ids[i*2]||'',ids[i*2+1]||'']);
+/* 팀코치 자동 배정: 팀마다 2명, 한 사람은 한 팀만.
+   ① 같은 클럽 코치 → 반이 없는 코치(커맨더·회계 등) → 다른 클럽 코치 순 ② 그 안에서 '참여'·'팀코치'로 표시된 사람 먼저
+   ③ 담당 반 어린이가 많은 팀에, 두 코치의 반이 겹치지 않게 ④ 다른 클럽 편성에 이미 저장된 코치는 제외 */
+function otherClubCoaches(){
+ if(config.scope==='ALL')return new Map();
+ const by=state().teamsByClub||{},o=config.scope==='SP'?'TT':'SP',m=new Map();
+ ((by[o]&&by[o].teamCoaches)||[]).forEach((g,i)=>g.forEach(id=>{if(id)m.set(id,(o==='SP'?'스팍스':'티앤티')+' '+(i+1)+'팀');}));
+ return m;
+}
+function assignCoaches(groups){
+ const pay=S.settings['olympicPayments:'+yr]||{},busy=otherClubCoaches(),n=groups.length;
+ const list=availableCoaches().filter(p=>!busy.has(p.id)).map(p=>{const v=pay[p.id]||{},inClub=['SP','TT'].includes(p.grade)&&p.cls;
+  return {id:p.id,k:inClub?p.grade+'-'+p.cls:'',cost:(!inClub?100:config.scope!=='ALL'&&p.grade!==config.scope?200:0)+(v.coachRole==='팀코치'||v.participation==='참여'?0:50)};});
+ const kids=groups.map(g=>{const m={};g.forEach(p=>m[p.cls]=(m[p.cls]||0)+1);return m;});
+ const chosen=shuffle(list).sort((a,b)=>a.cost-b.cost),top=chosen.slice(0,n*2),last=top.length?top[top.length-1].cost:0;
+ const must=chosen.filter(c=>c.cost<last),edge=chosen.filter(c=>c.cost===last);
+ const value=s=>{let v=0;for(let i=0;i<n;i++){const ks=new Set([s[i*2],s[i*2+1]].filter(Boolean).map(c=>c.k).filter(Boolean));let c=0;ks.forEach(k=>c+=kids[i][k]||0);v+=Math.sqrt(c);}return v;};
+ let best=null,bestV=-1;
+ for(let run=0;run<30;run++){
+  const e=shuffle(edge),slots=[...must,...e].slice(0,n*2);while(slots.length<n*2)slots.push(null);
+  /* 코치가 모자라면 앞 팀부터 한 명씩 고르게 */
+  const real=shuffle(slots.filter(Boolean)),s=Array(n*2).fill(null);real.forEach((c,x)=>{s[x<n?x*2:(x-n)*2+1]=c;});
+  const spare=e.filter(c=>!real.includes(c));let v=value(s);
+  for(let it=0;it<200;it++){
+   const a=Math.floor(Math.random()*n*2),z=Math.floor(Math.random()*(n*2+spare.length));if(!s[a])continue;
+   if(z<n*2){if(z===a||!s[z])continue;[s[a],s[z]]=[s[z],s[a]];const w=value(s);if(w>=v)v=w;else [s[a],s[z]]=[s[z],s[a]];}
+   else{if(s[a].cost!==last)continue;const q=z-n*2,old=s[a];s[a]=spare[q];const w=value(s);if(w>=v){v=w;spare[q]=old;}else s[a]=old;}
+  }
+  if(v>bestV){bestV=v;best=[...s];}
+ }
+ return Array.from({length:n},(_,i)=>[best[i*2]?.id||'',best[i*2+1]?.id||'']);
 }
 function coachSlots(i){
- const coaches=activeTeachers(),eligible=new Set(availableCoaches().map(p=>p.id)),slots=coachPlan?.[i]||['',''];
+ const coaches=activeTeachers(),busy=otherClubCoaches(),eligible=new Set(availableCoaches().map(p=>p.id)),slots=coachPlan?.[i]||['',''];
  return '<div class="olyCoachBox"><div><b>팀코치 2명</b> <small class="muted">회원 명부 연동</small></div><div class="olyCoachRow">'+slots.map((id,j)=>
   '<label>코치 '+(j+1)+' <select '+attr('coach-slot',i)+' '+attr('slot',j)+' '+(!isAdmin()||updating?'disabled':'')+'><option value="">선택</option>'+
-  coaches.map(p=>{const taken=id!==p.id&&(coachPlan||[]).some((g,a)=>g.some((v,b)=>v===p.id&&(a!==i||b!==j)));return '<option value="'+esc(p.id)+'" '+(id===p.id?'selected':taken||!eligible.has(p.id)?'disabled':'')+'> '+esc(p.name)+(taken?' · 배정됨':!eligible.has(p.id)?' · 역할/불참 제외':'')+'</option>';}).join('')+'</select></label>').join('')+'</div></div>';
+  coaches.map(p=>{const taken=id!==p.id&&(coachPlan||[]).some((g,a)=>g.some((v,b)=>v===p.id&&(a!==i||b!==j)));return '<option value="'+esc(p.id)+'" '+(id===p.id?'selected':taken||!eligible.has(p.id)?'disabled':'')+'> '+esc(p.name)+(p.cls?' · '+esc(p.cls):'')+(busy.has(p.id)?' ('+busy.get(p.id)+')':'')+(taken?' · 배정됨':!eligible.has(p.id)?' · 역할/불참 제외':'')+'</option>';}).join('')+'</select></label>').join('')+'</div></div>';
 }
 function savedTeamsView(){
  const s=state();let by=Object.assign({},s.teamsByClub||{});
@@ -4818,13 +4846,13 @@ function coachesValid(){
 function teamsView(){
  if(plan&&planKey!==key()){plan=null;coachPlan=null;message='선수 또는 팀코치 명단이 바뀌었습니다. 다시 편성해 주세요.';}
  const saved=state().teams||[];
- if(restoreSaved&&!state().teamsStale&&!plan&&saved.length){const byId=new Map(selected().map(p=>[p.id,p]));plan=saved.map(g=>g.map(id=>byId.get(id)).filter(Boolean));coachPlan=state().coachDraft?.length===saved.length?JSON.parse(JSON.stringify(state().coachDraft)):state().teamCoaches?.length===saved.length?JSON.parse(JSON.stringify(state().teamCoaches)):assignCoaches(saved.length);planKey=key();}restoreSaved=false;
+ if(restoreSaved&&!state().teamsStale&&!plan&&saved.length){const byId=new Map(selected().map(p=>[p.id,p]));plan=saved.map(g=>g.map(id=>byId.get(id)).filter(Boolean));coachPlan=state().coachDraft?.length===saved.length?JSON.parse(JSON.stringify(state().coachDraft)):state().teamCoaches?.length===saved.length?JSON.parse(JSON.stringify(state().teamCoaches)):assignCoaches(plan);planKey=key();}restoreSaved=false;
  const modes=[['mixed','혼성팀'],['male','남자팀'],['female','여자팀'],['any','성별 제한 없음'],['custom','팀마다 지정']];
  const sel=(k,items,v)=>'<select '+attr(k,'')+'>'+options(items,v)+'</select>';
  const setRow=(l,k,items)=>'<div class="cg"><span class="cgl">'+l+'</span><div class="chips">'+items.map(([v,n])=>chip(n,String(config[k])===String(v),attr('set',k)+' '+attr('val',v),'sm')).join('')+'</div></div>';
  let h=(state().teamsStale?'<p class="note">명단이나 평가가 바뀌었습니다. 이전 편성은 보관 중입니다. 다시 편성해 저장하세요.</p>':'')+'<p class="muted small">7세는 팀 편성에서 빠집니다. 팀당 선수 최대 12명, 팀코치 2명입니다.</p><div class="olySet">'+setRow('클럽','scope',[['SP','스팍스'],['TT','티앤티'],['ALL','전체']])+setRow('구성','mode',modes)+setRow('팀 수','count',[[1,'1팀'],[2,'2팀'],[3,'3팀'],[4,'4팀']])+'<div class="cg"><span class="cgl">팀당</span><input class="olyNum" type="number" min="1" max="12" placeholder="자동" '+attr('size','')+' value="'+esc(config.size??'')+'"><span class="small muted">명 · 비우면 균등 편성</span></div></div>';
  if(config.mode==='custom')h+='<div class="olyWrap">'+Array.from({length:config.count},(_,i)=>'<label>'+(i+1)+'팀 <select '+attr('type',i)+'>'+options(modes.slice(0,4),config.types[i])+'</select></label>').join('')+'</div>';
- h+='<h3>학년별 팀당 인원</h3><table class="tbl olyQt"><thead><tr><th>학년</th><th>최소</th><th>최대</th></tr></thead><tbody>'+gradeRules.map((r,i)=>'<tr><td>'+(i+1)+'학년</td><td><input class="olyNum" type="number" min="0" max="99" '+attr('min',i)+' value="'+r.min+'"></td><td><input class="olyNum" type="number" min="0" max="99" '+attr('max',i)+' value="'+(r.max??'')+'" placeholder="없음"></td></tr>').join('')+'</tbody></table><div class="olyTools">'+tool('자동 편성',attr('generate','auto'),'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>',true)+tool('경기력 위주',attr('generate','skill'),'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>')+tool('코치 명부',attr('refresh-coaches','1'),'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>')+'</div><p class="muted small" style="text-align:center">두 방식 모두 학년 인원 규칙을 지킵니다. 코치 명부는 회원 명부에서 코치 '+activeTeachers().length+'명을 다시 불러옵니다.</p>';
+ h+='<h3>학년별 팀당 인원</h3><table class="tbl olyQt"><thead><tr><th>학년</th><th>최소</th><th>최대</th></tr></thead><tbody>'+gradeRules.map((r,i)=>'<tr><td>'+(i+1)+'학년</td><td><input class="olyNum" type="number" min="0" max="99" '+attr('min',i)+' value="'+r.min+'"></td><td><input class="olyNum" type="number" min="0" max="99" '+attr('max',i)+' value="'+(r.max??'')+'" placeholder="없음"></td></tr>').join('')+'</tbody></table><div class="olyTools">'+tool('자동 편성',attr('generate','auto'),'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>',true)+tool('경기력 위주',attr('generate','skill'),'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>')+tool('코치 명부',attr('refresh-coaches','1'),'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>')+'</div><p class="muted small" style="text-align:center">두 방식 모두 학년 인원 규칙을 지키고, 팀마다 코치 2명을 함께 배정합니다. 같은 클럽 코치를 먼저, 담당 반 어린이가 많은 팀에 넣습니다. 코치 명부는 회원 명부에서 코치 '+activeTeachers().length+'명을 다시 불러옵니다.</p>';
  if(message)h+='<p class="note">'+esc(message)+'</p>';
  if(!plan&&state().coachDraft?.length){coachPlan=JSON.parse(JSON.stringify(state().coachDraft));h+='<p class="muted">저장된 팀코치 선택</p>'+coachPlan.map((_,i)=>'<section class="olyTeam"><h3>'+(i+1)+'팀</h3>'+coachSlots(i)+'</section>').join('');}
  if(plan){h+=plan.map((g,i)=>'<section class="olyTeam"><h3>'+(i+1)+'팀 · '+g.length+'명</h3><p class="muted">'+[1,2,3,4,5,6].map(n=>n+'학년 '+gradeCount(g,n)+'명').join(' / ')+'</p>'+byClub(g,p=>row(p,plan.length>1?'<select '+attr('move',p.id)+' '+attr('from',i)+'><option value="">팀 이동</option>'+plan.map((_,j)=>i===j?'':'<option value="'+j+'">'+(j+1)+'팀</option>').join('')+'</select>':''))+coachSlots(i)+'</section>').join('');
@@ -4947,7 +4975,7 @@ if(d.olyLuCell){const [ti,k,n]=d.olyLuCell.split('|'),t=luDraft.teams[Number(ti)
  if(d.olyClub){club=d.olyClub;redraw();return;}
  if(d.olyResponse){const value=state().responses[d.olyId]===d.olyResponse?'':d.olyResponse;queueOp('response',d.olyId,value);return;}
  if(d.olyRating){queueOp('rating',d.olyId,ratings()[d.olyId]==='우수'?'보통':'우수');return;}
- if(d.olyGenerate){generate(d.olyGenerate);coachPlan=plan?(state().coachDraft?.length===plan.length?JSON.parse(JSON.stringify(state().coachDraft)):assignCoaches(plan.length)):null;planKey=key();redraw();return;}
+ if(d.olyGenerate){generate(d.olyGenerate);coachPlan=plan?assignCoaches(plan):null;if(plan){const lack=coachPlan.flat().filter(x=>!x).length;message+=lack?' 배정할 수 있는 코치가 '+lack+'명 모자랍니다.':' 팀마다 코치 2명도 배정했습니다.';}planKey=key();redraw();return;}
  if(d.olySaveTeams){if(!plan||plan.some((g,i)=>!valid(g,i))||!coachesValid()){message='팀 조건을 확인해 주세요.';redraw();return;}if(await update('teams',{config,gradeRules,teams:plan.map(g=>g.map(p=>p.id)),teamCoaches:coachPlan})){message='편성 결과를 저장했습니다.';redraw();}return;}
  if(d.olyNoticeShare){shareText(olyNoticeText());return;}
  if(d.olyNoticeCopy){copyText(olyNoticeText());return;}
