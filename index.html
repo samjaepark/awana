@@ -201,6 +201,7 @@ header .back{margin-left:-12px;margin-right:-4px}
 .about .goal{font-size:16px;font-weight:700}
 .aimg{display:block;margin:6px 0 10px}.aimg img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:8px;background:#f2f4f7;min-height:30px}
 .abPh{position:relative}.abPh img{aspect-ratio:auto;min-height:120px}.abEd{position:absolute;top:8px;right:8px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer}.abEd svg{width:18px;height:18px}
+#newVer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:25;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 24px);padding:8px 6px 8px 16px;border-radius:99px;background:#16202e;color:#fff;font-size:15px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.28)}#newVer .go{min-height:36px;padding:0 14px;border:0;border-radius:99px;background:#ffd34d;color:#3d2c00;font-weight:700;cursor:pointer}#newVer .x{width:36px;height:36px;border:0;background:none;color:#cfd6e2;font-size:22px;line-height:1;cursor:pointer}body:has(#newVer) #toast{bottom:140px}@media print{#newVer{display:none!important}}
 .aimgb{display:block;width:100%;border:0;background:none;padding:0;cursor:zoom-in}
 .aed{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-top:6px}.aed .btn{min-height:36px;padding:0 10px;font-size:13px;flex:0 0 auto}
 .crop{position:relative;margin:8px 0;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -865,6 +866,29 @@ async function autoReload(){
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) autoReload(); });
 window.addEventListener('focus', autoReload);
+/* 새 버전 안내: 지금 열린 앱 파일의 날짜(document.lastModified)보다 사이트의 파일이 새것이면 알려 줌. 올릴 때 따로 고칠 번호는 없음 */
+const APP_AT = Date.parse(document.lastModified) || Date.now();
+let verChecked = 0, verSkip = 0;
+async function checkVersion(){
+  if (document.hidden || publicId() || $('#newVer') || Date.now() - verChecked < 60000) return;
+  verChecked = Date.now();
+  try {
+    const r = await fetch(location.pathname + location.search, {method:'HEAD', cache:'no-store'}), at = Date.parse(r.headers.get('last-modified') || '');
+    if (!r.ok || !at || at < APP_AT + 2000 || at <= verSkip || $('#newVer')) return;
+    const el = document.createElement('div'); el.id = 'newVer'; el.setAttribute('role', 'status');
+    el.innerHTML = '<span>새 버전이 있습니다</span><button type="button" class="go">업데이트</button><button type="button" class="x" aria-label="나중에 하기">×</button>';
+    el.querySelector('.x').onclick = () => { verSkip = at; el.remove(); };
+    el.querySelector('.go').onclick = async e => { e.target.disabled = true; e.target.textContent = '받는 중…';
+      for (let i = 0; i < 50 && savePending; i++) await new Promise(ok => setTimeout(ok, 200));   // 저장 중이면 끝날 때까지 기다림
+      try { await fetch(location.pathname + location.search, {cache:'reload'}); } catch(_){}
+      location.reload(); };
+    document.body.appendChild(el);
+  } catch(_){}
+}
+document.addEventListener('visibilitychange', checkVersion);
+window.addEventListener('focus', checkVersion);
+setInterval(checkVersion, 300000);
+setTimeout(checkVersion, 4000);
 function applyData(j){
   S.role = j.role; localStorage.setItem('awana.role', j.role);
   S.students = j.students; S.awards = j.awards; S.items = renameItems(j.items); S.stock = j.stock; S.settings = j.settings||{};

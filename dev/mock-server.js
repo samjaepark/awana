@@ -79,6 +79,6 @@ http.createServer((req, res) => {
     res.writeHead(404); return res.end();
   }
   const f = path.join(ROOT, 'index.html');
-  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Last-Modified': fs.statSync(f).mtime.toUTCString() });
   res.end(fs.readFileSync(f));
 }).listen(PORT, '127.0.0.1', () => console.log('mock on http://127.0.0.1:' + PORT));
