@@ -18,6 +18,7 @@ function Range(sh, r, c, nr, nc) {
 }
 function Sheet(name) {
   const sh = { name, rows: [] };
+  sh.getName = () => sh.name;
   sh.getLastRow = () => sh.rows.length;
   sh.getRange = (r, c, nr, nc) => typeof r === 'string' ? Range(sh, 1, 1, 0, 0) : Range(sh, r, c, nr || 1, nc || 1);
   sh.setFrozenRows = () => {};
@@ -25,8 +26,8 @@ function Sheet(name) {
 }
 const props = {};
 const ctx = {
-  SpreadsheetApp: { openById: () => ctx.SpreadsheetApp.getActiveSpreadsheet(), getActiveSpreadsheet: () => ({
-    getSheetByName: n => sheets[n] || null,
+  SpreadsheetApp: { flush() {}, openById: () => ctx.SpreadsheetApp.getActiveSpreadsheet(), getActiveSpreadsheet: () => ({
+    getSheetByName: n => sheets[n] || null, getSheets: () => Object.values(sheets),
     getId: () => 'SHEET',
     insertSheet: n => (sheets[n] = Sheet(n)) }) },
   DriveApp: (() => { const files = {}; let seq = 0;
@@ -62,7 +63,7 @@ http.createServer((req, res) => {
     let body = '';
     req.on('data', d => body += d);
     req.on('end', () => {
-      const out = ctx.doPost({ postData: { contents: body } });
+      vm.runInContext('READ_={}', ctx); const out = ctx.doPost({ postData: { contents: body } });
       res.writeHead(200, Object.assign({ 'Content-Type': 'application/json; charset=utf-8' }, cors));
       res.end(out.s);
     });
@@ -71,6 +72,7 @@ http.createServer((req, res) => {
   if (req.url.startsWith('/dev-md') && fs.existsSync(MEM_MD)) { res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end(fs.readFileSync(MEM_MD)); }
   if (req.url.startsWith('/board')) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end(fs.readFileSync(path.join(ROOT, 'dev', 'board.html'))); }
   if (req.url.startsWith('/dump')) { res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' }); return res.end(JSON.stringify(sheets, null, 1)); }
+  if (req.url.startsWith('/manifest.webmanifest')) { res.writeHead(200, { 'Content-Type': 'application/manifest+json; charset=utf-8' }); return res.end(fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'))); }
   if (req.url.startsWith('/img/')) {   // 앱 폴더의 그림 (img/ 안만)
     const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, ''), fp = path.normalize(path.join(ROOT, rel));
     if (fp.startsWith(path.join(ROOT, 'img')) && fs.existsSync(fp)) { res.writeHead(200, { 'Content-Type': fp.endsWith('.png') ? 'image/png' : 'image/jpeg' }); return res.end(fs.readFileSync(fp)); }
