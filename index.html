@@ -195,6 +195,8 @@ header .back{margin-left:-12px;margin-right:-4px}
 .about .verse .vr{font-family:'Pretendard Variable',Pretendard,sans-serif;font-size:13px;font-weight:400;color:#2f6fbf;margin-top:12px;text-align:right}
 .about .goal{font-size:16px;font-weight:700}
 .aimg{display:block;margin:6px 0 10px}.aimg img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:8px;background:#f2f4f7;min-height:30px}
+.abPh{position:relative}.abPh img{aspect-ratio:auto;min-height:120px}.abEd{position:absolute;top:8px;right:8px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer}.abEd svg{width:18px;height:18px}
+.abNew{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-height:130px;margin:6px 0 12px;border:1.5px dashed #a9b8d3;border-radius:10px;background:#f6f8fc;color:var(--navy);font:inherit;font-weight:600;cursor:pointer}.abNew svg{width:34px;height:34px}
 .aimgb{display:block;width:100%;border:0;background:none;padding:0;cursor:zoom-in}
 .aed{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-top:6px}.aed .btn{min-height:36px;padding:0 10px;font-size:13px;flex:0 0 auto}
 .crop{position:relative;margin:8px 0;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -2955,6 +2957,13 @@ const aboutFile = n => `img/about/a${String(n).padStart(2,'0')}.${n >= 18 ? 'web
 const AIMG = (n, alt, cls) => { const ov = aboutOv(n), ed = U.ed === 'about' && isAdmin();
   return `<div class="aimg ${cls||''}"><button class="aimgb" data-zoom="${n}" data-alt="${esc(alt)}" aria-label="${esc(alt)} 크게 보기"><img loading="lazy" decoding="async" ${ov?`data-aimg="${n}" src="${thumbs.get(ov.full)||''}"`:`src="${aboutFile(n)}"`} alt="${esc(alt)}" loading="lazy"></button>
     ${ed?`<div class="aed"><button class="btn sm" data-aact="swap|${n}">교체</button><button class="btn sm" data-aact="crop|${n}">자르기</button>${ov?`<button class="btn sm" data-aact="reset|${n}">원래대로</button>`:''}</div>`:''}</div>`; };
+/* 개요의 단체 사진. 아이들 얼굴이 나오므로 공개 파일이 아니라 로그인해야 보이는 사진 폴더에만 둠 */
+const ABOUT_PHOTO = 37;
+const aboutPhoto = () => { const ov = aboutOv(ABOUT_PHOTO), adm = isAdmin(), act = `data-aact="swap|${ABOUT_PHOTO}"`;
+  if (!ov) return adm ? `<button class="abNew" type="button" ${act}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.500" cy="10" r="1.500"/><path d="M4 18l5.500-5 3.500 3 3-2.500 4.500 4"/></svg>사진 넣기</button>` : '';
+  return `<div class="aimg wide abPh"><button class="aimgb" data-zoom="${ABOUT_PHOTO}" data-alt="어와나 단체 사진" aria-label="어와나 단체 사진 크게 보기"><img data-aimg="${ABOUT_PHOTO}" src="${thumbs.get(ov.full)||''}" alt="어와나 단체 사진"></button>
+    ${adm ? `<button class="abEd" type="button" ${act} aria-label="사진 바꾸기" title="사진 바꾸기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.500 3.500a2.100 2.100 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>` : ''}
+    ${U.ed === 'about' && adm ? `<div class="aed"><button class="btn sm" ${act}>교체</button><button class="btn sm" data-aact="crop|${ABOUT_PHOTO}">자르기</button><button class="btn sm" data-aact="reset|${ABOUT_PHOTO}">사진 빼기</button></div>` : ''}</div>`; };
 const NUMC = ['#9aae3c','#7f9cc0','#e8b53f','#e08a22','#cf6e62','#9a9a9a'];
 const numCards = list => `<ol class="ncards">${list.map((t,i) => `<li><span class="nc" style="background:${NUMC[i%6]}">${String(i+1).padStart(2,'0')}</span><p>${esc(t)}</p></li>`).join('')}</ol>`;
 /* 영어 문장을 한글 문장과 같은 길이(처음과 끝)로 맞춤 */
@@ -3065,6 +3074,7 @@ function viewAbout(){
     ${U.ed==='about'&&isAdmin()?'<p class="note" style="margin-top:8px">그림 수정 중입니다. 그림 아래 [교체]는 새 그림을 골라 자른 뒤 바꾸고, [자르기]는 지금 그림을 자릅니다. [원래대로]는 처음 그림으로 돌립니다. 다 했으면 위의 [완료]를 누르세요.</p>':''}</section>
 
   ${ab==='ab1' ? `<section class="p about" id="ab1"><h2>어와나 개요</h2>
+    ${aboutPhoto()}
     <h3>어와나 주제성구</h3>
     <div class="verse"><p class="vk">어와나 AWANA</p><p class="vq"><span>“</span><span class="qt">부끄러울 것이 없는 인정된 일꾼</span><span>”</span></p><p class="ve">Approved Workmen Are Not Ashamed</p><p class="vb">너는 진리의 말씀을 옳게 분별하며 <em>부끄러울 것이 없는 일꾼으로 인정된 자로</em> 자신을 하나님 앞에 드리기를 힘쓰라</p><p class="vr">디모데후서 2장 15절</p></div>
     <h3>어와나의 목표</h3><p class="goal">구원, 훈련</p>
@@ -3255,9 +3265,9 @@ async function aboutImgAct(act, n){
     f.click(); return;
   }
   if (act === 'reset'){
-    if (!confirm('처음 넣은 그림으로 되돌릴까요?')) return;
+    if (!confirm(n === ABOUT_PHOTO ? '이 사진을 뺄까요?' : '처음 넣은 그림으로 되돌릴까요?')) return;
     const map = Object.assign({}, S.settings.aboutImg || {}), old = map[n]; delete map[n];
-    try { await save('setting', {key:'aboutImg', value:map}); S.settings.aboutImg = map; if (old) save('photoDel', {id:old.id}).catch(() => {}); toast('처음 그림으로 되돌렸습니다'); render(true); } catch(_){}
+    try { await save('setting', {key:'aboutImg', value:map}); S.settings.aboutImg = map; if (old) save('photoDel', {id:old.id}).catch(() => {}); toast(n === ABOUT_PHOTO ? '사진을 뺐습니다' : '처음 그림으로 되돌렸습니다'); render(true); } catch(_){}
   }
 }
 
