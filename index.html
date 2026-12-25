@@ -4388,12 +4388,11 @@ function grandTable(people,coaches,records,data){
 }
 globalThis.olyJl=l=>'<span class="jl" aria-label="'+l+'">'+Array.from(String(l).replace(/\s/g,'')).map(c=>'<span aria-hidden="true">'+c+'</span>').join('')+'</span>';
 function feeTable(people,records,data){
- const won=n=>(Number(n)||0).toLocaleString('ko-KR');
  const f=list=>{const t={n:list.length,done:0,due:0,paid:0};list.forEach(p=>{const r=OlyFee.record(records[p.id]);t.due+=OlyFee.expected(r,data);t.paid+=r.paid;if(OlyFee.status(r,data)==='완납')t.done++;});return t;};
- const sp=f(people.filter(p=>p.club==='SP')),tt=f(people.filter(p=>p.club==='TT')),all=f(people);let cum=0;
- const row=(l,t,g)=>{if(!g)cum+=t.paid;return '<tr'+(g?' class="olyGrandTotal"':'')+'><th scope="row">'+globalThis.olyJl(l)+'</th><td>'+t.n+'</td><td>'+t.done+'</td><td>'+(t.n-t.done)+'</td><td>'+won(t.due)+'</td><td>'+won(t.paid)+'</td><td>'+won(g?all.paid:cum)+'</td></tr>';};
+ const sp=f(people.filter(p=>p.club==='SP')),tt=f(people.filter(p=>p.club==='TT')),all=f(people),k=v=>(v/1000).toLocaleString('ko-KR',{maximumFractionDigits:3});let cum=0;
+ const row=(l,t,g)=>{if(!g)cum+=t.paid;return '<tr'+(g?' class="olyGrandTotal"':'')+'><th scope="row">'+globalThis.olyJl(l)+'</th><td>'+t.n+'</td><td>'+t.done+'</td><td>'+(t.n-t.done)+'</td><td>'+k(t.due)+'</td><td>'+k(t.paid)+'</td><td>'+k(g?all.paid:cum)+'</td></tr>';};
  return '<h3>회비 합계</h3><div class="olyStatusScroll"><table class="tbl olySum"><thead><tr>'+['구분','대상','완납','미납','예정액','입금액','누계'].map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+
-  row('스팍스',sp)+row('티엔티',tt)+'</tbody><tfoot>'+row('총 합계',all,true)+'</tfoot></table></div><p class="small muted" style="margin:2px 0 0;text-align:right">금액 단위: 원</p>';
+  row('스팍스',sp)+row('티엔티',tt)+'</tbody><tfoot>'+row('총 합계',all,true)+'</tfoot></table></div><p class="small muted" style="margin:2px 0 0;text-align:right">금액 단위: 천원</p>';
 }
 function summaryBody(opts){
  const data=Object.assign({},OlyFee.defaults,opts.data||{}),records=opts.records||{},people=opts.people||[],coaches=opts.coaches||[];
