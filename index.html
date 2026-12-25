@@ -843,7 +843,8 @@ async function save(action, body){
 /* 빠른 시작: 지난번에 받은 기록을 이 휴대폰에 보관해 두었다가 앱을 열면 먼저 보여 주고, 그사이 최신 기록을 받아 바꿉니다. */
 const CACHE_KEY = () => 'awana.cache|' + API;
 function readCache(){ try { return JSON.parse(localStorage.getItem(CACHE_KEY()) || 'null'); } catch(e){ return null; } }
-function writeCache(j){ try { localStorage.setItem(CACHE_KEY(), JSON.stringify(j)); } catch(e){ try { localStorage.removeItem(CACHE_KEY()); } catch(_){} } }
+let lastRaw = '';
+function writeCache(j){ lastRaw = JSON.stringify(j); try { localStorage.setItem(CACHE_KEY(), lastRaw); } catch(e){ try { localStorage.removeItem(CACHE_KEY()); } catch(_){} } }
 function clearCache(){ Object.keys(localStorage).filter(k => k.startsWith('awana.cache|')).forEach(k => localStorage.removeItem(k)); }
 async function loadAll(){
   const seq = saveSeq, j = await api('load');
@@ -851,19 +852,24 @@ async function loadAll(){
   writeCache(j); lastLoad = Date.now();
   applyData(j); render(S.fromCache); S.fromCache = false;
 }
-/* 자동 새로고침: 다른 앱에 갔다가 돌아오면(30초 이상 지났을 때) 서버의 최신 기록을 조용히 다시 받습니다.
-   입력 중이거나 창이 열려 있으면 건너뜁니다. 보던 자리는 그대로 둡니다. */
-let lastLoad = 0, autoBusy = false;
-async function autoReload(){
-  if (document.hidden || autoBusy || !S.loaded || savePending || Date.now() - lastLoad < 30000) return;
-  const a = document.activeElement;
-  if ($('#ov') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
+/* 자동 새로고침: 다른 앱에 갔다가 돌아오거나(30초 이상) 다른 탭으로 옮기면(10초 이상 지났을 때) 서버의 최신 기록을 조용히 다시 받습니다.
+   입력·수정 중이거나 창이 열려 있으면 건너뜁니다. 바뀐 것이 없으면 화면을 다시 그리지 않고, 보던 자리와 펼친 칸은 그대로 둡니다. */
+let lastLoad = 0, autoBusy = false, inputAt = 0;
+document.addEventListener('input', () => { inputAt = Date.now(); }, true);
+const isTyping = () => { const a = document.activeElement; return !!($('#ov') || U.ed || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))); };
+async function autoReload(min){
+  if (document.hidden || autoBusy || !S.loaded || publicId() || savePending || Date.now() - lastLoad < (typeof min === 'number' ? min : 30000) || isTyping()) return;
   autoBusy = true;
-  try { const seq = saveSeq, j = await api('load');
-    if (seq !== saveSeq || savePending || $('#ov')) return;
-    writeCache(j); lastLoad = Date.now(); applyData(j); render(true);
+  try { const seq = saveSeq, t0 = Date.now(), j = await api('load');
+    if (seq !== saveSeq || savePending || isTyping() || inputAt > t0 || publicId()) return;
+    lastLoad = Date.now();
+    if (JSON.stringify(j) === lastRaw) return;
+    writeCache(j); applyData(j);
+    const open = [...document.querySelectorAll('#view details')].map(d => d.open); render(true);
+    const now = [...document.querySelectorAll('#view details')]; if (now.length === open.length) now.forEach((d, i) => { if (d.open !== open[i]) d.open = open[i]; });
   } catch(e){} finally { autoBusy = false; }
 }
+window.addEventListener('hashchange', () => setTimeout(autoReload, 50, 10000));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) autoReload(); });
 window.addEventListener('focus', autoReload);
 /* 새 버전 안내: 지금 열린 앱 파일의 날짜(document.lastModified)보다 사이트의 파일이 새것이면 알려 줌. 올릴 때 따로 고칠 번호는 없음 */
@@ -3957,7 +3963,7 @@ $('#btnShare').onclick = async () => {
   if (navigator.share){ try { await navigator.share({title:'어와나 클럽', text:'어와나 클럽 앱', url}); return; } catch(e){ if (e.name === 'AbortError') return; } }
   copyText('어와나 클럽 앱\n' + url, '공유 창을 열 수 없어 주소를 복사했습니다. 카톡에 붙여 넣으세요');
 };
-$('#btnReload').onclick = async () => { busy(1); try { await loadAll(); toast('새로 불러왔습니다'); } catch(e){ toast(e.message); } finally { busy(-1); } };
+$('#btnReload').onclick = async () => { busy(1); try { await loadAll(); toast('새로 불러왔습니다'); verChecked = 0; checkVersion(); } catch(e){ toast(e.message); } finally { busy(-1); } };
 
 $('#view').addEventListener('click', async e => {
   const rg = e.target.closest('[data-rgo]'); if (rg) U.rDate = rg.dataset.rgo;
