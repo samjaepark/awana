@@ -555,6 +555,7 @@ nav a{position:relative}
 .embeddedGame summary::after{content:'';flex:0 0 9px;height:9px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(45deg) translate(-3px,-3px)}
 .embeddedGame[open] summary{background:#f6f8fc;border-bottom:1px solid var(--line)}.embeddedGame[open] summary::after{transform:rotate(225deg) translate(-3px,-3px)}
 .ruleNumber{flex:0 0 24px;height:24px;display:grid;place-items:center;border-radius:50%;background:var(--navy);color:#fff;font-size:13px;font-weight:700}
+.embeddedGame>summary>span{flex:1;min-width:0;white-space:nowrap;font-size:14px;letter-spacing:-.3px}.embeddedGame>summary>span p.muted{display:inline;margin:0 0 0 4px;font-size:.8em;font-weight:400!important}.embeddedGame>summary>span p.muted:not(:empty)::before{content:'('}.embeddedGame>summary>span p.muted:not(:empty)::after{content:')'}
 .ruleBody{padding:6px 14px 12px;font-size:15px}
 .ruleIntro{display:grid;grid-template-columns:1fr;gap:8px}
 .ruleFacts div{padding:6px 0;border-bottom:1px solid var(--line)}.ruleFacts div:last-child{border-bottom:0}.ruleFacts b{display:block;font-size:13px;font-weight:600;color:var(--sub)}.ruleFacts span{display:block}
@@ -1102,7 +1103,7 @@ function viewTeachers(){
     const rows = [...CLASSES, ''].map(c => { const l = inK.filter(t => (t.cls||'') === c || (!c && !CLASSES.includes(t.cls))).sort(byName);
       return l.map((t, i) => { const pn = pendingOf(t).length;
         return `<tr>${i || !showCls ? '' : `<td class="k" rowspan="${l.length}">${c ? `<i class="cdot2" style="background:${CLS_DOT[c]}" role="img" aria-label="${c}반" title="${c}반"></i>` : '<span class="small muted">미정</span>'}</td>`}<td class="n"><a href="#student/${t.id}">${esc(t.name)}</a></td><td>${doneCount(t.id,'MEM',memCells('K'))}<small>/${nK}</small></td><td>${doneCount(t.id,'MEM',memCells('E'))}<small>/${nE}</small></td><td>${memDone(t.id).length ? `<button class="cbtn csm give" data-tverse="${t.id}" aria-label="${esc(t.name)} 암송한 말씀 보기" title="암송한 말씀 보기" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v18H6.5A2.5 2.5 0 0 0 4 22.5z"/><path d="M4 20V4.5M9 7h7"/></svg></button>` : '<span class="muted">·</span>'}</td><td><button class="cbtn give vmb" data-tmem="${t.id}" aria-label="${esc(t.name)} 말씀 암송 기록" title="말씀 암송 기록"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h6a3 3 0 0 1 3 3v12a2.5 2.5 0 0 0-2.5-2.5H3z"/><path d="M21 5h-6a3 3 0 0 0-3 3v12a2.5 2.5 0 0 1 2.5-2.5H21z"/></svg></button></td></tr>`; }).join(''); }).join('');
-    return `<section class="p"><h2>${nm === '스팍스' ? clubOnly('SP') : nm === '티엔티' ? clubOnly('TT') : nm+' '}<span class="muted">${inK.length}명</span></h2><table class="tct"><tr>${showCls ? '<th style="width:12%">반</th>' : ''}<th>이름</th><th style="width:19%">한글</th><th style="width:19%">영어</th><th style="width:13%">말씀</th><th style="width:15%">암송</th></tr>${rows}</table></section>`; }).join('')}
+    return `<section class="p"><h2>${nm === '스팍스' ? clubOnly('SP') : nm === '티엔티' ? clubOnly('TT') : k === 'ETC' ? `<span role="img" aria-label="커맨더 외 코치" title="커맨더 외 코치">${COACH}</span>` : nm+' '}<span class="muted">${inK.length}명</span></h2><table class="tct"><tr>${showCls ? '<th style="width:12%">반</th>' : ''}<th>이름</th><th style="width:19%">한글</th><th style="width:19%">영어</th><th style="width:13%">말씀</th><th style="width:15%">암송</th></tr>${rows}</table></section>`; }).join('')}
   ${isAdmin() && gone.length ? `<section class="p"><h3 style="margin-top:0">${COACH}쉬는 코치 ${gone.length}명</h3>${gone.map(s => `<a class="row" href="#student/${s.id}" style="color:inherit">${esc(s.name)}</a>`).join('')}</section>`:''}`;
 }
 function memDone(sid){ return [...memCells('K'), ...memCells('E')].filter(c => getRec(sid,'MEM',c)); }
@@ -2374,7 +2375,7 @@ const STK_ICO = {pin:'<circle cx="12" cy="9" r="5.500"/><path d="M8.500 13.500L7
 const stockTabs = cur => `<div class="stkTabs" role="navigation" aria-label="물품 구분">${[['items','물품 재고','items'],['sp','스팍스','items/sp'],['tt','티엔티','items/tt'],['pin','암송핀','items/pin'],['etc','교사·기타','items/etc'],['tee','티 주문','tee'],['workbook','워크북 주문','workbook']].map(([k,n,h]) => `<a href="#${h}" class="stkTab${k===cur?' on':''}"${k===cur?' aria-current="page"':''}>${k === 'sp' ? VEST : k === 'tt' ? POLO : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${STK_ICO[k] || ICO[k]}</svg>`}${n}</a>`).join('')}</div>`;
 function viewMenu(){
   const t = [['olympic','올림픽'],['qa','Q&A'],['prayer','기도'],['meet','공지'],['students','등록'],['teachers','코치 암송'],['photos','사진첩'],['docs','자료실'],['items','물품 · 주문'],['records','기록'],['print','출력'],['settings','설정']];
-  return `<div class="menu">${t.map(([k,n]) => `<a href="#${k}"><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>${n}</a>`).join('')}</div>`;
+  return `<div class="menu">${t.map(([k,n]) => `<a href="#${k}"><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="1.08" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>${n}</a>`).join('')}</div>`;
 }
 
 /* ===== 15-6. 말씀 암송 보기 (본문은 관리자가 설정에서 MD 파일로 불러와 시트에 저장) ===== */
@@ -3836,6 +3837,7 @@ function render(keepScroll){
   if (p === 'photos') fillThumbs();
   if (p === 'about') fillAbout();
   if (['items','board','tee','workbook'].includes(p)) fillItemPics();
+  if (p === 'rules') document.querySelectorAll('.embeddedGame>summary>span').forEach(s => { for (let z = 14; z > 10.5 && s.scrollWidth > s.clientWidth; z -= .5) s.style.fontSize = (z-.5)+'px'; });   // 긴 제목도 한 줄에
   const canEd = isAdmin() && EDIT_PANEL[p] && !(p === 'verse' && arg);
   { const mode = canEd ? (U.ed === p ? '완료' : '수정') : (['meet','student'].includes(p) ? '수정' : '설정');
     if ($('#btnSet').dataset.mode !== mode){ $('#btnSet').dataset.mode = mode; $('#btnSet').innerHTML = HICO[mode]; $('#btnSet').setAttribute('aria-label', mode); $('#btnSet').title = mode; } }
