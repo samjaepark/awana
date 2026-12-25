@@ -459,7 +459,7 @@ nav a{position:relative}
 .tbl tr>td,.tct tr>td{font-size:15px;height:40px;padding-top:3px;padding-bottom:3px;line-height:1.3}
 .tbl.sumc tbody tr:not(.tot)>td{height:28px;padding-top:2px;padding-bottom:2px;line-height:1.25}
 .wpt{table-layout:fixed;width:100%}.wpt.tbl tr>th{font-size:13px;text-align:center}.wpt.tbl tr>td{height:36px;padding:4px 6px;vertical-align:middle}.wpt.tbl .wpg>td{height:30px;padding:0 8px;text-align:left;font-size:13px;background:#fdeeee}.wpt.tbl .wpg-TT>td{background:#eaf5ee}
-.wpt.tbl .wpn{text-align:left;white-space:nowrap;font-weight:600}.wpn .cdot2{margin-right:5px}.wpt.tbl .wpl{text-align:left}.wpt.tbl .wps{text-align:center;font-weight:700}.wpi{display:flex;align-items:center;gap:7px;min-height:28px;font-size:14px;line-height:1.3}.wpi .wpt1{flex:1;min-width:0}.wpi>b{color:var(--navy)}.wpp{flex:0 0 28px;height:26px;display:flex;align-items:center;justify-content:center;overflow:hidden}.wpp img,.wpp svg{width:auto;height:auto;max-width:28px;max-height:26px;object-fit:contain}.wpp svg.gem{width:22px;height:19px}
+.wpt.tbl .wpn{text-align:left;white-space:nowrap;font-weight:600}.wpn .cdot2{margin-right:5px}.wpt.tbl .wpl{text-align:left}.wpt.tbl .wps{text-align:center;font-weight:700}.wpi{display:flex;align-items:center;gap:7px;min-height:28px;font-size:14px;line-height:1.3}.wpi .wpt1{flex:1;min-width:0}.wpi>b{color:var(--navy)}.wpt.wpq tr>td{text-align:center;font-size:14px}.wpt.tbl.wpq .wps{font-size:16px;color:var(--navy);background:#fff6d6}.wpp{flex:0 0 28px;height:26px;display:flex;align-items:center;justify-content:center;overflow:hidden}.wpp img,.wpp svg{width:auto;height:auto;max-width:28px;max-height:26px;object-fit:contain}.wpp svg.gem{width:22px;height:19px}
 .tbl td .small,.tbl td small,.tct td small{font-size:11px}
 .tbl tr.gtot th{height:54px;font-size:16px;letter-spacing:-.4px;padding:6px 1px}.tbl tr.gtot th.big5{font-size:13px}.tbl tr.gtot th:first-child{font-size:15px}
 .tbl tr.gsub th,.tbl tr.gsec td,.needt tr.pinlgr td{height:34px;font-size:13px}
@@ -1337,7 +1337,7 @@ function hadDlg(){
 function heat(n, of){ const f = of ? n/of : 0; return f===0?'h0':f<.34?'h1':f<.67?'h2':f<1?'h3':'h4'; }
 function viewBoard(){
   if (!U.bCls) U.bCls = U.cls;
-  return rsvpTotal(rsvpDate()) + `<section class="p"><h2>받아야 할 물품 <span class="muted">· 주간</span></h2>
+  return rsvpTotal(rsvpDate()) + `<section class="p"><h2>시상 물품 <span class="muted">· 주간</span></h2>
     <label class="fld" style="margin-top:0"><span>주일 날짜 (그 주에 달성한 것만 보입니다)</span><input type="date" id="awWeek" value="${U.awWeek || lastSunday()}"></label>
     <p class="muted small" style="margin:0">그 주에 출석·암송·핸드북 칸이 채워져 달성한 보석·뺏지·핀입니다. 이미 지급한 것은 흐리게 보입니다.</p>
     ${weekPeople()}</section>
@@ -1350,7 +1350,7 @@ function viewBoard(){
   ${coachAttStats()}`;
 }
 
-/* 현황판: 받아야 할 물품 표 (스팍스·티엔티) */
+/* 현황판: 시상 물품 표 (스팍스·티엔티) */
 const AW_COLS = {SP:[['entry','입단 뺏지'],['rank','승급 표식'],['review','복습'],['workbook','워크북'],['pin','암송핀']],
                  TT:[['entry','Start Zone'],['silver','Silver'],['gold','Gold'],['seal','완성씰'],['complete','완성 표식'],['pin','암송핀']]};
 /* 시상품 색 (한국어와나 쇼핑몰 상품 기준): 스팍스는 세 책 모두 같은 빨강·초록 보석, 티엔티는 책마다 색이 다른 성취씰 */
@@ -1635,20 +1635,27 @@ const WP_TYPES = ['entry','rank','gem_red','gem_green','gem_tt','wing','board','
 function wpItems(s, given){   // [{id, nm, q}] 같은 물품은 합쳐서
   const m = new Map();
   weekTargets(s).filter(t => !given.has(t.key) && WP_TYPES.includes(t.type)).sort((a,b) => WP_TYPES.indexOf(a.type) - WP_TYPES.indexOf(b.type)).forEach(t => {
-    const [id, q] = itemOfTarget(t), pin = t.type === 'pin', nm = pin ? '핀 ' + t.detail.replace(/^(한글|영어) (\d+)\. /, '$1 $2 · ') : itemName(id) || awardCfg(t.type).name, k = pin ? t.key : id || nm, o = m.get(k) || {id, nm, q:0};
+    const [id, q] = itemOfTarget(t), pin = t.type === 'pin', nm = pin ? '핀 ' + t.detail.replace(/^(한글|영어) (\d+)\. /, '$1 $2 · ') : itemName(id) || awardCfg(t.type).name, k = pin ? t.key : id || nm, o = m.get(k) || {id, nm, q:0, ty:t.type};
     o.q += q; m.set(k, o); });
   return [...m.values()];
 }
 function weekPeople(){
   const given = givenKeys(), clubs = ['SP','TT'].map(c => [c, ALL_CLS.filter(k => k.startsWith(c+'-')).flatMap(clsStudents).map(s => [s, wpItems(s, given)]).filter(x => x[1].length)]).filter(x => x[1].length);
-  const all = clubs.flatMap(x => x[1]), sum = l => l.reduce((n,o) => n + o.q, 0), head = `<h3 style="margin:14px 0 6px">받을 사람 명단 <span class="muted small">${all.length}명</span></h3>`;
+  const all = clubs.flatMap(x => x[1]), sum = l => l.reduce((n,o) => n + o.q, 0), head = `<h3 style="margin:14px 0 6px">시상 명단 <span class="muted small">${all.length}명</span></h3>`;
   if (!all.length) return head + '<p class="muted small" style="margin:0">이 주에 물품을 받을 사람이 없습니다.</p>';
   const pinOf = Object.fromEntries(Object.entries(S.settings.pinItems||{}).map(([c, id]) => [id, c.slice(1)]));
-  const line = o => `<div class="wpi"><span class="wpp">${o.id ? (c => itemPic(c.i, c.pc))(itemCell(S.items.find(i => i.id === o.id) || {id:o.id, name:itemName(o.id)}, pinOf[o.id])) : ''}</span><span class="wpt1">${esc(o.nm)}</span><b>${o.q}</b></div>`;
+  const pic = o => `<span class="wpp">${o.id ? (c => itemPic(c.i, c.pc))(itemCell(S.items.find(i => i.id === o.id) || {id:o.id, name:itemName(o.id)}, pinOf[o.id])) : ''}</span>`, line = o => `<div class="wpi">${pic(o)}<span class="wpt1">${esc(o.nm)}</span><b>${o.q}</b></div>`;
+  /* 물품별 수량: 받을 사람 모두의 것을 물품마다 더함 */
+  const tot = new Map(); all.flatMap(x => x[1]).forEach(o => { const k = o.nm, x = tot.get(k) || {...o, q:0, n:0}; x.q += o.q; x.n++; tot.set(k, x); });
+  const goods = [...tot.values()].sort((a,b) => WP_TYPES.indexOf(a.ty) - WP_TYPES.indexOf(b.ty) || a.nm.localeCompare(b.nm, 'ko', {numeric:true}));
   return head + `<table class="tbl wpt"><colgroup><col style="width:27%"><col><col style="width:13%"></colgroup><thead><tr class="fhd"><th>이름</th><th>받을 물품</th><th>개수</th></tr></thead><tbody>
     ${clubs.map(([c, l]) => `<tr class="wpg wpg-${c}"><td colspan="3">${clubIc(c)}<b>${CLUBS[c]}</b> ${l.length}명</td></tr>` + l.map(([s, t]) => `<tr><td class="wpn"><a class="nmk" href="#student/${s.id}">${clsDot(s)}${esc(s.name)}</a></td><td class="wpl">${t.map(line).join('')}</td><td class="wps">${sum(t)}</td></tr>`).join('')).join('')}
     <tr class="tot"><th colspan="2">합계 ${all.length}명</th><th>${sum(all.flatMap(x => x[1]))}</th></tr></tbody></table>
-    <p class="muted small" style="margin:6px 0 0">아직 지급하지 않은 물품만 나옵니다. 이름을 누르면 학생 카드로 갑니다.</p>`;
+    <p class="muted small" style="margin:6px 0 0">아직 지급하지 않은 물품만 나옵니다. 이름을 누르면 학생 카드로 갑니다.</p>
+    <h3 style="margin:18px 0 6px">물품별 준비 수량 <span class="muted small">${goods.length}가지</span></h3>
+    <table class="tbl wpt wpq"><colgroup><col><col style="width:20%"><col style="width:20%"></colgroup><thead><tr class="fhd"><th>물품</th><th>받을 사람</th><th>수량</th></tr></thead><tbody>
+    ${goods.map(o => `<tr><td class="wpl"><div class="wpi">${pic(o)}<span class="wpt1">${esc(o.nm)}</span></div></td><td>${o.n}명</td><td class="wps">${o.q}</td></tr>`).join('')}
+    <tr class="tot"><th colspan="2">합계 ${goods.length}가지</th><th>${sum(goods)}</th></tr></tbody></table>`;
 }
 function awDetail(sid, type){
   const st = stu(sid), given = givenKeys(), l = weekTargets(st).filter(t => t.type === type);
