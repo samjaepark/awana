@@ -1729,10 +1729,10 @@ function recUnits(root){
     const h2 = sec.querySelector('h2').innerHTML, blocks = [], lists = [];
     sec.querySelectorAll('table').forEach(t => { const hd = t.previousElementSibling && t.previousElementSibling.matches('.semh') ? t.previousElementSibling : t.parentElement.previousElementSibling && t.parentElement.matches('.scroll') ? t.parentElement.previousElementSibling : null;
       t.querySelectorAll('a').forEach(a => a.replaceWith(...a.childNodes));
-      const rows = [...t.rows].slice(1).map(r => r.outerHTML), head = t.rows[0].outerHTML, L = lists[lists.length-1];
-      if (hd && hd.matches('.semh') && rows.length <= 20) blocks.push(`<div class="recBlk">${hd.outerHTML}${t.outerHTML}</div>`);
+      const rows = [...t.rows].slice(1).map(r => r.outerHTML), head = t.rows[0].outerHTML, L = lists[lists.length-1], coach = !!hd && /^\s*코치/.test(hd.textContent);   // 코치 명단은 인원과 상관없이 두 줄로
+      if (hd && hd.matches('.semh') && !coach && rows.length <= 20) blocks.push(`<div class="recBlk">${hd.outerHTML}${t.outerHTML}</div>`);
       else if (!hd && L && L.head === head) L.rows.push(...rows);
-      else lists.push({sub:hd ? hd.innerHTML : '', head, rows}); });
+      else lists.push({sub:hd ? hd.innerHTML : '', head, rows, coach}); });
     const out = blocks.length ? [{h:h2}] : [];
     for (let i = 0; i < blocks.length; i += 2) out.push({pair:blocks.slice(i, i+2)});
     lists.forEach(l => out.push({h:l.sub || h2}, l));
@@ -1775,7 +1775,7 @@ function recPrint(w){
 /* 기록 탭 위쪽 출력: 고른 기간의 누계(개인별·반별 점수·코치·암송핀 도전자) */
 function recPrintYear(){
   const d = document.createElement('div'); document.querySelectorAll('#view .recY').forEach(x => d.append(x.cloneNode(true)));
-  const u = recUnits(d), ci = u.findIndex(x => x.sub), co = ci > 0 ? u.splice(ci-1, 2) : [], rc = recYear.rc || [];   // 코치 명단은 반별 점수 뒤로
+  const u = recUnits(d), ci = u.findIndex(x => x.coach), co = ci > 0 ? u.splice(ci-1, 2) : [], rc = recYear.rc || [];   // 코치 명단은 반별 점수 뒤로
   u.push(...co, {h:`암송핀 도전자 <span class="muted">${rc.length}건</span>`}, {cls:'raR', head:'<tr class="fhd"><th>이름</th><th>반</th><th>구절</th><th>날짜</th></tr>',
     rows:rc.map(r => `<tr><td>${recDot(isTC(r.s) ? '' : clsKey(r.s))}${esc(r.s.name)}</td><td>${isTC(r.s) ? '코치' : recCls(clsKey(r.s))}</td><td>${esc(r.v)}</td><td>${md(r.d)}</td></tr>`)});
   return recSheets('어와나 기록', `${esc(recPeriod().label)} · ${mdw(today())} 출력`, u);
