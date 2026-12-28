@@ -961,13 +961,38 @@ const clubOnly = c => `<span role="img" aria-label="${CLUBS[c]}" title="${CLUBS[
 const clsHead = k => { const [c, x] = k.split('-'); return CLUBS[c] ? `${clubOnly(c)}<span class="t-${x}">${esc(x)}반</span>` : clsLabel(k); };
 const clsLabel = k => { const x = k.split('-')[1]; return k.startsWith('TC') ? '코치' : `<span class="t-${x}">${esc(clsName(k))}</span>`; };
 
+/* ===== 8-9. 핸드북 활동 = 출석 =====
+   학생 카드의 단복·워크북 지참·통과한 칸이 그날 하나라도 있으면 온 것으로 봅니다. 코치가 [불출석]으로 둔 날은 불출석이 우선입니다. */
+let _act = null;
+function actSet(){
+  if (_act) return _act;
+  _act = new Set([...S.uniform, ...S.carry]);
+  S.rec.forEach((d,k) => { if (d) _act.add(k.split('|')[0]+'|'+d); });
+  return _act;
+}
+const cameOn = (sid, date) => { const m = S.att.get(sid+'|'+date) || ''; return m === '○' || (!m && actSet().has(sid+'|'+date)); };
+/* 칸 기록은 평일에 넣기도 하므로, 주일이나 모임이 있는 날의 기록만 출석으로 남깁니다 */
+const isClubDay = date => new Date(date+'T00:00').getDay() === 0 || S.meetings.some(m => m.date === date);
+const autoAtt = new Set();   // 활동 때문에 저절로 켠 출석 (활동을 모두 지우면 같이 끔)
+function syncAtt(sid, date, on){
+  if (!date) return;
+  const k = sid+'|'+date, cur = S.att.get(k) || ''; _act = null;
+  let mark = null;
+  if (on && cur !== '○'){ mark = '○'; autoAtt.add(k); }
+  else if (!on && cur === '○' && autoAtt.has(k) && !actSet().has(k)){ mark = ''; autoAtt.delete(k); }
+  if (mark === null) return;
+  mark ? S.att.set(k, mark) : S.att.delete(k);
+  save('att', {items:[{sid, date, mark}]}).catch(()=>{});
+}
+
 /* ===== 9. 칸 기록 ===== */
 function setRec(sid, b, c, date, silent){
   const before = new Set(pendingOf(stu(sid)).map(t => t.key));
   const k = sid+'|'+b+'|'+c, old = S.rec.get(k)||'';
   if (date) S.rec.set(k, date); else S.rec.delete(k);
-  render(true);
   save('rec', {items:[{sid, book:b, cell:c, date}]}).catch(()=>{});
+  if (!isTC(stu(sid))){ if (old && old !== date) syncAtt(sid, old, false); if (date && isClubDay(date)) syncAtt(sid, date, true); }
+  render(true);
   const fresh = pendingOf(stu(sid)).filter(t => !before.has(t.key));
   const st = stu(sid);
   if (fresh.length) toast(`${st.name}: ${fresh.map(t => awardCfg(t.type).name).join(', ')} 지급 대상`);
@@ -1038,7 +1063,7 @@ function viewToday(){
 /* ===== 11. 화면: 출석 ===== */
 const MARKS = ['○','X','휴','△'];
 function setAtt(items){
-  items.forEach(it => { const k = it.sid+'|'+it.date; if (it.mark) S.att.set(k, it.mark); else S.att.delete(k); });
+  items.forEach(it => { const k = it.sid+'|'+it.date; autoAtt.delete(k); if (it.mark) S.att.set(k, it.mark); else S.att.delete(k); });
   render(true);
   save('att', {items}).catch(()=>{});
 }
@@ -1053,7 +1078,7 @@ function attCard(st){
     ${rv?`<div class="small" style="color:${rv.status==='불참'?'var(--red)':'var(--green)'}">미리 회신: ${rv.status}${rv.reason?' ('+esc(rv.reason)+')':''}</div>`:''}
     <div class="atts">${ab('y', m==='○', `data-m="○" data-att="${st.id}"`, '출석', '<path d="M5 12l5 5 9-10"/>')}${ab('n', m==='X', `data-m="X" data-att="${st.id}"`, '불출석', '<path d="M6 6l12 12M18 6L6 18"/>')}${ab('u', uni, `data-uni="${st.id}"`, '단복', '<path d="M8 4L3 7l2 5 2-1v9h10v-9l2 1 2-5-5-3c-1 1.600-2.300 2.500-4 2.500S9 5.600 8 4z"/>')}${ab('w', car, `data-carry="${st.id}"`, '워크북 지참', '<path d="M5 5.500A2.500 2.500 0 0 1 7.500 3H19v18H7.500A2.500 2.500 0 0 1 5 18.500zM5 18.500A2.500 2.500 0 0 1 7.500 16H19"/>')}</div>
     ${m==='휴'||m==='△'?`<p class="small" style="margin:8px 0 0;text-align:center">이날은 <b>${m==='휴'?'휴강':'연락 후 결석(△)'}</b>으로 기록되어 있습니다. 출석이나 불출석을 누르면 바뀝니다.</p>`:''}
-    <p class="muted small" style="margin:8px 0 0">같은 표시를 다시 누르면 지워집니다. [워크북 지참]을 누르면 출석도 함께 표시되고, [불출석]을 누르면 단복·워크북 지참이 꺼집니다. 출석·단복·지참은 각각 팀 점수 ${gameCfg().att}·${gameCfg().uniform}·${gameCfg().carry}점입니다.</p>
+    <p class="muted small" style="margin:8px 0 0">같은 표시를 다시 누르면 지워집니다. [단복]이나 [워크북 지참]을 누르거나 주일에 핸드북 칸을 기록하면 출석도 함께 표시되고, [불출석]을 누르면 단복·워크북 지참이 꺼집니다. 출석·단복·지참은 각각 팀 점수 ${gameCfg().att}·${gameCfg().uniform}·${gameCfg().carry}점입니다.</p>
   </section>`;
 }
 
@@ -2131,9 +2156,10 @@ function rsvpText(date, k){
   L.push('', '참석 회신 입력: ' + location.href.split('#')[0] + '#rsvp/' + encodeURIComponent(k) + '/' + date);
   return L.join('\n');
 }
+/* 한 아이는 한 번만 셉니다: 그날 실제로 왔으면 참석, 아니면 회신한 대로, 둘 다 없으면 미회신 */
 function rsvpCount(mid, list){
   const c = {'참석':0,'불참':0,none:0};
-  list.forEach(s => { const r = S.rsvp.get(mid+'|'+s.id); r ? c[r.status]++ : c.none++; });
+  list.forEach(s => { const r = S.rsvp.get(mid+'|'+s.id); cameOn(s.id, mid) ? c['참석']++ : r ? c[r.status]++ : c.none++; });
   return c;
 }
 function viewMeet(){
@@ -2823,7 +2849,7 @@ function viewRsvp(){
   const date = rsvpDate(), k = U.cls, list = clsStudents(k), m = meeting(date), c = rsvpCount(date, list);
   const rows = list.map(s => {
     const r = S.rsvp.get(date+'|'+s.id) || {};
-    return `<div class="row rr"><div class="grow"><div class="name">${esc(s.name)} <span class="small muted">${gradeLabel(s.grade)}</span></div>${r.status==='불참'?`<div class="small" style="color:var(--red)">사유: ${esc(r.reason||'-')}</div>`:''}${S.recite.get(date+'|'+s.id)?`<div class="small" style="color:var(--navy)">암송핀 도전: ${esc(S.recite.get(date+'|'+s.id))}</div>`:''}</div>
+    return `<div class="row rr"><div class="grow"><div class="name">${esc(s.name)} <span class="small muted">${gradeLabel(s.grade)}</span></div>${r.status==='불참'?`<div class="small" style="color:var(--red)">사유: ${esc(r.reason||'-')}</div>`:''}${cameOn(s.id, date) && r.status!=='참석'?'<div class="small" style="color:var(--green)">핸드북 기록으로 출석 확인 · 참석으로 셈</div>':''}${S.recite.get(date+'|'+s.id)?`<div class="small" style="color:var(--navy)">암송핀 도전: ${esc(S.recite.get(date+'|'+s.id))}</div>`:''}</div>
       <button class="rs y ${r.status==='참석'?'on':''}" data-rsvp="${s.id}" data-st="참석" aria-pressed="${r.status==='참석'}" aria-label="${esc(s.name)} 참석" title="참석"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></button>
       <button class="rs n ${r.status==='불참'?'on':''}" data-rsvp="${s.id}" data-st="불참" aria-pressed="${r.status==='불참'}" aria-label="${esc(s.name)} 불참" title="불참"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
   }).join('');
@@ -2851,7 +2877,7 @@ function viewRsvp(){
 }
 /* 관리자: 반 전체 취합 (간식·핀 준비용) */
 function rsvpTotal(date){
-  const tr = ALL_CLS.map(k => { const l = clsStudents(k), c = rsvpCount(date, l), p = l.filter(s => S.recite.get(date+'|'+s.id)).length, a = l.filter(s => S.att.get(s.id+'|'+date) === '○').length;
+  const tr = ALL_CLS.map(k => { const l = clsStudents(k), c = rsvpCount(date, l), p = l.filter(s => S.recite.get(date+'|'+s.id)).length, a = l.filter(s => cameOn(s.id, date)).length;
     return {k, n:l.length, ...c, p, a}; });
   const sum = f => tr.reduce((n,r) => n + r[f], 0);
   // 간식용 코치 수 = 반 코치 중 출석(○) 체크한 사람 + 반이 없는 코치(커맨더·회계 등, 항상 포함)
@@ -2864,7 +2890,7 @@ function rsvpTotal(date){
     return `<tr class="rcg rcg-${c}"><td colspan="3"><b>${CLUBS[c]}</b> <span>${kids.length}명</span></td></tr>` + (Object.entries(by).sort((a,b) => b[1].length - a[1].length).map(([v,l]) => `<tr><td class="rv">${memCodeOf(v) ? `<a href="#verse/${memCodeOf(v)}" aria-label="${esc(v)} 말씀 보기">${esc(v)}<i aria-hidden="true">›</i></a>` : esc(v)}</td><td class="rk">${l.map(s => `<span class="rcn">${clsDot(s)}${esc(s.name)}</span>`).join('')}</td><td>${l.length}명</td></tr>`).join('') || '<tr><td colspan="3" class="muted">도전자가 없습니다</td></tr>'); }).join('');
   const anyAtt = tr.some(r => r.a);
   return `<section class="p"><h2>전체 취합 <span class="muted">· ${mdw(date)}</span></h2>
-    <p class="muted small" style="margin:0 0 6px">모든 반의 회신과 암송핀 도전을 모은 표입니다. 간식과 핀을 준비할 때 보세요.</p>
+    <p class="muted small" style="margin:0 0 6px">모든 반의 회신과 암송핀 도전을 모은 표입니다. 회신이 없거나 불참이라고 했어도 그날 핸드북에 출석·단복·워크북 지참·통과 기록이 있으면 참석으로 셉니다(한 아이는 한 번만). 간식과 핀을 준비할 때 보세요.</p>
     <div class="scroll"><table class="tbl sum sumc"><thead><tr class="fhd"><th>반</th><th>클럽</th><th>코치</th><th>재적</th><th>참석</th><th>불참</th><th>미회신</th><th>핀 도전</th>${anyAtt?'<th>실제 출석</th>':''}</tr></thead><tbody>
     ${CLASSES.map(x => ['SP','TT'].map((c,ci) => { const r = tr.find(o => o.k === c+'-'+x), ct = coachOf(c+'-'+x);
       return `<tr class="${ci?'c2':'c1'}">${ci?'':`<td class="nm" rowspan="2"><span class="cdot d-${x}"></span>${x}</td>`}<td class="cb">${c==='SP'?'SP':'T&amp;T'}</td><td class="co">${ct.p}</td><td>${r.n}</td><td>${r['참석']}</td><td>${r['불참']}</td><td>${r.none}</td><td>${r.p}</td>${anyAtt?`<td>${r.a}</td>`:''}</tr>`; }).join('')).join('')}
@@ -3971,7 +3997,7 @@ const exportXlsx = () => runExport(Object.keys(EXPORTS), '전체기록');
 /* ===== 19. 화면 그리기와 이벤트 ===== */
 const publicId = () => { const m = /^#n\/(\d{4}-\d{2}-\d{2})$/.exec(location.hash); return m ? m[1] : ''; };
 function render(keepScroll){
-  _wi = null; _wr = new Map();
+  _wi = null; _act = null; _wr = new Map();
   if (publicId()){ renderPublic(publicId()); return; }
   if (!S.token){ viewLogin(); return; }
   if (!S.loaded) return;
@@ -4118,13 +4144,13 @@ $('#view').addEventListener('click', async e => {
     const date = U.attDate || lastSunday(), k = d.carry+'|'+date, on = !S.carry.has(k);
     on ? S.carry.add(k) : S.carry.delete(k);
     save('carry', {items:[{sid:d.carry, date, on}]}).catch(()=>{});
-    if (on && S.att.get(k) !== '○') return setAtt([{sid:d.carry, date, mark:'○'}]);
-    render(true); return;
+    syncAtt(d.carry, date, on); render(true); return;
   }
   if (d.uni){
     const date = U.attDate || lastSunday(), k = d.uni+'|'+date, on = !S.uniform.has(k);
-    on ? S.uniform.add(k) : S.uniform.delete(k); render(true);
-    save('uniform', {items:[{sid:d.uni, date, on}]}).catch(()=>{}); return;
+    on ? S.uniform.add(k) : S.uniform.delete(k);
+    save('uniform', {items:[{sid:d.uni, date, on}]}).catch(()=>{});
+    syncAtt(d.uni, date, on); render(true); return;
   }
   if (d.mid){ U.mid = d.mid; return render(true); }
   if (d.rsvp) return rsvpTap(d.rsvp, d.st);
