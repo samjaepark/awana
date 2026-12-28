@@ -3921,14 +3921,18 @@ function xSheet(X, wb, name, head, rows, widths, sub){
   const ws = X.utils.aoa_to_sheet(aoa), n = head.length;
   const thin = c => ({style:'thin', color:{rgb:c}}), B = c => ({top:thin(c), bottom:thin(c), left:thin(c), right:thin(c)});
   const F = (o) => Object.assign({name:'맑은 고딕', sz:10}, o);
+  /* 글씨 크기 자동 조절: 정한 칸 너비보다 글이 길면 한 줄에 들어가게 줄임 (한글 한 자 = 2칸) */
+  const len = v => [...String(v)].reduce((k,ch) => k + (/[ㄱ-힣]/.test(ch) ? 2 : 1), 0);
+  const fit = (v, w, max, min) => Math.max(min, Math.min(max, Math.floor(w * 11 / Math.max(1, len(v)) * 2) / 2));
+  const wAll = widths ? widths.slice(0, n).reduce((a,b) => a + b, 0) : 0;
   for (let r = 0; r < aoa.length; r++) for (let c = 0; c < n; c++){
     const a = X.utils.encode_cell({r, c}); if (!ws[a]) ws[a] = {t:'s', v:''};
-    if (r === 0) ws[a].s = {font:F({sz:14, bold:true, color:{rgb:'1B3A6B'}}), alignment:{horizontal:'center', vertical:'center'}};
+    if (r === 0) ws[a].s = {font:F({sz:wAll ? fit(title, wAll - 2, 14, 9) : 14, bold:true, color:{rgb:'1B3A6B'}}), alignment:{horizontal:'center', vertical:'center'}};
     else if (r === 1) ws[a].s = {font:F({sz:9, color:{rgb:'7A8394'}}), alignment:{horizontal:'center'}};
     else if (r === 2) ws[a].s = {font:F({bold:true, color:{rgb:'FFFFFF'}}), fill:{fgColor:{rgb:'1B3A6B'}}, border:B('1B3A6B'), alignment:{horizontal:'center', vertical:'center', wrapText:true}};
     else {
       const v = ws[a].v, band = (r - 3) % 2 === 1, total = String(aoa[r][0]||'').includes('합계');
-      ws[a].s = {font:F({bold:total}), border:B('C9D3E3'), alignment:{horizontal:'center', vertical:'center', wrapText:true},
+      ws[a].s = {font:F({bold:total, sz:name === EXPORTS.carry.name && v !== '' ? fit(v, widths[c] - 1, 10, 7) : 10}), border:B('C9D3E3'), alignment:{horizontal:'center', vertical:'center', wrapText:true},
         fill:{fgColor:{rgb: total ? 'DDE6F4' : band ? 'F1F5FB' : 'FFFFFF'}}};
       if (typeof v === 'number' && Math.abs(v) >= 1000) ws[a].z = '#,##0';
     }
@@ -3969,8 +3973,8 @@ const EXPORTS = {
       [10,12,...dates.map(()=>5),4,4,4,4,8], perName(y)]; }},
   carry:{name:'단복·워크북 지참', group:'출석', build(){ const y = perNow(), by = [S.uniform, S.carry].map(x => new Set([...x].map(k => { const [id,d] = k.split('|'); return id+'|'+clubDayOf(d); })));
     const dates = [...new Set(by.flatMap(x => [...x]).filter(k => { const st = stu(k.split('|')[0]); return st && !isTC(st) && st.active !== '0'; }).map(k => k.split('|')[1]))].filter(d => inPer(d,y)).sort();
-    return [['이름','반',...dates.map(md),'단복(회)','지참(회)'], stuSorted().map(st => { const v = dates.map(d => by.map(x => x.has(st.id+'|'+d)));
-      return [st.name, clsName(clsKey(st)), ...v.map(([u,c]) => (u?'단':'')+(c?'지':'')), v.filter(x => x[0]).length, v.filter(x => x[1]).length]; }), [10,12,...dates.map(()=>5),8,8], perName(y)+' (단 = 단복, 지 = 워크북 지참)']; }},
+    return [['이름','반',...dates.map(md),'단복(회)','워크북(회)'], stuSorted().map(st => { const v = dates.map(d => by.map(x => x.has(st.id+'|'+d)));
+      return [st.name, clsName(clsKey(st)), ...v.map(([u,c]) => [u?'단복':'', c?'워크북':''].filter(Boolean).join('·')), v.filter(x => x[0]).length, v.filter(x => x[1]).length]; }), [10,14,...dates.map(()=>9),9,9], perName(y)+' (단복 = 단복, 워크북 = 워크북 지참)']; }},
   total:{name:'전체 취합', group:'모임', build(){ const L = [];
     pDays().forEach(d => { const o = totalOf(d);
       ALL_CLS.forEach(k => { const r = o.tr.find(x => x.k === k); L.push([d, clsName(k), o.coachOf(k).p, r.n, r['참석'], r['불참'], r.none, r.p, '']); });
