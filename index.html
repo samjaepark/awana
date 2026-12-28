@@ -961,6 +961,18 @@ const clubOnly = c => `<span role="img" aria-label="${CLUBS[c]}" title="${CLUBS[
 const clsHead = k => { const [c, x] = k.split('-'); return CLUBS[c] ? `${clubOnly(c)}<span class="t-${x}">${esc(x)}반</span>` : clsLabel(k); };
 const clsLabel = k => { const x = k.split('-')[1]; return k.startsWith('TC') ? '코치' : `<span class="t-${x}">${esc(clsName(k))}</span>`; };
 
+/* ===== 8-8. 코치는 기본이 참석 =====
+   못 오는 코치만 [불참]을 누릅니다. 이 날짜부터 적용하고, 그 전 기록은 그대로 둡니다. */
+const COACH_FROM = '2026-12-28';
+const coachMark = (t, date) => S.att.get(t.id+'|'+date) || (date >= COACH_FROM ? '○' : '');
+const coachHere = (t, date) => coachMark(t, date) === '○';
+/* 지난 모임(어린이 출석이 있는 날)에 불참 표시가 없는 코치는 출석으로 채워 연간 횟수·시상·엑셀에도 들어가게 합니다 (화면에서만, 시트에는 쓰지 않음) */
+function fillCoach(){
+  const now = today(), tc = activeTeachers(), ids = new Set(S.students.filter(isTC).map(t => t.id)), ds = new Set();
+  S.att.forEach((m,k) => { const [sid,d] = k.split('|'); if (m === '○' && d >= COACH_FROM && d <= now && isClubDay(d) && !ids.has(sid)) ds.add(d); });
+  ds.forEach(d => tc.forEach(t => { const k = t.id+'|'+d; if (!S.att.has(k) && !(t.regDate > d)) S.att.set(k, '○'); }));
+}
+
 /* ===== 8-9. 핸드북 활동 = 출석 =====
    학생 카드의 단복·워크북 지참·통과한 칸이 그날 하나라도 있으면 온 것으로 봅니다. 코치가 [불출석]으로 둔 날은 불출석이 우선입니다. */
 let _act = null;
@@ -2845,11 +2857,11 @@ function rsvpDate(){
 }
 /* 코치 출석 한 줄: 출석 탭과 코치 출석표가 같은 줄·같은 날짜·같은 기록을 씁니다 (한쪽을 누르면 다른 쪽도 바뀜) */
 function coachRow(t, date){
-  const a = S.att.get(t.id+'|'+date) || '';
-  const txt = a==='○' ? '<div class="small" style="color:var(--green)">출석</div>' : a==='X' ? '<div class="small" style="color:var(--red)">결석</div>' : a ? `<div class="small muted">이전 기록: ${esc(a)}</div>` : '<div class="small muted">출석 미체크</div>';
+  const a = coachMark(t, date), base = !S.att.get(t.id+'|'+date);
+  const txt = a==='○' ? `<div class="small" style="color:var(--green)">${base ? '참석 (기본)' : '출석'}</div>` : a==='X' ? `<div class="small" style="color:var(--red)">${date >= COACH_FROM ? '불참' : '결석'}</div>` : a ? `<div class="small muted">이전 기록: ${esc(a)}</div>` : '<div class="small muted">출석 미체크</div>';
   return `<div class="row rr"><div class="grow"><div class="name">${esc(t.name)} <span class="tag">코치</span></div>${txt}</div>
       <button class="rs y ${a==='○'?'on':''}" data-catt="${t.id}" data-m="○" data-cdate="${date}" aria-pressed="${a==='○'}" aria-label="${esc(t.name)} 코치 출석" title="출석"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></button>
-      <button class="rs n ${a==='X'?'on':''}" data-catt="${t.id}" data-m="X" data-cdate="${date}" aria-pressed="${a==='X'}" aria-label="${esc(t.name)} 코치 결석" title="결석"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
+      <button class="rs n ${a==='X'?'on':''}" data-catt="${t.id}" data-m="X" data-cdate="${date}" aria-pressed="${a==='X'}" aria-label="${esc(t.name)} 코치 불참" title="불참"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
 }
 function viewRsvp(){
   const date = rsvpDate(), k = U.cls, list = clsStudents(k), m = meeting(date), c = rsvpCount(date, list);
@@ -2866,8 +2878,8 @@ function viewRsvp(){
     <label class="fld" style="margin-top:0"><span>모임 날짜${m?' · '+esc(m.no)+' 모임':''}</span><input type="date" id="rDate" value="${date}"></label>
     ${clsChips(k,'data-cls')}
     <p class="small" style="margin:0"><b>${clsLabel(k)}</b> 참석 ${c['참석']} · 불참 ${c['불참']} · 미회신 ${c.none}</p></section>
-  <section class="p"><h2>${clsHead(k)} 코치 <span class="muted">· ${coaches.filter(t => S.att.get(t.id+'|'+date) === '○').length}/${coaches.length}명 출석</span></h2>
-    ${cRows || '<p class="small muted" style="margin:0">이 반 코치가 없습니다. 코치 정보에서 클럽과 반을 정하면 여기에 나옵니다.</p>'}</section>
+  <section class="p"><h2>${clsHead(k)} 코치 <span class="muted">· ${coaches.filter(t => coachHere(t, date)).length}/${coaches.length}명 출석</span></h2>
+    ${coaches.length && date >= COACH_FROM ? '<p class="muted small" style="margin:0 0 6px">코치는 기본이 참석입니다. 못 오는 코치만 ✕를 누르세요. 다시 누르면 참석으로 돌아갑니다.</p>' : ''}${cRows || '<p class="small muted" style="margin:0">이 반 코치가 없습니다. 코치 정보에서 클럽과 반을 정하면 여기에 나옵니다.</p>'}</section>
   <section class="p"><h2>${clsHead(k)} 어린이 <span class="muted">· ${mdw(date)}</span></h2>
     <p class="muted small" style="margin:0 0 6px">[불참]을 누르면 사유(감기, 여행 등)를 고를 수 있습니다. 같은 단추를 다시 누르면 지워집니다.</p>
     ${rows || '<div class="empty">이 반에 등록된 학생이 없습니다.</div>'}
@@ -2892,10 +2904,10 @@ function rsvpTotal(date){
   const tr = ALL_CLS.map(k => { const l = clsStudents(k), c = rsvpCount(date, l), p = l.filter(s => S.recite.get(date+'|'+s.id)).length, a = l.filter(s => cameOn(s.id, date)).length;
     return {k, n:l.length, ...c, p, a}; });
   const sum = f => tr.reduce((n,r) => n + r[f], 0);
-  // 간식용 코치 수 = 반 코치 중 출석(○) 체크한 사람 + 반이 없는 코치(커맨더·회계 등, 항상 포함)
-  const cFixed = activeTeachers().filter(t => !t.cls).length, cChecked = activeTeachers().filter(t => t.cls && S.att.get(t.id+'|'+date) === '○').length, coaches = cChecked + cFixed;
-  const cAtt = l => ({n:l.length, p:l.filter(t => S.att.get(t.id+'|'+date) === '○').length});
-  const coachOf = k => cAtt(activeTeachers().filter(t => t.grade+'-'+t.cls === k)), coachNone = activeTeachers().filter(t => !ALL_CLS.includes(t.grade+'-'+t.cls) && (!t.cls || S.att.get(t.id+'|'+date) === '○')).length;   // 간식 준비와 같은 기준
+  // 간식용 코치 수 = 불참을 누르지 않은 코치 (반 코치 + 반이 없는 커맨더·회계 등)
+  const here = t => coachHere(t, date) || (!t.cls && !coachMark(t, date)), cFixed = activeTeachers().filter(t => !t.cls && here(t)).length, cChecked = activeTeachers().filter(t => t.cls && here(t)).length, coaches = cChecked + cFixed;
+  const cAtt = l => ({n:l.length, p:l.filter(here).length});
+  const coachOf = k => cAtt(activeTeachers().filter(t => t.grade+'-'+t.cls === k)), coachNone = activeTeachers().filter(t => !ALL_CLS.includes(t.grade+'-'+t.cls) && here(t)).length;   // 간식 준비와 같은 기준
   /* 암송핀 도전: 스팍스 → 티엔티 순, 구절마다 한 줄 */
   const pinBody = ['SP','TT'].map(c => { const by = {}, kids = ALL_CLS.filter(k => k.startsWith(c)).flatMap(clsStudents).filter(s => S.recite.get(date+'|'+s.id));
     kids.forEach(s => { const v = S.recite.get(date+'|'+s.id); (by[v] = by[v] || []).push(s); });
@@ -3545,9 +3557,9 @@ function viewCoachAtt(){
   const row = t => coachRow(t, date);
   return `<section class="p"><h2>${COACH}코치 출석표 <span class="muted">· ${mdw(date)}</span></h2>
     <p class="muted small" style="margin:0 0 6px">위 모임 날짜 기준입니다. 반별 코치 출석과 같은 기록이라 어느 쪽에서 눌러도 함께 바뀝니다.</p>
-    <p class="small" style="margin:0;text-align:center">코치 ${all.length}명 중 <b>${all.filter(t => S.att.get(t.id+'|'+date) === '○').length}명</b> 출석</p>
-    ${all.length?`<div class="btns caBtns"><button class="btn" id="cAllO">빈 칸 모두 ○</button><button class="btn" id="cAllX">빈 칸 모두 X</button>${isAdmin()?'<button class="btn" id="bulkTc">코치 일괄 등록</button>':''}</div>`:''}</section>
-  ${groups.map(([c,l]) => `<section class="p"><h2>${c?`<span class="t-${c}">${c}반</span>`:'반 미배정 코치'} <span class="muted">· ${mdw(date)} · ${l.filter(t => S.att.get(t.id+'|'+date) === '○').length}/${l.length}명</span></h2>${l.map(row).join('')}</section>`).join('') || '<section class="p"><div class="empty">등록된 코치가 없습니다. 메뉴 → 코치 암송에서 코치를 등록하세요.</div></section>'}
+    <p class="small" style="margin:0;text-align:center">코치 ${all.length}명 중 <b>${all.filter(t => coachHere(t, date)).length}명</b> ${date > today() ? '참석 예정' : '출석'}</p>
+    ${all.length?`<div class="btns caBtns">${date < COACH_FROM ? '<button class="btn" id="cAllO">빈 칸 모두 ○</button><button class="btn" id="cAllX">빈 칸 모두 X</button>' : ''}${isAdmin()?'<button class="btn" id="bulkTc">코치 일괄 등록</button>':''}</div>`:''}</section>
+  ${groups.map(([c,l]) => `<section class="p"><h2>${c?`<span class="t-${c}">${c}반</span>`:'반 미배정 코치'} <span class="muted">· ${mdw(date)} · ${l.filter(t => coachHere(t, date)).length}/${l.length}명</span></h2>${l.map(row).join('')}</section>`).join('') || '<section class="p"><div class="empty">등록된 코치가 없습니다. 메뉴 → 코치 암송에서 코치를 등록하세요.</div></section>'}
 `;
 }
 
@@ -4014,6 +4026,7 @@ function render(keepScroll){
   if (publicId()){ renderPublic(publicId()); return; }
   if (!S.token){ viewLogin(); return; }
   if (!S.loaded) return;
+  fillCoach();
   const sy = window.scrollY;
   if (location.hash === '#coachatt') history.replaceState(null, '', '#rsvp');   // 코치 출석표는 출석 탭 아래로 옮김
   const [p, arg] = (location.hash.slice(1) || 'about').split('/');
@@ -4191,7 +4204,9 @@ $('#view').addEventListener('click', async e => {
   if (d.gstat){ U.gStat = d.gstat; return render(true); }
   if (d.recview) return recView(d.recview);
   if (d.recper){ U.recPer = d.recper; return render(true); }
-  if (d.catt){ const date = d.cdate || rsvpDate(), cur = S.att.get(d.catt+'|'+date)||''; return setAtt([{sid:d.catt, date, mark: cur === d.m ? '' : d.m}]); }
+  if (d.catt){ const date = d.cdate || rsvpDate(), cur = S.att.get(d.catt+'|'+date)||'';
+    if (date >= COACH_FROM && d.m === '○' && coachMark(stu(d.catt), date) === '○') return toast('기본이 참석입니다. 못 오면 ✕를 누르세요');
+    return setAtt([{sid:d.catt, date, mark: cur === d.m ? '' : d.m}]); }
   if (d.otab){ U.ordTab = d.otab; return render(true); }
   if (d.ord){ const [sid, v] = d.ord.split('|'); return setOrder(location.hash.startsWith('#tee') ? 'tee' : 'wb', sid, v); }
   if (d.unrecite) return setRecite(d.unrecite, '');
