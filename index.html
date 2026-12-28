@@ -256,6 +256,7 @@ header .back{margin-left:-12px;margin-right:-4px}
 .tbl.sum{table-layout:fixed}.tbl.sum td.nm{white-space:normal;word-break:keep-all}
 .tbl tr.fr0 th{background:#fff}
 .tbl.ftb,.tbl.eq{table-layout:fixed}
+.tinfo{width:36px;height:36px;margin:-8px 0;padding:0;border:0;background:none;display:inline-flex;align-items:center;justify-content:center}.tinfo i{width:20px;height:20px;border:1.5px solid var(--navy);border-radius:50%;font:700 12px/17px Georgia,serif;text-align:center;color:var(--navy)}.tinfo[aria-expanded="true"] i{background:var(--navy);color:#fff}
 .cdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}.d-빨강{background:var(--red)}.d-파랑{background:var(--blue)}.d-노랑{background:#e0a800}.d-초록{background:var(--green)}
 .tbl.sum td.nm{white-space:nowrap;font-weight:400}
 .tbl.sumc th,.tbl.sumc td{padding-left:2px;padding-right:2px}.tbl.sumc tr>:first-child{width:17%}.tbl.sumc td.cb{font-size:11px;color:#76808f;font-weight:400}.tbl.sumc td.co{background:#f7f9fc}.tbl.sumc td.co span{font-size:11px;color:#76808f}.tbl.sumc tr.c2 td{border-top-color:#f5f7f9}.tbl.sumc tr.c1 td{border-top:1px solid #e4e9ef}.ftb .ftot{display:inline-flex;align-items:center;gap:5px}.rkp{flex:0 0 auto;min-width:30px;padding:1px 0;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:-.2px;color:#76808f;text-align:center}.rkp.r1{background:#fff0bf;color:#9a6f00}.rkp.r2{background:#e9edf3;color:#5b6778}
@@ -2913,9 +2914,9 @@ function rsvpTotal(date){
     kids.forEach(s => { const v = S.recite.get(date+'|'+s.id); (by[v] = by[v] || []).push(s); });
     return `<tr class="rcg rcg-${c}"><td colspan="3"><b>${CLUBS[c]}</b> <span>${kids.length}명</span></td></tr>` + (Object.entries(by).sort((a,b) => b[1].length - a[1].length).map(([v,l]) => `<tr><td class="rv">${memCodeOf(v) ? `<a href="#verse/${memCodeOf(v)}" aria-label="${esc(v)} 말씀 보기">${esc(v)}<i aria-hidden="true">›</i></a>` : esc(v)}</td><td class="rk">${l.map(s => `<span class="rcn">${clsDot(s)}${esc(s.name)}</span>`).join('')}</td><td>${l.length}명</td></tr>`).join('') || '<tr><td colspan="3" class="muted">도전자가 없습니다</td></tr>'); }).join('');
   const anyAtt = tr.some(r => r.a);
-  return `<section class="p"><h2>전체 취합 <span class="muted">· ${mdw(date)}</span></h2>
+  return `<section class="p"><h2 style="display:flex;align-items:center;gap:6px"><span>전체 취합 <span class="muted">· ${mdw(date)}</span></span><button class="tinfo" data-thelp="1" aria-expanded="${!!U.tHelp}" aria-label="표 설명 보기" title="표 설명 보기"><i>i</i></button></h2>
     ${totalPick(date)}
-    <p class="muted small" style="margin:0 0 6px">모든 반의 회신과 암송핀 도전을 모은 표입니다. 참석 회신이나 핸드북 기록(출석·단복·워크북 지참·통과한 칸) 중 하나라도 있으면 참석으로 셉니다(한 아이는 한 번만). 평일에 넣은 기록은 그 주 주일 모임에 들어갑니다. 간식과 핀을 준비할 때 보세요.</p>
+    <p class="muted small" id="tHelp" style="margin:0 0 6px" ${U.tHelp ? '' : 'hidden'}>모든 반의 회신과 암송핀 도전을 모은 표입니다. 참석 회신이나 핸드북 기록(출석·단복·워크북 지참·통과한 칸) 중 하나라도 있으면 참석으로 셉니다(한 아이는 한 번만). 평일에 넣은 기록은 그 주 주일 모임에 들어갑니다. 간식과 핀을 준비할 때 보세요.</p>
     <div class="scroll"><table class="tbl sum sumc"><thead><tr class="fhd"><th>반</th><th>클럽</th><th>코치</th><th>재적</th><th>참석</th><th>불참</th><th>미회신</th><th>핀 도전</th>${anyAtt?'<th>실제 출석</th>':''}</tr></thead><tbody>
     ${CLASSES.map(x => ['SP','TT'].map((c,ci) => { const r = tr.find(o => o.k === c+'-'+x), ct = coachOf(c+'-'+x);
       return `<tr class="${ci?'c2':'c1'}">${ci?'':`<td class="nm" rowspan="2"><span class="cdot d-${x}"></span>${x}</td>`}<td class="cb">${c==='SP'?'SP':'T&amp;T'}</td><td class="co">${ct.p}</td><td>${r.n}</td><td>${r['참석']}</td><td>${r['불참']}</td><td>${r.none}</td><td>${r.p}</td>${anyAtt?`<td>${r.a}</td>`:''}</tr>`; }).join('')).join('')}
@@ -4178,6 +4179,7 @@ $('#view').addEventListener('click', async e => {
     save('uniform', {items:[{sid:d.uni, date, on}]}).catch(()=>{});
     U.tDate = clubDayOf(date); syncAtt(d.uni, date, on); render(true); return;
   }
+  if (d.thelp){ U.tHelp = !U.tHelp; return render(true); }
   if (d.tdate){ U.tDate = d.tdate; return render(true); }
   if (d.mid){ U.mid = d.mid; return render(true); }
   if (d.rsvp) return rsvpTap(d.rsvp, d.st);
