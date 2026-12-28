@@ -813,7 +813,7 @@ function targetsOf(st){
   [...memCells('K'), ...memCells('E')].forEach(c => { if (getRec(sid,'MEM',c)) add('MEM|pin|'+c,'pin',cellLabel(c),'MEM',[c]); });
   const att = S.settings.att || {};
   const years = new Set();
-  S.att.forEach((m,k) => { if (k.startsWith(sid+'|')) years.add(k.split('|')[1].slice(0,4)); });
+  marksOf(sid).forEach((m,d) => years.add(d.slice(0,4)));
   years.forEach(y => {
     const n = attCount(sid, y)['○'];
     [['club','att_club','클럽 출석상'],['ss','att_ss','주일학교 출석상']].forEach(([k,type,nm]) => {
@@ -826,9 +826,11 @@ function targetsOf(st){
 }
 function givenKeys(){ return new Set(S.awards.map(a => a.key)); }
 function pendingOf(st){ const g = givenKeys(); return targetsOf(st).filter(t => !g.has(t.key)); }
-function attCount(sid, y){
+/* per = 연도('2026') 또는 학기('2026-2') */
+const inPer = (d, per) => String(per).length > 4 ? semOf(d) === per : d.startsWith(String(per));
+function attCount(sid, per){
   const c = {'○':0,'X':0,'휴':0,'△':0};
-  S.att.forEach((m,k) => { const [s,d] = k.split('|'); if (s===sid && d.startsWith(String(y))) c[m]++; });
+  marksOf(sid).forEach((m,d) => { if (inPer(d, per)) c[m]++; });
   return c;
 }
 const uniOf = (sid, y) => [...S.uniform].filter(k => k.startsWith(sid+'|'+y)).length;
@@ -918,7 +920,7 @@ function applyData(j){
   S.role = j.role; localStorage.setItem('awana.role', j.role);
   S.students = j.students; S.awards = j.awards; S.items = renameItems(j.items); S.stock = j.stock; S.settings = j.settings||{};
   S.rec = new Map(j.records.map(r => [r[0]+'|'+r[1]+'|'+r[2], r[3]]));
-  S.att = new Map(j.attendance.map(r => [r[0]+'|'+r[1], r[2]]));
+  S.att = new Map(j.attendance.map(r => [r[0]+'|'+r[1], r[2]])); _act = _mk = null;
   S.meetings = (j.meetings||[]).sort((a,b) => a.date.localeCompare(b.date));
   S.rsvp = new Map((j.rsvp||[]).map(r => [r[0]+'|'+r[1], {status:r[2], reason:r[3]||''}]));
   S.recite = new Map((j.recite||[]).map(r => [r[0]+'|'+r[1], r[2]]));
@@ -976,7 +978,7 @@ function fillCoach(){
 
 /* ===== 8-9. 핸드북 활동 = 출석 =====
    학생 카드의 단복·워크북 지참·통과한 칸이 그날 하나라도 있으면 온 것으로 봅니다. 코치가 [불출석]으로 둔 날은 불출석이 우선입니다. */
-let _act = null;
+let _act = null, _mk = null;
 function actSet(){
   if (_act) return _act;
   const memo = new Map(), day = d => { if (!memo.has(d)) memo.set(d, clubDayOf(d)); return memo.get(d); };
@@ -990,10 +992,21 @@ const cameOn = (sid, date) => { const m = S.att.get(sid+'|'+date) || ''; return 
 const isClubDay = date => new Date(date+'T00:00').getDay() === 0 || S.meetings.some(m => m.date === date);
 /* 평일에 넣은 기록은 그 주 주일 모임의 것으로 봅니다 (예: 12/28(월) → 12/27(일)) */
 const clubDayOf = date => isClubDay(date) ? date : weekOf(date);
+/* 한 사람의 출석 표시 {날짜: ○·X·휴·△}. 어린이는 cameOn과 같은 기준(활동 = 출석, 평일 기록 = 그 주 모임)이라 출석부·출석률·출석상이 전체 취합과 맞습니다 */
+function marksOf(sid){
+  if (!_mk){
+    _mk = new Map(); const kids = new Set(S.students.filter(s => !isTC(s)).map(s => s.id)), late = [];
+    const put = (id, d, m) => { if (!_mk.has(id)) _mk.set(id, new Map()); const x = _mk.get(id); if (!x.has(d)) x.set(d, m); };
+    S.att.forEach((m,k) => { if (!m) return; const [id,d] = k.split('|'), cd = kids.has(id) ? clubDayOf(d) : d; if (cd === d) put(id, d, m); else if (m !== '○') late.push([id, cd, m]); });
+    actSet().forEach(k => { const [id,d] = k.split('|'); if (kids.has(id)) put(id, d, '○'); });
+    late.forEach(x => put(...x));
+  }
+  return _mk.get(sid) || new Map();
+}
 const autoAtt = new Set();   // 활동 때문에 저절로 켠 출석 (활동을 모두 지우면 같이 끔)
 function syncAtt(sid, date, on){
   if (!date) return;
-  const k = sid+'|'+date, cur = S.att.get(k) || ''; _act = null;
+  const k = sid+'|'+date, cur = S.att.get(k) || ''; _act = _mk = null;
   let mark = null;
   if (on && cur !== '○'){ mark = '○'; autoAtt.add(k); }
   else if (!on && cur === '○' && autoAtt.has(k) && !actSet().has(k)){ mark = ''; autoAtt.delete(k); }
@@ -1305,7 +1318,7 @@ function viewStudent(id){
   const idx = order.indexOf(cur), next = order[idx+1];
   const pend = pendingOf(st), given = S.awards.filter(a => a.sid === id).sort((a,b2) => (b2.date||'').localeCompare(a.date||''));
   const y = String(year()), c = attCount(id, y), r = attRate(c);
-  const marks = [...S.att].filter(([k]) => k.startsWith(id+'|'+y)).map(([k,m]) => [k.split('|')[1], m]).sort();
+  const marks = [...marksOf(id)].filter(([d]) => d.startsWith(y)).sort();
   return `<section class="p">
     <a href="${U.cardFrom || '#students'}" class="small" style="color:var(--sub)">‹ ${U.cardFrom === '#today' ? '핸드북' : U.cardFrom && U.cardFrom !== '#students' ? '이전 화면' : '등록 목록'}</a>
     <div style="display:flex;align-items:center;gap:4px;margin-top:6px"><h2 style="margin:0;flex:1;min-width:0">${esc(st.name)} <span class="tag">${esc(st.gender)}</span><span class="tag">${gradeLabel(st.grade)}</span><span class="tag">${clsLabel((clsKey(st)))}</span></h2>
@@ -2901,7 +2914,7 @@ function totalPick(date){
   return ds.length < 2 ? '' : `<div class="chips" role="group" aria-label="모임 날짜 고르기" style="margin:0 0 8px">${ds.map(x => chip(`${mdw(x)} 참석 ${rsvpCount(x, l)['참석']}`, x === date, `data-tdate="${x}" aria-pressed="${x === date}"`, 'sm')).join('')}</div>`;
 }
 /* 관리자: 반 전체 취합 (간식·핀 준비용) */
-function rsvpTotal(date){
+function totalOf(date){
   const tr = ALL_CLS.map(k => { const l = clsStudents(k), c = rsvpCount(date, l), p = l.filter(s => S.recite.get(date+'|'+s.id)).length, a = l.filter(s => cameOn(s.id, date)).length;
     return {k, n:l.length, ...c, p, a}; });
   const sum = f => tr.reduce((n,r) => n + r[f], 0);
@@ -2909,6 +2922,10 @@ function rsvpTotal(date){
   const here = t => coachHere(t, date) || (!t.cls && !coachMark(t, date)), cFixed = activeTeachers().filter(t => !t.cls && here(t)).length, cChecked = activeTeachers().filter(t => t.cls && here(t)).length, coaches = cChecked + cFixed;
   const cAtt = l => ({n:l.length, p:l.filter(here).length});
   const coachOf = k => cAtt(activeTeachers().filter(t => t.grade+'-'+t.cls === k)), coachNone = activeTeachers().filter(t => !ALL_CLS.includes(t.grade+'-'+t.cls) && here(t)).length;   // 간식 준비와 같은 기준
+  return {tr, sum, cFixed, cChecked, coaches, coachOf, coachNone, max:sum('참석')+sum('none')+coaches};
+}
+function rsvpTotal(date){
+  const {tr, sum, cFixed, cChecked, coaches, coachOf, coachNone} = totalOf(date);
   /* 암송핀 도전: 스팍스 → 티엔티 순, 구절마다 한 줄 */
   const pinBody = ['SP','TT'].map(c => { const by = {}, kids = ALL_CLS.filter(k => k.startsWith(c)).flatMap(clsStudents).filter(s => S.recite.get(date+'|'+s.id));
     kids.forEach(s => { const v = S.recite.get(date+'|'+s.id); (by[v] = by[v] || []).push(s); });
@@ -3536,12 +3553,12 @@ function viewHand(){
 }
 
 /* ===== 15-18. 코치 반 배정·년차·출석상 ===== */
-const coachYears = t => { const y = +(t.regDate||'').slice(0,4); return y ? year() - y + 1 : null; };
+const coachYears = (t, at) => { const y = +(t.regDate||'').slice(0,4), n = (+at || year()) - y + 1; return y && n > 0 ? n : null; };
 const coachCfg = () => Object.assign({tiers:[['개근상',''],['우수상','']], years:'5,10,15,20'}, S.settings.coachAtt || {});
 function coachAwards(t, y){
   const n = attCount(t.id, y)['○'], c = coachCfg(), out = [];
   const tier = c.tiers.find(([nm, th]) => th !== '' && n >= +th); if (tier) out.push(tier[0]+' ('+n+'회)');
-  const yr = coachYears(t); if (yr && String(c.years).split(',').map(Number).includes(yr)) out.push(yr+'년 근속');
+  const yr = coachYears(t, y); if (yr && String(c.years).split(',').map(Number).includes(yr)) out.push(yr+'년 근속');
   return out;
 }
 function edCoach(){
@@ -3796,7 +3813,7 @@ function spCard(st){
   const sid = st.id, nowY = year(), g = +st.grade;
   const yOf = gg => nowY - (g - gg);              // 7세(0)·1학년·2학년 칸이 몇 년도인지
   const markAt = (gg, m, w) => { const y = String(yOf(gg)); let out = '';
-    S.att.forEach((mk,k) => { const [s,d] = k.split('|'); if (s !== sid || !d.startsWith(y)) return; const mm = +d.slice(5,7);
+    marksOf(sid).forEach((mk,d) => { if (!d.startsWith(y)) return; const mm = +d.slice(5,7);
       if ((m === '7/8' ? (mm === 7 || mm === 8) : mm === m) && weekOfMonth(d) === w) out = mk; }); return out; };
   const months = [3,4,5,6,'7/8',9,10,11,12];
   const attRows = months.map(m => [1,2,3,4,5].map(w => `<tr>${w===1?`<th rowspan="5" class="mo">${m}</th>`:''}<td class="wk">${w}</td>${(m===12&&w===4)?'<td colspan="3" class="hol">방&emsp;학</td>':[0,1,2].map(gg => `<td class="mk">${markAt(gg,m,w)}</td>`).join('')}</tr>`).join('')).join('');
@@ -3838,7 +3855,7 @@ function ttCard(st){
     const sem = (label, ms) => { const ds = ms.map(m => [m, sundays(y, m)]);
       return `<tr><th rowspan="3" class="vl">${VT(label)}</th>${ds.map(([m,l]) => `<th colspan="${l.length}">${m}월</th>`).join('')}</tr>
         <tr>${ds.flatMap(([,l]) => l).map(d => `<td class="dd">${+d.slice(8)}</td>`).join('')}</tr>
-        <tr>${ds.flatMap(([,l]) => l).map(d => `<td class="mk">${S.att.get(sid+'|'+d)||''}</td>`).join('')}</tr>`; };
+        <tr>${ds.flatMap(([,l]) => l).map(d => `<td class="mk">${marksOf(sid).get(d)||''}</td>`).join('')}</tr>`; };
     return `<p class="ttl">★ <i>${k}년차</i> 클럽출석 표시(${y}년): 날짜를 기록하고, 출결을 O, X로 표시하세요</p>
       <table class="tta">${sem('1학기',[2,3,4,5,6,7])}${sem('2학기',[8,9,10,11,12])}</table>`;
   };
@@ -3924,18 +3941,47 @@ function xSheet(X, wb, name, head, rows, widths, sub){
   ws['!margins'] = {left:0.4, right:0.4, top:0.5, bottom:0.5, header:0.2, footer:0.2};
   X.utils.book_append_sheet(wb, ws, name.replace(/[\\/?*\[\]:]/g,' ').slice(0,31));
 }
-const yNow = () => String(year());
+/* 출력 기간: 연도 또는 학기. 새해처럼 올해 기록이 아직 없으면 기록이 있는 가장 최근 해 */
+const recDates = () => { const ds = new Set(); [S.att, S.scores].forEach(m => m.forEach((v,k) => ds.add(k.split('|')[S.att === m ? 1 : 0]))); actSet().forEach(k => ds.add(k.split('|')[1])); return [...ds].filter(d => d && d <= today()).sort(); };
+const perList = () => { const ds = recDates().concat(today()), u = f => [...new Set(ds.map(f))].sort().reverse(); return [...u(d => d.slice(0,4)), ...u(semOf)]; };
+const perNow = () => U.pPer || (recDates().pop() || today()).slice(0,4);
+const perName = p => p.length > 4 ? semLabel(p) : p+'년';
+const perWeekly = club => { const p = perNow(), y = +p.slice(0,4); return (p.length > 4 ? [p] : [y-1+'-2', y+'-1', y+'-2']).flatMap(k => weekScores(club, k)).filter(r => inPer(r.w, p)); };
+/* 전체 취합·회신·암송핀 도전자에 쓰는 모임 날짜 ('ALL' = 기간 안의 모임 모두) */
+const meetDays = () => [...new Set([...S.rsvp.keys(), ...S.recite.keys()].map(k => k.split('|')[0]).concat([...S.att.keys()].map(k => k.split('|')[1]).filter(isClubDay), totalDate()))].filter(d => d && inPer(d, perNow())).sort().reverse();
+const pMeet = () => { const l = meetDays(); return U.pMeet === 'ALL' || l.includes(U.pMeet) ? U.pMeet : l.includes(totalDate()) ? totalDate() : l[0] || totalDate(); };
+const pDays = () => pMeet() === 'ALL' ? meetDays().reverse() : [pMeet()];
+const meetName = () => pMeet() === 'ALL' ? perName(perNow())+' 모임 전체' : mdw(pMeet())+' 모임';
+/* 주문 학기: 학기를 골랐으면 그 학기, 연도면 가장 최근 주문 학기 */
+const pOrd = () => perNow().length > 4 ? perNow() : ordLast();
+const coCls = t => noCls(t) ? '반 미배정' : clsName(t.grade+'-'+t.cls);
+const coSorted = () => { const n = t => noCls(t) ? 99 : ALL_CLS.indexOf(t.grade+'-'+t.cls); return activeTeachers().sort((a,b) => n(a) - n(b) || byName(a,b)); };
 const stuSorted = () => activeStudents().sort((a,b) => clsKey(a).localeCompare(clsKey(b)) || byAge(a,b));
 const EXPORTS = {
-  students:{name:'학생 명단·진도', group:'학생', build(){ const y = yNow();
-    return [['이름','클럽','반','학년','성별','담당코치','등록일','등록 학기','현재 핸드북','진도(%)','받은 상(개)',y+' 출석(○)',y+' 출석률(%)','달란트(누계)'],
+  students:{name:'학생 명단·진도', group:'학생', build(){ const y = perNow();
+    return [['이름','클럽','반','학년','성별','담당코치','등록일','등록 학기','현재 핸드북','진도(%)','받은 상(개)',perName(y)+' 출석(○)',perName(y)+' 출석률(%)','달란트(누계)'],
       stuSorted().map(st => { const b = curBook(st), c = attCount(st.id,y), r = attRate(c);
         return [st.name, CLUBS[st.club], st.cls, gradeLabel(st.grade), st.gender, st.teacher, st.regDate, st.regDate?semLabel(semOf(st.regDate)):'', BOOKS[b].name,
           Math.round(doneCount(st.id,b,coreCells(b))/coreCells(b).length*100), S.awards.filter(a => a.sid===st.id).length, c['○'], r===null?'':r, talentSum(st)]; })]; }},
-  att:{name:'학생 출석부', group:'출석', build(){ const y = yNow(), dates = [...new Set([...S.att.keys()].map(k => k.split('|')[1]).filter(d => d.startsWith(y)))].sort();
+  att:{name:'학생 출석부', group:'출석', build(){ const y = perNow(), dates = [...new Set(activeStudents().flatMap(st => [...marksOf(st.id).keys()]))].filter(d => inPer(d,y)).sort();
     return [['이름','반',...dates.map(md),'○','X','휴','△','출석률(%)'],
-      stuSorted().map(st => { const c = attCount(st.id,y), r = attRate(c); return [st.name, clsName(clsKey(st)), ...dates.map(d => S.att.get(st.id+'|'+d)||''), c['○'],c['X'],c['휴'],c['△'], r===null?'':r]; }),
-      [10,12,...dates.map(()=>5),4,4,4,4,8], y+'년']; }},
+      stuSorted().map(st => { const c = attCount(st.id,y), r = attRate(c); return [st.name, clsName(clsKey(st)), ...dates.map(d => marksOf(st.id).get(d)||''), c['○'],c['X'],c['휴'],c['△'], r===null?'':r]; }),
+      [10,12,...dates.map(()=>5),4,4,4,4,8], perName(y)]; }},
+  carry:{name:'단복·워크북 지참', group:'출석', build(){ const y = perNow(), by = [S.uniform, S.carry].map(x => new Set([...x].map(k => { const [id,d] = k.split('|'); return id+'|'+clubDayOf(d); })));
+    const dates = [...new Set(by.flatMap(x => [...x]).filter(k => { const st = stu(k.split('|')[0]); return st && !isTC(st) && st.active !== '0'; }).map(k => k.split('|')[1]))].filter(d => inPer(d,y)).sort();
+    return [['이름','반',...dates.map(md),'단복(회)','지참(회)'], stuSorted().map(st => { const v = dates.map(d => by.map(x => x.has(st.id+'|'+d)));
+      return [st.name, clsName(clsKey(st)), ...v.map(([u,c]) => (u?'단':'')+(c?'지':'')), v.filter(x => x[0]).length, v.filter(x => x[1]).length]; }), [10,12,...dates.map(()=>5),8,8], perName(y)+' (단 = 단복, 지 = 워크북 지참)']; }},
+  total:{name:'전체 취합', group:'모임', build(){ const L = [];
+    pDays().forEach(d => { const o = totalOf(d);
+      ALL_CLS.forEach(k => { const r = o.tr.find(x => x.k === k); L.push([d, clsName(k), o.coachOf(k).p, r.n, r['참석'], r['불참'], r.none, r.p, '']); });
+      L.push([d, '반 미배정 코치', o.coachNone, '', '', '', '', '', ''], ['합계 '+md(d), '', o.coaches, o.sum('n'), o.sum('참석'), o.sum('불참'), o.sum('none'), o.sum('p'), o.max]); });
+    return [['모임 날짜','반','코치','재적','참석','불참','미회신','핀 도전','간식 최대(개)'], L, [12,16,7,7,7,7,8,8,12], meetName()]; }},
+  rsvp:{name:'참석 회신 명단', group:'모임', build(){
+    return [['모임 날짜','이름','반','담당코치','회신','불참 사유','참석 집계'], pDays().flatMap(d => stuSorted().map(st => { const r = S.rsvp.get(d+'|'+st.id);
+      return [d, st.name, clsName(clsKey(st)), st.teacher||'', r ? r.status : '미회신', r ? r.reason||'' : '', cameOn(st.id, d) ? '참석' : r ? r.status : '미회신']; })), [12,10,12,10,8,18,10], meetName()]; }},
+  recite:{name:'암송핀 도전자', group:'모임', build(){ const ds = pDays();
+    return [['모임 날짜','이름','반','구절'], [...S.recite].map(([k,v]) => { const [d,id] = k.split('|'); return [d, stu(id), v]; }).filter(([d,st,v]) => st && v && ds.includes(d))
+      .sort((a,b) => a[0].localeCompare(b[0]) || isTC(a[1]) - isTC(b[1]) || clsKey(a[1]).localeCompare(clsKey(b[1])) || byAge(a[1],b[1])).map(([d,st,v]) => [d, st.name, isTC(st)?'코치':clsName(clsKey(st)), v]), [12,10,12,30], meetName()]; }},
   hand:{name:'핸드북 현황', group:'학생', build(){
     return [['이름','반','현재 핸드북','통과한 칸','전체 칸','진도(%)','마지막 통과일'],
       stuSorted().map(st => { const b = curBook(st), cs = coreCells(b), dn = doneCount(st.id,b,cs);
@@ -3953,27 +3999,34 @@ const EXPORTS = {
       [...S.awards].sort((a,b) => (a.date||'').localeCompare(b.date||'')).map(a => { const st = stu(a.sid), h = S.handed.get(a.id);
         return [a.date, st?st.name:'', st?(isTC(st)?'코치':clsName(clsKey(st))):'', a.label, itemName(a.itemId), +a.qty||0, a.by||'', h?'확인 ('+(h.by||'')+')':'']; }), [11,10,12,34,12,6,10,14]]; }},
   weekly:{name:'주간 점수·순위', group:'체육', build(){ const L = [];
-    ['SP','TT'].forEach(club => weekScores(club, semOf(today())).forEach(r => L.push([r.w, CLUBS[club], ...CLASSES.flatMap(t => [r.v[t], r.rk[t]+'위'])])));
-    return [['주일','클럽',...CLASSES.flatMap(t => [t+' 점수', t+' 순위'])], L, null, semLabel(semOf(today()))]; }},
-  game:{name:'체육 점수 자세히', group:'체육', build(){ const y = yNow(), L = [];
-    ['SP','TT'].forEach(club => gameDates(club).filter(d => d.startsWith(y)).forEach(d => {
+    ['SP','TT'].forEach(club => perWeekly(club).forEach(r => L.push([r.w, CLUBS[club], ...CLASSES.flatMap(t => [r.v[t], r.rk[t]+'위'])])));
+    return [['주일','클럽',...CLASSES.flatMap(t => [t+' 점수', t+' 순위'])], L, null, perName(perNow())]; }},
+  game:{name:'체육 점수 자세히', group:'체육', build(){ const y = perNow(), L = [];
+    ['SP','TT'].forEach(club => gameDates(club).filter(d => inPer(d,y)).forEach(d => {
       gameRows(club).forEach(([row,label]) => { const only = row.startsWith('g:') ? (r => r === row || r.startsWith(row+'#')) : ofExtra(row);
         const v = CLASSES.map(t => gamePts(d, club, t, only)); if (v.some(x => x)) L.push([d, CLUBS[club], label, ...v]); });
       AUTO_ROWS.forEach(([f,label]) => L.push([d, CLUBS[club], label+' (자동)', ...CLASSES.map(t => weekAuto(d,club,t)[f]*autoPts(f))]));
       L.push([d, CLUBS[club], '합계', ...CLASSES.map(t => teamTotal(d,club,t))]); }));
-    return [['주일','클럽','항목',...CLASSES.map(t => t+'팀')], L, [11,7,20,9,9,9,9], y+'년']; }},
+    return [['주일','클럽','항목',...CLASSES.map(t => t+'팀')], L, [11,7,20,9,9,9,9], perName(y)]; }},
   talents:{name:'달란트', group:'체육', build(){
     return [['이름','클럽','반','달란트 누계'], stuSorted().map(st => [st.name, CLUBS[st.club], st.cls, talentSum(st)])]; }},
   coaches:{name:'코치 명단', group:'코치', build(){
     return [['이름','맡은 반','코치 시작일','시작 학기','년차','한글 암송','영어 암송'],
-      activeTeachers().sort((a,b) => CLASSES.indexOf(a.cls) - CLASSES.indexOf(b.cls) || byName(a,b)).map(t => [t.name, t.cls?t.cls+'반':'', t.regDate||'', t.regDate?semLabel(semOf(t.regDate)):'', coachYears(t)||'',
+      coSorted().map(t => [t.name, coCls(t), t.regDate||'', t.regDate?semLabel(semOf(t.regDate)):'', coachYears(t)||'',
         doneCount(t.id,'MEM',memCells('K')), doneCount(t.id,'MEM',memCells('E'))])]; }},
-  coachatt:{name:'코치 출석부', group:'코치', build(){ const y = yNow(), list = activeTeachers().sort((a,b) => CLASSES.indexOf(a.cls) - CLASSES.indexOf(b.cls) || byName(a,b));
-    const dates = [...new Set([...S.att.keys()].filter(k => list.some(t => k.startsWith(t.id+'|'))).map(k => k.split('|')[1]).filter(d => d.startsWith(y)))].sort();
-    return [['이름','반','년차',...dates.map(md),'출석(○)','시상'], list.map(t => { const c = attCount(t.id,y), aw = coachAwards(t, y);
-      return [t.name, t.cls||'', coachYears(t)||'', ...dates.map(d => S.att.get(t.id+'|'+d)||''), c['○'], aw.join(' · ')]; }), [10,6,5,...dates.map(()=>5),7,24], y+'년']; }},
+  coachatt:{name:'코치 출석부', group:'코치', build(){ const y = perNow(), yy = y.slice(0,4), list = coSorted();
+    const dates = [...new Set([...S.att.keys()].filter(k => list.some(t => k.startsWith(t.id+'|'))).map(k => k.split('|')[1]).filter(d => inPer(d,y)))].sort();
+    return [['이름','반','년차',...dates.map(md),'출석(○)',yy+'년 시상'], list.map(t => { const c = attCount(t.id,y), aw = coachAwards(t, yy);
+      return [t.name, coCls(t), coachYears(t, yy)||'', ...dates.map(d => S.att.get(t.id+'|'+d)||''), c['○'], aw.join(' · ')]; }), [10,12,5,...dates.map(()=>5),7,24], perName(y)]; }},
   items:{name:'물품 재고', group:'물품', build(){
-    return [['물품','분류','재고','상태'], S.items.filter(i => i.active!=='0').map(i => { const n = stockOf(i.id); return [i.name, i.cat||'', n, n<=3?'부족':'']; })]; }},
+    return [['물품','분류','재고','상태'], S.items.filter(i => i.active!=='0' && !oldSize(i) && !(GEM_OLD.includes(i.name) && !stockOf(i.id))).map(i => { const n = stockOf(i.id); return [i.name, i.cat||'', n, n<=3?'부족':'']; })]; }},
+  order:{name:'티·워크북 주문 명단', group:'물품', build(){ const sem = pOrd(), v = (k,s) => { const x = ordVal(k, s, sem); return x ? ordItem(k, s, x) : '미선택'; };
+    return [['이름','반','구분','티','워크북'], [...stuSorted(), ...coSorted()].map(s => [s.name, isTC(s)?coCls(s):clsName(clsKey(s)), isTC(s)?'코치':'어린이', v('tee',s), v('wb',s)]), [10,14,8,20,26], semLabel(sem)]; }},
+  ordsum:{name:'티·워크북 주문 합계', group:'물품', build(){ const sem = pOrd(), m = new Map();
+    ['tee','wb'].forEach(k => ordPeople().forEach(s => { const x = ordVal(k, s, sem); if (!x) return; const n = ordItem(k, s, x), r = m.get(n) || [k === 'tee' ? '티' : '워크북', n, 0, 0, 0]; r[isTC(s)?3:2]++; r[4]++; m.set(n, r); }));
+    const L = [...m.values()].sort((a,b) => (a[0] === '티' ? 0 : 1) - (b[0] === '티' ? 0 : 1) || a[1].localeCompare(b[1], 'ko', {numeric:true}));
+    if (L.length) L.push(['합계', '', ...[2,3,4].map(i => L.reduce((n,r) => n + r[i], 0))]);
+    return [['구분','물품','어린이','코치','수량'], L, [8,28,8,8,8], semLabel(sem)]; }},
   events:{name:'어와나 주요 일정', group:'기타', build(){
     return [['날짜','끝 날짜','일정','장소','시간','메모'], events().map(e => [e.date, evNights(e) ? evEnd(e) : '', e.title, e.place||'', e.time||'', e.memo||''])]; }},
 };
@@ -4010,9 +4063,12 @@ async function printReady(X, wb, name){
 }
 function viewPrint(){
   const sel = U.pSel || (U.pSel = new Set(Object.keys(EXPORTS)));
-  const groups = [...new Set(Object.values(EXPORTS).map(d => d.group))];
+  const groups = [...new Set(Object.values(EXPORTS).map(d => d.group))], per = perNow(), meet = pMeet(), pl = perList();
+  const opt = (v, n, cur) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${n}</option>`;
   return `<section class="p"><h2>출력 (엑셀)</h2>
     <p class="muted small" style="margin:0 0 8px">받을 항목을 고르면 한 엑셀 파일에 항목마다 시트(탭)로 들어갑니다. 제목·머리줄 색·줄무늬·테두리·필터가 자동으로 들어가 바로 인쇄할 수 있습니다.</p>
+    <label class="fld"><span>기간 (출석·경기 표)</span><select id="pPer">${(pl.includes(per) ? pl : [per, ...pl]).map(p => opt(p, perName(p), per)).join('')}</select></label>
+    <label class="fld"><span>모임 날짜 (전체 취합·회신·암송핀 표)</span><select id="pMeet">${meetDays().map(d => opt(d, d.slice(0,4)+'년 '+mdw(d), meet)).join('')}${opt('ALL', '기간 안의 모임 모두', meet)}</select></label>
     <div class="btns" style="margin:0 0 6px"><button class="btn" id="pAll">모두 고르기</button><button class="btn" id="pNone">모두 빼기</button></div>
     ${groups.map(g => `<div class="lab">${g}</div>${Object.entries(EXPORTS).filter(([,d]) => d.group === g).map(([k,d]) => `<label class="chk prow"><input type="checkbox" data-pk="${k}" ${sel.has(k)?'checked':''}> ${d.name}</label>`).join('')}`).join('')}
     <div class="btns"><button class="btn pri" id="pGo">선택한 ${sel.size}개 엑셀로 받기</button></div></section>`;
@@ -4023,7 +4079,7 @@ const exportXlsx = () => runExport(Object.keys(EXPORTS), '전체기록');
 /* ===== 19. 화면 그리기와 이벤트 ===== */
 const publicId = () => { const m = /^#n\/(\d{4}-\d{2}-\d{2})$/.exec(location.hash); return m ? m[1] : ''; };
 function render(keepScroll){
-  _wi = null; _act = null; _wr = new Map();
+  _wi = null; _act = _mk = null; _wr = new Map();
   if (publicId()){ renderPublic(publicId()); return; }
   if (!S.token){ viewLogin(); return; }
   if (!S.loaded) return;
@@ -4303,6 +4359,7 @@ $('#view').addEventListener('click', async e => {
   }
 });
 $('#view').addEventListener('change', e => {
+  if (e.target.id === 'pPer' || e.target.id === 'pMeet'){ U[e.target.id] = e.target.value; return render(true); }
   if (e.target.dataset.pk){ const k = e.target.dataset.pk; e.target.checked ? U.pSel.add(k) : U.pSel.delete(k); const b = $('#pGo'); if (b) b.textContent = `선택한 ${U.pSel.size}개 엑셀로 받기`; return; }
   if (e.target.id === 'tDate'){ U.date = e.target.value; render(true); }
   if (e.target.id === 'aDate'){ U.attDate = e.target.value; render(true); }
