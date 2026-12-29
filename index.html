@@ -3393,8 +3393,8 @@ function viewDuesPay(){
     return `<div class="tpRow${on?' on':''}" data-dpid="${s.id}"><button type="button" class="tpHd" data-dpopen="${s.id}" aria-expanded="${on}">${clsDot(s)}<b>${esc(s.name)}</b><span class="${done?'ok':'no'}">${r.paid ? `${r.date ? md(r.date)+' ' : ''}입금 ${tpWon(r.paid)} · ` : ''}${st}</span></button>${open}</div>`; };
   return `<section class="p" id="duesPay"><h2>회비 납부 확인 <span class="muted">· ${semLabel(sem)}</span></h2>
     ${duSemChips()}<p class="muted small" style="margin:0">이름을 누르고 완납을 누르면 저장됩니다. 카톡으로 보낸 주소도 이 명단으로 열립니다.</p>
-    <div class="chips" style="margin:6px 0">${[['SP','스팍스'],['TT','티엔티'],['ALL','전체']].map(([k,n]) => chip(n, (U.dpClub||'ALL') === k, `type="button" data-dpclub="${k}"`, 'sm').replace('>', '>'+clubIc(k))).join('')}</div>
-    <div class="dpSum"><span>어린이 ${all.length}명 · 완납 ${cnt['완납']||0}명 · 미납 ${cnt['미납']||0}명${cnt['일부 납부'] ? ` · 일부 납부 ${cnt['일부 납부']}명` : ''}${cnt['초과 확인'] ? ` · 초과 확인 ${cnt['초과 확인']}명` : ''} · 입금 <b>${tpWon(sum)}</b></span><label><input type="checkbox" id="dpPaid" ${U.dpPaid?'checked':''}> 납부자만 보기</label></div>
+    <div class="dpSum"><div class="chips">${[['SP','스팍스'],['TT','티엔티'],['ALL','전체']].map(([k,n]) => chip(n, (U.dpClub||'ALL') === k, `type="button" data-dpclub="${k}"`, 'sm').replace('>', '>'+clubIc(k))).join('')}</div><label><input type="checkbox" id="dpPaid" ${U.dpPaid?'checked':''}> 납부자만 보기</label></div>
+    <p style="margin:6px 0;font-size:14px">어린이 ${all.length}명 · 완납 ${cnt['완납']||0}명 · 미납 ${cnt['미납']||0}명${cnt['일부 납부'] ? ` · 일부 납부 ${cnt['일부 납부']}명` : ''}${cnt['초과 확인'] ? ` · 초과 확인 ${cnt['초과 확인']}명` : ''} · 입금 <b>${tpWon(sum)}</b></p>
     ${['SP','TT'].map(k => { const a = all.filter(s => s.club === k), l = list.filter(s => s.club === k), n = a.filter(s => dpState(sem, s.id) === '완납').length;
       return l.length ? `<div class="stgh dpG">${clubIc(k)}${CLUBS[k]} <span>${a.length}명 · 완납 ${n}명</span></div>${l.map(row).join('')}` : ''; }).join('') || '<div class="empty">입금한 어린이가 없습니다.</div>'}
     ${dpListText() ? `<div class="lab">보낼 글</div><pre class="ntext emopv">${esc(dpListText())}</pre>` : ''}${emoPick('dues', emo012(c.emo), 'dueslist')}
