@@ -4809,9 +4809,10 @@ function paidLine(p,i){
  return parts.join(' / ');
 }
 function report(){return ['어와나 올림픽 납부 확인',...paidPeople().map(paidLine),paidPeople().length+1+'.',paidPeople().length+2+'.','','회비 납부: '+feeUrl(),'관리자 로그인 후 납부자만 확인할 수 있습니다.'].join('\n');}
+/* 이름 칸의 전달: 그 사람이 완납이면 지금까지 완납한 사람 모두를 보냄 */
 function individualReport(id){
- const p=ctx.people.find(x=>x.id===id);if(!p||record(ctx.records[id]).paid<=0)return '';
- return ['어와나 올림픽 납부 확인',paidLine(p,0),'','회비 납부: '+feeUrl(),'관리자 로그인 후 납부자만 확인할 수 있습니다.'].join('\n');
+ const ok=ctx.people.filter(p=>{const r=record(ctx.records[p.id]);return r.paid>0&&status(r,ctx.data)==='완납';});if(!ok.some(p=>p.id===id))return '';
+ return ['어와나 올림픽 납부 확인',...ok.map(paidLine),'','완납 '+ok.length+'명','','회비 납부: '+feeUrl(),'관리자 로그인 후 납부자만 확인할 수 있습니다.'].join('\n');
 }
 function shareIcon(){
  return '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2"/><path d="M14 11a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l2-2"/></svg>';
