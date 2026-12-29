@@ -3253,20 +3253,21 @@ function duBase(sem){
 const duSem = () => U.dSem || semOf(today()), duKey = sem => 'dues:'+sem;
 const duConf = sem => Object.assign(duBase(sem), S.settings[duKey(sem)] || {});
 const duNow = () => U.dDraft || duConf(duSem()), duDirty = () => !!U.dDraft;
-/* 입금 계좌: 처음에는 임의 값. 고친 값은 이 기기(브라우저)에만 저장하고 서버·시트에는 보내지 않음 */
+/* 입금 계좌: 처음에는 임의 값. 고친 값은 설정(duesBank)에 저장해 모든 기기에 똑같이 보임 */
 const DU_BANK = {bank:'○○은행', no:'000-0000-0000', name:'홍길동'}, DU_BANK_N = {bank:'은행명', no:'계좌번호', name:'입금주'};
-const bankSet = o => { U.dBank = Object.assign(duBank(), o); try { localStorage.setItem('awana.bank', JSON.stringify(U.dBank)); } catch(_){} };
-const duBank = () => { if (!U.dBank) try { U.dBank = JSON.parse(localStorage.getItem('awana.bank')) || null; } catch(_){} return Object.assign({}, DU_BANK, U.dBank); }, duBankMiss = () => Object.keys(DU_BANK).find(k => !duBank()[k].trim() || duBank()[k].trim() === DU_BANK[k]);
+const duBankOld = () => { try { return JSON.parse(localStorage.getItem('awana.bank')); } catch(_){ return null; } };   // 잠시 기기에만 저장하던 때의 값
+const duBank = () => Object.assign({}, DU_BANK, S.settings.duesBank || duBankOld(), U.dBank), duBankMiss = () => Object.keys(DU_BANK).find(k => !duBank()[k].trim() || duBank()[k].trim() === DU_BANK[k]);
 const DU_BANKS = ['KB국민은행','신한은행','우리은행','하나은행','NH농협은행','IBK기업은행','카카오뱅크','토스뱅크','케이뱅크','SC제일은행','한국씨티은행','iM뱅크(대구)','부산은행','경남은행','광주은행','전북은행','제주은행','Sh수협은행','KDB산업은행','우체국','새마을금고','신협'];
 function bankPick(){
   const cur = duBank().bank, own = cur !== DU_BANK.bank && !DU_BANKS.includes(cur) ? cur : '';
   const d = dlg(`<h2>은행 고르기</h2><div class="bankLs">${DU_BANKS.map(b => `<button type="button" data-bank="${b}" class="${b === cur ? 'on' : ''}" aria-pressed="${b === cur}">${b}</button>`).join('')}</div>
     <label class="fld"><span>목록에 없으면 직접 쓰기</span><input id="bkOwn" autocomplete="off" value="${esc(own)}"></label>
     <div class="btns"><button class="btn" data-close>닫기</button><button class="btn pri" id="bkOk">직접 쓴 이름으로</button></div>`);
-  const put = v => { bankSet({bank:v}); closeDlg(); render(true); };
+  const put = v => { U.dBank = Object.assign({}, U.dBank, {bank:v}); bankSave(); closeDlg(); render(true); };
   d.querySelectorAll('[data-bank]').forEach(b => b.onclick = () => put(b.dataset.bank));
   d.querySelector('#bkOk').onclick = () => { const v = d.querySelector('#bkOwn').value.trim(); v ? put(v) : toast('은행 이름을 적어 주세요'); };
 }
+function bankSave(){ const v = duBank(); U.dBank = null; if (JSON.stringify(v) === JSON.stringify(S.settings.duesBank)) return; tpPut('duesBank', v).then(() => { try { localStorage.removeItem('awana.bank'); } catch(_){} toast('입금 계좌를 저장했습니다'); }).catch(() => {}); }
 const duBankText = () => { const b = duBank(); return `${b.bank.trim()} ${b.no.trim()} (입금주 ${b.name.trim()})`; };
 const duWon = n => { n = +n||0; return n && n % 10000 === 0 ? (n/10000).toLocaleString('ko-KR')+'만원' : tpWon(n); };
 const duLink = (sem, sid) => location.href.split('#')[0] + '#pay/' + sem + (sid ? '/'+sid : '');
@@ -3283,7 +3284,7 @@ function duText(){
   return L.join('\n');
 }
 function duInput(el){
-  if (el.dataset.dubank) bankSet({[el.dataset.dubank]:el.value});
+  if (el.dataset.dubank) U.dBank = Object.assign({}, U.dBank, {[el.dataset.dubank]:el.value});
   else { if (!U.dDraft) U.dDraft = duConf(duSem()); const k = el.dataset.du; U.dDraft[k] = el.type === 'checkbox' ? el.checked : k === 'fee' ? wonNum(el.value) : el.value;
     if (el.type === 'date') el.previousElementSibling.textContent = el.value ? mdw(el.value) : '날짜 고르기'; }
   const p = $('#duPrev'); if (p) p.textContent = duText();
@@ -3312,7 +3313,7 @@ function viewDues(){
   return `<section class="p duF"><h2>회비 안내문 <span class="muted">· ${semLabel(sem)}</span></h2>
     <div class="chips" role="group" aria-label="학기 고르기" style="margin:0 0 10px">${sems.map(x => chip(semLabel(x), x === sem, `type="button" data-dusem="${x}"`, 'sm')).join('')}</div>
     ${F('greet')}<div class="olyFeeGrid">${F('day')}${F('due')}${F('time')}${F('place')}${F('fee')}${F('use')}
-    <div class="olyFeeField"><span>은행명</span><button type="button" class="bankBtn" id="duBankBt" aria-haspopup="dialog" aria-label="은행 고르기">${esc(duBank().bank)}<i aria-hidden="true">▾</i></button></div>${['name','no'].map(k => `<label class="olyFeeField" ${k === 'no' ? 'style="grid-column:1/-1"' : ''}><span>${DU_BANK_N[k]}</span><input type="text" autocomplete="off" data-dubank="${k}" value="${esc(duBank()[k])}"></label>`).join('')}<p class="muted small" style="grid-column:1/-1;margin:0">${duBankMiss() ? '임의 값을 실제 내용으로 고쳐 주세요. ' : ''}은행명·입금주·계좌번호는 이 기기에만 저장됩니다.</p></div>
+    <div class="olyFeeField"><span>은행명</span><button type="button" class="bankBtn" id="duBankBt" aria-haspopup="dialog" aria-label="은행 고르기">${esc(duBank().bank)}<i aria-hidden="true">▾</i></button></div>${['name','no'].map(k => `<label class="olyFeeField" ${k === 'no' ? 'style="grid-column:1/-1"' : ''}><span>${DU_BANK_N[k]}</span><input type="text" autocomplete="off" data-dubank="${k}" value="${esc(duBank()[k])}"></label>`).join('')}<p class="muted small" style="grid-column:1/-1;margin:0">${duBankMiss() ? '임의 값을 실제 내용으로 고쳐 주세요. ' : ''}한 번 넣으면 저장되어 모든 기기에 똑같이 보입니다.</p></div>
     ${F('info')}${F('move')}${F('body')}${F('pray')}
     <div class="olyPayBtns capBtns"><button type="button" class="cbtn give duSv" data-cap="저장" id="duSave" aria-label="안내문 저장" title="안내문 저장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg></button></div></section>
   <section class="p"><h2>보낼 글</h2><pre class="ntext" id="duPrev">${esc(duText())}</pre>${emoPick('dues', emo012(c.emo))}
@@ -4718,6 +4719,7 @@ $('#view').addEventListener('change', e => {
   if (e.target.id === 'rDate'){ U.rDate = U.tDate = e.target.value; render(true); }
   if (e.target.id === 'cDate'){ U.rDate = e.target.value; render(true); }
   if (e.target.id === 'recDate' || e.target.id === 'recDate2'){ U.recDate = e.target.value; render(true); recSoon(1500); }
+  if (e.target.dataset.dubank) return bankSave();
   if (e.target.dataset.du){ const x = e.target, y = emoText(x.value); if (/^(text|textarea)$/.test(x.type) && y !== x.value){ x.value = y; duInput(x); }   // (해) → ☀️ 처럼 그림으로
     if (duDirty()) duSave().then(() => toast('안내문을 저장했습니다')).catch(() => {}); return; }
   if (e.target.id === 'dpPaid'){ U.dpPaid = e.target.checked; return render(true); }
