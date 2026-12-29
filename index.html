@@ -893,6 +893,10 @@ window.addEventListener('focus', autoReload);
 /* 현황판·경기를 켜 둔 동안에는 다른 휴대폰에서 넣은 점수도 30초쯤마다 받아 옵니다 (10분 동안 만지지 않으면 쉼) */
 let touchAt = Date.now();
 ['pointerdown','keydown','scroll'].forEach(e => document.addEventListener(e, () => { touchAt = Date.now(); }, {capture:true, passive:true}));
+/* 일요일 밤 12시가 지나 주가 바뀌면, 켜 둔 화면도 새 주의 점수로 넘어갑니다 */
+let shownWeek = '';
+setInterval(() => { const w = thisWeek(); if (!shownWeek) shownWeek = w; if (w === shownWeek || !S.loaded || publicId() || savePending || isTyping()) return;
+  shownWeek = w; U.tDate = U.gDate = U.awWeek = U.recDate = ''; render(true); }, 5000);
 setInterval(() => { if (/^#(board|game)/.test(location.hash) && Date.now() - touchAt < 600000) autoReload(28000); }, 30000);
 /* 새 버전 안내: 지금 열린 앱 파일의 날짜(document.lastModified)보다 사이트의 파일이 새것이면 알려 줌. 올릴 때 따로 고칠 번호는 없음 */
 const APP_AT = Date.parse(document.lastModified) || Date.now();
@@ -998,7 +1002,7 @@ function actSet(){
 }
 const cameOn = (sid, date) => { const m = S.att.get(sid+'|'+date) || ''; return m === '○' || (!m && actSet().has(sid+'|'+date)); };
 const isClubDay = date => new Date(date+'T00:00').getDay() === 0 || S.meetings.some(m => m.date === date);
-/* 평일에 넣은 기록은 그 주 주일 모임의 것으로 봅니다 (예: 12/28(월) → 12/27(일)) */
+/* 평일에 넣은 기록은 그 주 주일 모임의 것으로 봅니다 (한 주는 월~일, 예: 12/28(월) → 1/3(일)) */
 const clubDayOf = date => isClubDay(date) ? date : weekOf(date);
 /* 한 사람의 출석 표시 {날짜: ○·X·휴·△}. 어린이는 cameOn과 같은 기준(활동 = 출석, 평일 기록 = 그 주 모임)이라 출석부·출석률·출석상이 전체 취합과 맞습니다 */
 function marksOf(sid){
@@ -1118,7 +1122,7 @@ function attCard(st){
     ${rv?`<div class="small" style="color:${rv.status==='불참'?'var(--red)':'var(--green)'}">미리 회신: ${rv.status}${rv.reason?' ('+esc(rv.reason)+')':''}</div>`:''}
     <div class="atts">${ab('y', m==='○', `data-m="○" data-att="${st.id}"`, '출석', '<path d="M5 12l5 5 9-10"/>')}${ab('n', m==='X', `data-m="X" data-att="${st.id}"`, '불출석', '<path d="M6 6l12 12M18 6L6 18"/>')}${ab('u', uni, `data-uni="${st.id}"`, '단복', '<path d="M8 4L3 7l2 5 2-1v9h10v-9l2 1 2-5-5-3c-1 1.600-2.300 2.500-4 2.500S9 5.600 8 4z"/>')}${ab('w', car, `data-carry="${st.id}"`, '워크북 지참', '<path d="M5 5.500A2.500 2.500 0 0 1 7.500 3H19v18H7.500A2.500 2.500 0 0 1 5 18.500zM5 18.500A2.500 2.500 0 0 1 7.500 16H19"/>')}</div>
     ${m==='휴'||m==='△'?`<p class="small" style="margin:8px 0 0;text-align:center">이날은 <b>${m==='휴'?'휴강':'연락 후 결석(△)'}</b>으로 기록되어 있습니다. 출석이나 불출석을 누르면 바뀝니다.</p>`:''}
-    <p class="muted small" style="margin:8px 0 0">같은 표시를 다시 누르면 지워집니다. [단복]이나 [워크북 지참]을 누르거나 핸드북 칸을 기록하면 출석도 함께 표시되고(평일에 넣은 칸은 그 주 주일 출석), [불출석]을 누르면 단복·워크북 지참이 꺼집니다. 출석·단복·지참은 각각 팀 점수 ${gameCfg().att}·${gameCfg().uniform}·${gameCfg().carry}점입니다.</p>
+    <p class="muted small" style="margin:8px 0 0">같은 표시를 다시 누르면 지워집니다. [단복]이나 [워크북 지참]을 누르거나 핸드북 칸을 기록하면 출석도 함께 표시되고(평일에 넣은 칸은 다가오는 주일 출석), [불출석]을 누르면 단복·워크북 지참이 꺼집니다. 출석·단복·지참은 각각 팀 점수 ${gameCfg().att}·${gameCfg().uniform}·${gameCfg().carry}점입니다.</p>
   </section>`;
 }
 
@@ -1388,7 +1392,7 @@ function giveDialog(key){
 }
 
 /* 앱에 날개·수상대를 넣기 전에 이미 받은 아이: 재고를 줄이지 않고 받은 것으로 표시 */
-function oldHolders(){ const wk = weekOf(lastSunday()); return activeStudents().flatMap(pendingOf).filter(t => (t.type === 'wing' || t.type === 'board') && t.date && weekOf(t.date) < wk); }
+function oldHolders(){ const wk = thisWeek(); return activeStudents().flatMap(pendingOf).filter(t => (t.type === 'wing' || t.type === 'board') && t.date && weekOf(t.date) < wk); }
 function hadDlg(){
   const l = oldHolders();
   const d = dlg(`<h2>전에 받은 날개·수상대</h2><p class="muted small">지난주까지 첫 보석·성취씰을 달성한 아이들입니다. 이미 받은 아이만 체크한 채로 저장하세요. 재고는 줄지 않습니다.</p>
@@ -1410,21 +1414,21 @@ function hadDlg(){
 function heat(n, of){ const f = of ? n/of : 0; return f===0?'h0':f<.34?'h1':f<.67?'h2':f<1?'h3':'h4'; }
 /* 주간 최종 점수표 (현황판의 암송핀 도전 아래): 전체 취합에서 고른 모임의 주 */
 function finalSection(date){
-  return `<section class="p"><h2>주간 최종 점수표 <span class="muted">· ${mdw(date)}</span></h2>
+  return `<section class="p"><h2>주간 최종 점수표 <span class="muted">· ${(t => { t.setDate(t.getDate()-6); return mdw(iso(t)); })(new Date(date+"T00:00"))}~${mdw(date)}</span></h2>
     <p class="muted small" style="margin:0">핸드북 = 출석·단복·워크북 지참·핸드북 암송. 암송핀 = 도전 성공(재도전은 제외)·학생 카드의 암송 말씀. 게임 = 경기·다섯 세기·응원·특별 점수.</p>
     <h3>${VEST}SPARKS</h3>${finalTable(date,'SP')}<h3>${POLO}T&amp;T</h3>${finalTable(date,'TT')}
     <div style="display:flex;justify-content:center;gap:8px;margin-top:8px"><button class="cbtn give on" id="shFinal" aria-label="최종 점수표 카톡으로 보내기" title="카톡으로 보내기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4C7 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9L6.5 20l3.6-2.2c.6.1 1.2.2 1.9.2 5 0 9-3.1 9-7s-4-7-9-7z"/></svg></button><button class="cbtn give" id="cpFinal" aria-label="최종 점수표 복사" title="복사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></div></section>`;
 }
 function viewBoard(){
   if (!U.bCls) U.bCls = U.cls;
-  return rsvpTotal(totalDate()) + finalSection(weekOf(totalDate())) + `<section class="p"><h2 class="awh"><span>시상 물품 <span class="muted">· ${mdw(weekOf(U.awWeek || lastSunday()))} 주간</span></span><label class="cbtn give awd" title="주일 날짜 고르기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" id="awWeek" aria-label="주일 날짜 고르기" value="${U.awWeek || lastSunday()}" onclick="try{this.showPicker()}catch(_){}"></label></h2>
+  return rsvpTotal(totalDate()) + finalSection(weekOf(totalDate())) + `<section class="p"><h2 class="awh"><span>시상 물품 <span class="muted">· ${mdw(weekOf(U.awWeek || thisWeek()))} 주간</span></span><label class="cbtn give awd" title="주일 날짜 고르기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" id="awWeek" aria-label="주일 날짜 고르기" value="${U.awWeek || thisWeek()}" onclick="try{this.showPicker()}catch(_){}"></label></h2>
     <p class="muted small" style="margin:0">그 주에 출석·암송·핸드북 칸이 채워져 달성한 보석·뺏지·핀입니다. 이미 지급한 것은 흐리게 보입니다.</p>
     ${weekPeople()}</section>
   ${awardTable('SP')}${awardTable('TT')}
-  <section class="p"><h2>준비할 물품 <span class="muted">· ${md(U.awWeek || lastSunday())} 주간</span></h2>${needSummary()}
+  <section class="p"><h2>준비할 물품 <span class="muted">· ${md(U.awWeek || thisWeek())} 주간</span></h2>${needSummary()}
     <div class="icbs">${isAdmin() && oldHolders().length ? `<button type="button" class="icb" id="hadBtn" aria-label="전에 받은 날개·수상대 표시 (${oldHolders().length}건)" title="전에 받은 날개·수상대 표시"><span class="cbtn give"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H6v17h12V4h-3"/><path d="M9 2.500h6v3.500H9z"/><path d="M9 13.500l2.200 2.200 4-4.400"/></svg><b>${oldHolders().length}</b></span><small>날개·수상대</small></button>` : ''}
     <a class="icb" href="#items" aria-label="물품 재고 · 지급 기록 보기" title="물품 재고 · 지급 기록 보기"><span class="cbtn give on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></span><small>재고·지급</small></a></div></section>
-  ${weekSection(U.bCls.split('-')[0], weekOf(lastSunday()))}
+  ${weekSection(U.bCls.split('-')[0], thisWeek())}
   ${progressBoard()}
   ${coachAttStats()}`;
 }
@@ -1535,7 +1539,7 @@ const WB_IMG = {SPE:'items/wb_SPE.webp', HG:'items/wb_HG.webp', WR:'items/wb_WR.
 /* 관리자가 고친 물품 모습: settings.itemLook[물품ID] = {label 보일 이름, img {id, thumb}, grp 넣을 표 제목} */
 const itemLook = id => (S.settings.itemLook || {})[id] || {};
 /* 이번 주 수량을 손으로 고친 값: 자동 계산에 더할 수. 티·워크북처럼 학기 누계인 물품은 학기별, 나머지는 주별로 따로 둡니다 */
-const adjKey = i => (i.cat === '워크북' || sizeOf(i.name) ? 's' + ordLast() : weekOf(U.awWeek || lastSunday())) + '|' + i.id;
+const adjKey = i => (i.cat === '워크북' || sizeOf(i.name) ? 's' + ordLast() : weekOf(U.awWeek || thisWeek())) + '|' + i.id;
 const weekAdj = i => +(S.settings.weekAdj || {})[adjKey(i)] || 0;
 async function fillItemPics(){
   for (const id of new Set([...document.querySelectorAll('img[data-iimg]')].filter(x => !x.getAttribute('src')).map(x => x.dataset.iimg))){
@@ -1612,7 +1616,7 @@ function stockTabOf([t, its, , size]){
 }
 function stockGrid(all, pinOf, mode){   // mode = 단추 이름 (stockTabOf)
   const items = all.filter(i => !itemLook(i.id).grp), put = all.filter(i => itemLook(i.id).grp);   // put = 빈 칸을 눌러 그 표에 넣은 물품
-  const {out, left} = weekOut(), wk = U.awWeek || lastSunday();
+  const {out, left} = weekOut(), wk = U.awWeek || thisWeek();
   const groups = [];
   ITEM_CATS.forEach(cat => {
     if (cat === '기타') groups.push(['교사 물품', TEACH_ITEMS.map(t => items.find(i => i.name === t[0])).filter(Boolean), 4]);
@@ -1662,7 +1666,7 @@ function stockGrid(all, pinOf, mode){   // mode = 단추 이름 (stockTabOf)
       for (let k = 0; k < cs.length; k += per) chunks.push(tbl(cs.slice(k, k+per), per, size, isAdmin() && !size && !title.startsWith('나누기 전') ? title : ''));
       return `<div class="stgh">${clubIc(title)}${esc(title)}</div>${chunks.join('')}`; }).join('');
 }
-function weekTargets(st){ const wk = weekOf(U.awWeek || lastSunday()); return targetsOf(st).filter(t => t.date && weekOf(t.date) === wk); }
+function weekTargets(st){ const wk = weekOf(U.awWeek || thisWeek()); return targetsOf(st).filter(t => t.date && weekOf(t.date) === wk); }
 function gemTables(club){
   const books = club === 'SP' ? ['HG','WR','SS'] : ['A1','A2','C1','C2'];
   const kids = ALL_CLS.filter(k => k.startsWith(club+'-')).flatMap(k => clsStudents(k));
@@ -1760,7 +1764,7 @@ const REC_KEY = w => 'weekRec:'+w;
 function recSnap(w){   // w = 그 주 일요일
   const rows = ['SP','TT'].flatMap(club => CLASSES.map(cls => { const a = weekAuto(w, club, cls), book = bookPts(w, club, cls), game = gamePts(w, club, cls);
     return {club, cls, kids:clsStudents(club+'-'+cls).length, att:a.att, uni:a.uni, carry:a.carry, sec:a.sec, mem:a.mem, book, game, total:book+game}; }));
-  const tc = activeTeachers(), days = rng(0,6).map(i => { const t = new Date(w+'T00:00'); t.setDate(t.getDate()+i); return iso(t); });
+  const tc = activeTeachers(), days = rng(0,6).map(i => { const t = new Date(w+'T00:00'); t.setDate(t.getDate()-6+i); return iso(t); });
   const co = tc.filter(t => days.some(d => S.att.get(t.id+'|'+d) === '○')).length;
   return Object.assign({week:w, rows, coach:{att:co, all:tc.length}}, recPeople(w, days));
 }
@@ -1881,7 +1885,7 @@ function recYear(){
   const ind = people.map(([x,l]) => `<h3 class="semh">${clsHead(x)} <span class="muted">${l.length}명</span></h3><table class="tbl recT"><tr class="fhd"><th>이름</th><th>출석</th><th>달란트</th></tr>${l.map(r => `<tr><td><a class="nmk" href="#student/${r.s.id}">${dot(r.s)}${esc(r.s.name)}</a></td><td>${r.att}회</td><td><b>${r.tal.toLocaleString()}</b></td></tr>`).join('')}</table>`).join('');
   const tcs = activeTeachers().map(t => ({s:t, att:attN.get(t.id)||0}));
   const coachInd = tcs.length ? `<h3 class="semh" style="margin-top:14px">${COACH}코치 <span class="muted">${tcs.length}명</span></h3><table class="tbl recT"><tr class="fhd"><th>이름</th><th>출석</th></tr>${tcs.sort((a,b) => b.att-a.att || byName(a.s,b.s)).map(r => `<tr><td><a class="nmk" href="#student/${r.s.id}"><i class="cdot2" style="width:9px;height:9px;margin:0 4px 0 0;background:${CLS_DOT[r.s.cls] || '#b8bec8'}" role="img" aria-label="${CLS_DOT[r.s.cls] ? esc(r.s.cls)+'반' : '반 미배정'}"></i>${esc(r.s.name)}</a></td><td>${r.att}회</td></tr>`).join('')}</table>` : '';
-  const rd = U.recDate || lastSunday(), wk = weekOf(rd);   // 반별 점수는 고른 주만
+  const rd = U.recDate || thisWeek(), wk = weekOf(rd);   // 반별 점수는 고른 주만
   const cls = ['SP','TT'].map(club => { const rows = CLASSES.map(t => { const g = gamePts(wk,club,t), bk = bookPts(wk,club,t); return {t, g, bk, s:g+bk}; }).sort((a,b) => b.s-a.s);
     return `<h3 class="semh">${club === 'SP' ? VEST : POLO}${CLUBS[club]}</h3><table class="tbl recT"><tr class="fhd"><th>반</th><th>경기</th><th>워크북</th><th>합계</th><th>순위</th></tr>${rows.map((r,i) => `<tr><td class="k-${r.t}"><i class="cdot2" style="width:9px;height:9px;margin:0 4px 0 0;background:${CLS_DOT[r.t]}"></i>${r.t}</td><td>${r.g.toLocaleString()}</td><td>${r.bk.toLocaleString()}</td><td><b>${r.s.toLocaleString()}</b></td><td>${rkMark(i+1)}</td></tr>`).join('')}</table>`; }).join('');
   const byId = new Map(S.students.map(s => [s.id, s]));
@@ -1892,16 +1896,16 @@ function recYear(){
     <p class="muted small" style="margin:0 0 6px">연말 시상에 쓰는 누계입니다. 기간을 고르면 그 기간 기록만 셉니다. (1학기 2~7월, 2학기 8월~다음 해 1월)</p>
     <div class="chips" style="justify-content:center">${chips}</div></section>
   <section class="p recY"><h2>개인별 출석 · 달란트</h2><p class="muted small" style="margin:0 0 6px">반마다 출석이 많은 순서입니다. 이름을 누르면 카드가 열립니다. 코치는 달란트가 없어 출석만 셉니다.</p>${ind || '<p class="muted small">학생이 없습니다.</p>'}${coachInd}</section>
-  <section class="p recY"><h2>반별 점수 <span class="muted">· ${mdw(wk)} 주</span></h2><p class="muted small" style="margin:0 0 6px">고른 날짜가 든 주(일~토)의 점수만 나옵니다. 경기 = 현황판 게임 점수, 워크북 = 출석·단복·지참·핸드북·말씀 점수입니다. 아래 주간 기록도 같은 주로 바뀝니다.</p>
+  <section class="p recY"><h2>반별 점수 <span class="muted">· ${mdw(wk)} 주</span></h2><p class="muted small" style="margin:0 0 6px">고른 날짜가 든 주(월~일)의 점수만 나옵니다. 경기 = 현황판 게임 점수, 워크북 = 출석·단복·지참·핸드북·말씀 점수입니다. 아래 주간 기록도 같은 주로 바뀝니다.</p>
     <label class="fld" style="margin-top:0"><span>모임 날짜</span><input type="date" id="recDate2" value="${rd}"></label>${cls}</section>
   <section class="p recY"><h2>암송핀 도전자 <span class="muted">${rc.length}건 · ${people2}명</span></h2>${rc.map(r => `<div class="row"><div class="grow"><b>${dot(r.s)}${esc(r.s.name)}</b> <span class="small muted">${clsLabel(clsKey(r.s))}</span><div class="small">${esc(r.v)}</div></div><span class="small muted">${md(r.d)}</span></div>`).join('') || '<p class="muted small">이 기간 도전자가 없습니다.</p>'}</section>`;
 }
 const recStamp = v => v ? String(v).slice(5,16).replace('-','/').replace('T',' ') : '';
 function viewRecords(){
-  const date = U.recDate || lastSunday(), w = weekOf(date), sv = S.settings[REC_KEY(w)];
+  const date = U.recDate || thisWeek(), w = weekOf(date), sv = S.settings[REC_KEY(w)];
   const saved = Object.keys(S.settings).filter(k => k.startsWith('weekRec:')).map(k => k.slice(8)).sort().reverse();
   return recYear() + `<section class="p"><h2>주간 기록</h2>
-    <p class="muted small" style="margin:0 0 6px">출석·단복·워크북 지참·핸드북 암송·말씀 암송·주간 점수를 반별로 모은 표입니다. 고른 날짜가 들어 있는 주(일~토)로 셉니다.</p>
+    <p class="muted small" style="margin:0 0 6px">출석·단복·워크북 지참·핸드북 암송·말씀 암송·주간 점수를 반별로 모은 표입니다. 고른 날짜가 들어 있는 주(월~일)로 셉니다.</p>
     <label class="fld" style="margin-top:0"><span>모임 날짜</span><input type="date" id="recDate" value="${date}"></label></section>
   <section class="p"><h2>${mdw(w)} 주 <span class="muted">${sv ? '· '+recStamp(sv.savedAt)+' 자동 저장됨' : recSigs().has(w) ? '· 곧 자동 저장됩니다' : '· 기록 없음'}</span></h2>
     ${recTable(recSnap(w))}
@@ -2404,8 +2408,10 @@ function pts(v, type){
   return +v || 0;
 }
 function rankLabel(v){ const c = {}; rankList(v).forEach(r => c[r] = (c[r]||0) + 1); return Object.keys(c).sort().map(r => r+'등'+(c[r]>1?'×'+c[r]:'')).join(' '); }
-/* 주간 팀 점수: 게임 점수 + 자동 항목(출석·단복·지참·핸드북 암송·말씀 암송). 같은 주(일요일 기준)의 기록을 모읍니다. */
-function weekOf(d){ const t = new Date(d+'T00:00'); t.setDate(t.getDate()-t.getDay()); return iso(t); }
+/* 주간 팀 점수: 게임 점수 + 자동 항목(출석·단복·지참·핸드북 암송·말씀 암송). 같은 주(월~일)의 기록을 모읍니다. */
+/* 한 주 = 월요일~일요일. 그 주의 이름은 마지막 날인 주일 날짜 (예: 12/28(월)~1/3(일) → 1/3). 일요일 밤 12시가 지나면 다음 주 */
+function weekOf(d){ const t = new Date(d+'T00:00'); t.setDate(t.getDate() + (7 - t.getDay()) % 7); return iso(t); }
+const thisWeek = () => weekOf(today());
 /* 핸드북 암송으로 세는 칸: 입단 E, 빨강·초록 보석 R/G, Start Zone Z, 단계 섹션 T1-1, Silver T1S, Gold T1G1 */
 const SEC_RE = /^(E\d|[RG]\d+-\d+|Z\d|T\d+-\d+|T\d+S|T\d+G\d)$/;
 const AUTO_ROWS = [['att','출석','명'],['uni','단복','명'],['carry','워크북 지참','명'],['sec','핸드북 암송','개'],['mem','암송핀','편']];
@@ -2514,7 +2520,7 @@ function gameText(date, club){
   return L.join('\n');
 }
 function gameDetail(gi){
-  const date = weekOf(U.gDate || lastSunday()), club = U.gClub || U.cls.split('-')[0], g = gameRows(club)[+gi];
+  const date = weekOf(U.gDate || thisWeek()), club = U.gClub || U.cls.split('-')[0], g = gameRows(club)[+gi];
   if (!g || !g[0].startsWith('g:')) return '<section class="p"><div class="empty">종목을 찾지 못했습니다. <a href="#game">경기로</a></div></section>';
   const [base, label, type] = g, rn = roundsOf(date, club, base);
   const cell = (row, t, typ) => { const v = scoreRaw(date,club,row,t), p = pts(v,typ), txt = !v ? '' : isRank(typ) ? `<span class="rkl">${rankLabel(v).split(' ').map(x => `<span style="white-space:nowrap">${x}</span>`).join(' ')}</span><span class="rkp2">${p.toLocaleString()}</span>` : String(p);
@@ -2562,7 +2568,7 @@ const gameLbl = n => `<span class="gil">${gameIco(n)}${fitLabel(n)}</span>`;
 function viewGame(arg){
   if (arg !== undefined && arg !== '') return gameDetail(arg);
   if (!U.gClub) U.gClub = U.cls.split('-')[0];
-  const date = weekOf(U.gDate || lastSunday()), club = U.gClub, cfg = gameCfg();
+  const date = weekOf(U.gDate || thisWeek()), club = U.gClub, cfg = gameCfg();
   const th = `<colgroup><col style="width:25.4%"><col style="width:11%"><col span="4"></colgroup><tr class="fhd tmh"><th colspan="2" class="gst"><b>게임 점수</b></th>${CLASSES.map(t => `<th><span class="tag tg-${t}">${t}</span></th>`).join('')}</tr>`;
   const body = gameRows(club).map(([row,label,type], gi) => {
     if (row.startsWith('g:')){
@@ -2591,14 +2597,14 @@ function viewGame(arg){
   ${weekSection(club, date)}`;
 }
 function setScore(row, team, value){
-  const date = weekOf(U.gDate || lastSunday()), club = U.gClub, k = [date,club,row,team].join('|');
+  const date = weekOf(U.gDate || thisWeek()), club = U.gClub, k = [date,club,row,team].join('|');
   if (weekOf(totalDate()) !== date) U.tDate = date;   // 현황판의 주간 최종 점수표도 방금 넣은 주로
   if (value === '' || value == null) S.scores.delete(k); else S.scores.set(k, String(value));
   render(true); save('score', {items:[{date, club, row, team, value:value==null?'':String(value)}]}).catch(()=>{});
 }
 function scoreTap(row, team, type){
   const inf = rowInfo(U.gClub, row), label = inf ? inf.label + (/^(cheer|five|special)$/.test(row) ? ' (종목 밖)' : '') : row;
-  const cur = scoreRaw(weekOf(U.gDate || lastSunday()), U.gClub, row, team), cfg = gameCfg();
+  const cur = scoreRaw(weekOf(U.gDate || thisWeek()), U.gClub, row, team), cfg = gameCfg();
   if (type === 'team'){
     const d = dlg(`<h2>${esc(label)} · ${team}팀 <span class="tag">단체전</span></h2><div class="g" style="grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0">${[1,2,3,4].map(r => `<button class="btn ${cur==='r'+r?'pri':''}" data-r="${r}">${r}등 (${+cfg.team[r-1]||0}점)</button>`).join('')}</div>
       <div class="btns"><button class="btn danger" id="rX">지우기</button><button class="btn" data-close>닫기</button></div>`);
@@ -2959,7 +2965,7 @@ function viewRsvp(){
   ${viewCoachAtt()}`;
 }
 /* 전체 취합에 보일 모임: 고른 날 → 마지막으로 입력한 모임 → 이번 주 주일. 단추에 모임마다 참석 수를 함께 보여 줍니다 */
-const totalDate = () => U.tDate || lastSunday();
+const totalDate = () => U.tDate || thisWeek();
 function totalPick(date){
   const ds = [...new Set([lastSunday(), rsvpDate(), date])].filter(Boolean).sort(), l = activeStudents();
   return ds.length < 2 ? '' : `<div class="chips" role="group" aria-label="모임 날짜 고르기" style="margin:0 0 8px">${ds.map(x => chip(`${mdw(x)} 참석 ${rsvpCount(x, l)['참석']}`, x === date, `data-tdate="${x}" aria-pressed="${x === date}"`, 'sm')).join('')}</div>`;
@@ -2986,7 +2992,7 @@ function rsvpTotal(date){
   const anyAtt = tr.some(r => r.a);
   return `<section class="p"><h2 style="display:flex;align-items:center;gap:6px"><span>전체 취합 <span class="muted">· ${mdw(date)}</span></span><button class="tinfo" data-thelp="1" aria-expanded="${!!U.tHelp}" aria-label="표 설명 보기" title="표 설명 보기"><i>i</i></button></h2>
     ${totalPick(date)}
-    <p class="muted small" id="tHelp" style="margin:0 0 6px" ${U.tHelp ? '' : 'hidden'}>모든 반의 회신과 암송핀 도전을 모은 표입니다. 참석 회신이나 핸드북 기록(출석·단복·워크북 지참·통과한 칸) 중 하나라도 있으면 참석으로 셉니다(한 아이는 한 번만). 평일에 넣은 기록은 그 주 주일 모임에 들어갑니다. 간식과 핀을 준비할 때 보세요.</p>
+    <p class="muted small" id="tHelp" style="margin:0 0 6px" ${U.tHelp ? '' : 'hidden'}>모든 반의 회신과 암송핀 도전을 모은 표입니다. 참석 회신이나 핸드북 기록(출석·단복·워크북 지참·통과한 칸) 중 하나라도 있으면 참석으로 셉니다(한 아이는 한 번만). 한 주는 월요일부터 일요일까지라, 평일에 넣은 기록은 다가오는 주일 모임에 들어갑니다. 간식과 핀을 준비할 때 보세요.</p>
     <div class="scroll"><table class="tbl sum sumc"><thead><tr class="fhd"><th>반</th><th>클럽</th><th>코치</th><th>재적</th><th>참석</th><th>불참</th><th>미회신</th><th>핀 도전</th>${anyAtt?'<th>실제 출석</th>':''}</tr></thead><tbody>
     ${CLASSES.map(x => ['SP','TT'].map((c,ci) => { const r = tr.find(o => o.k === c+'-'+x), ct = coachOf(c+'-'+x);
       return `<tr class="${ci?'c2':'c1'}">${ci?'':`<td class="nm" rowspan="2"><span class="cdot d-${x}"></span>${x}</td>`}<td class="cb">${c==='SP'?'SP':'T&amp;T'}</td><td class="co">${ct.p}</td><td>${r.n}</td><td>${r['참석']}</td><td>${r['불참']}</td><td>${r.none}</td><td>${r.p}</td>${anyAtt?`<td>${r.a}</td>`:''}</tr>`; }).join('')).join('')}
@@ -4335,7 +4341,7 @@ $('#view').addEventListener('click', async e => {
   if (t.id === 'pAll'){ U.pSel = new Set(Object.keys(EXPORTS)); return render(true); }
   if (t.id === 'pNone'){ U.pSel = new Set(); return render(true); }
   if (t.id === 'pGo') return runExport([...U.pSel]);
-  if (e.target.closest('#addRound')){ const gi = location.hash.split('/')[1], club = U.gClub || U.cls.split('-')[0], base = gameRows(club)[+gi][0], date = weekOf(U.gDate || lastSunday()), k = date+'|'+club+'|'+base;
+  if (e.target.closest('#addRound')){ const gi = location.hash.split('/')[1], club = U.gClub || U.cls.split('-')[0], base = gameRows(club)[+gi][0], date = weekOf(U.gDate || thisWeek()), k = date+'|'+club+'|'+base;
     U.gRounds = U.gRounds || {}; U.gRounds[k] = roundsOf(date, club, base) + 1; render(true); return window.scrollTo(0, document.body.scrollHeight); }
   if (d.sc){ const [row, team, type] = d.sc.split('|'); return scoreTap(row, team, type); }
   if (d.give) return giveDialog(d.give);
@@ -4362,8 +4368,8 @@ $('#view').addEventListener('click', async e => {
     case 'cAllO': { const date = rsvpDate(); return setAtt(activeTeachers().filter(t => !S.att.get(t.id+'|'+date)).map(t => ({sid:t.id, date, mark:'○'}))); }
     case 'shFinal': return shareText(finalText(weekOf(totalDate())));
     case 'cpFinal': return copyText(finalText(weekOf(totalDate())));
-    case 'shGame': return shareText(gameText(U.gDate || lastSunday(), U.gClub));
-    case 'cpGame': return copyText(gameText(U.gDate || lastSunday(), U.gClub));
+    case 'shGame': return shareText(gameText(U.gDate || thisWeek(), U.gClub));
+    case 'cpGame': return copyText(gameText(U.gDate || thisWeek(), U.gClub));
     case 'saveMem': {
       const mem = {K:lines($('#mmK').value), E:lines($('#mmE').value)};
       try { await save('setting', {key:'memory', value:mem}); S.settings.memory = mem; toast('암송 목록을 저장했습니다'); render(true); } catch(_){} return;
