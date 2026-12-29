@@ -321,7 +321,7 @@ function publicNotice_(id) {
 function duesConf_(sem) {
   var c = {};
   readAll_('settings').forEach(function (r) { if (r.key === 'dues:' + sem) { try { c = JSON.parse(r.value) || {}; } catch (e) {} } });
-  return { fee: c.fee === undefined ? 70000 : Number(c.fee) || 0, due: String(c.due || '') };
+  return { fee: c.fee === undefined ? 70000 : Number(c.fee) || 0, due: String(c.due || ''), emo: c.emo === undefined ? 1 : Number(c.emo) };
 }
 function duesRec_(sem, sid) {
   var v = null;
