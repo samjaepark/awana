@@ -81,6 +81,9 @@ function handle_(req) {
 
   if (a === 'notice') return publicNotice_(String(req.id || '')); // 비밀번호 없이 여는 공지 (아이 이름은 보내지 않음)
 
+  if (a === 'dues') return publicDues_(req);         // 학부모 회비 화면: 이름과 그 어린이의 납부만 보냄
+  if (a === 'duesMark') return publicDuesMark_(req); // 학부모가 입금 체크
+
   // 비밀번호를 아직 정하지 않았으면 누구나 관리자로 씁니다. 설정에서 비밀번호를 정하면 그때부터 로그인이 필요합니다.
   var role = props.getProperty('ADMIN_HASH') ? roleOf_(req.token) : 'admin';
   if (!role) return { ok: false, error: '다시 로그인해 주세요', relogin: true };
@@ -312,6 +315,54 @@ function publicNotice_(id) {
     if (r.mid === id && club[r.sid] && counts[club[r.sid]]) counts[club[r.sid]][r.status]++;
   });
   return { ok: true, meeting: mt, counts: counts };
+}
+
+/* 학부모 회비 화면 (비밀번호 없이 열림). 납부 기록은 olympicPayments:dues:학기:어린이 */
+function duesConf_(sem) {
+  var c = {};
+  readAll_('settings').forEach(function (r) { if (r.key === 'dues:' + sem) { try { c = JSON.parse(r.value) || {}; } catch (e) {} } });
+  return { fee: c.fee === undefined ? 70000 : Number(c.fee) || 0, due: String(c.due || '') };
+}
+function duesRec_(sem, sid) {
+  var v = null;
+  readAll_('settings').forEach(function (r) { if (r.key === 'olympicPayments:dues:' + sem + ':' + sid) { try { v = JSON.parse(r.value); } catch (e) {} } });
+  return v;
+}
+function duesKids_() {
+  return readAll_('students').filter(function (s) { return s.active !== '0' && (s.club === 'SP' || s.club === 'TT'); });
+}
+function publicDues_(req) {
+  var sem = String(req.sem || ''), sid = String(req.sid || '');
+  if (!/^\d{4}-[12]$/.test(sem)) throw new Error('학기를 확인하세요');
+  ensureSheets_();
+  var kids = duesKids_().filter(function (s) { return !sid || s.id === sid; }).map(function (s) { return { id: s.id, name: s.name, club: s.club, cls: s.cls }; });
+  var o = { ok: true, conf: duesConf_(sem), kids: kids };
+  if (sid && kids.length) {
+    o.rec = duesRec_(sem, sid);
+    var recs = {}, pre = 'olympicPayments:dues:' + sem + ':'; // 단체방 공지에 넣을 완납 명단
+    readAll_('settings').forEach(function (r) { if (String(r.key).indexOf(pre) === 0) { try { recs[r.key.slice(pre.length)] = JSON.parse(r.value) || {}; } catch (e) {} } });
+    o.done = duesKids_().filter(function (s) { var r = recs[s.id]; return r && r.paid && r.paid === (r.due === null || r.due === undefined || r.due === '' ? o.conf.fee : Number(r.due) || 0); })
+      .map(function (s) { return { name: s.name, club: s.club, cls: s.cls }; });
+  }
+  return o;
+}
+function publicDuesMark_(req) {
+  var sem = String(req.sem || ''), sid = String(req.sid || '');
+  if (!/^\d{4}-[12]$/.test(sem)) throw new Error('학기를 확인하세요');
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    ensureSheets_();
+    if (!duesKids_().some(function (s) { return s.id === sid; })) throw new Error('어린이를 찾을 수 없습니다');
+    var r = duesRec_(sem, sid) || { paid: 0, date: '', due: null, by: '' };
+    if (r.paid && r.by !== '학부모') return { ok: true, rec: r }; // 관리자가 확인한 것은 바꾸지 않음
+    if (req.on) {
+      if (!r.paid) r.date = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd').slice(0, 10);
+      r.paid = r.due === null || r.due === undefined || r.due === '' ? duesConf_(sem).fee : Number(r.due) || 0;
+      r.by = '학부모';
+    } else { r.paid = 0; r.date = ''; r.by = ''; }
+    upsert_('settings', { key: 'olympicPayments:dues:' + sem + ':' + sid, value: JSON.stringify(r) }, 'key');
+    return { ok: true, rec: r };
+  } finally { try { SpreadsheetApp.flush(); } finally { lock.releaseLock(); } }
 }
 
 function activeAwards_() {

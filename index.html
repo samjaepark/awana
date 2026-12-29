@@ -560,7 +560,8 @@ nav a{position:relative}
 .olyColumnChoice.rs{margin:0 auto}
 .olyStatus summary{font-size:13px;color:var(--navy);cursor:pointer}.olyStatusFields{display:grid;gap:5px;text-align:left;white-space:normal;min-width:150px;padding:6px 0}
 /* 티 주문 입금현황 (관리자) */
-#teePay{scroll-margin-top:64px}.tpFee{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}.tpFee .olyFeeField,.tpIn .olyFeeField{margin:0}.tpFee .olyFeeField span,.tpIn .olyFeeField span{font-size:11px;color:var(--sub);white-space:nowrap;letter-spacing:-.4px;text-align:center}
+#teePay,#duesPay{scroll-margin-top:64px}.duF textarea{width:100%;font:inherit;font-size:15px;line-height:1.5;resize:vertical}.duF .olyFeeGrid{gap:0 10px}.duOn{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;margin:10px 0 4px}.payNm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.payNm a{display:flex;align-items:center;justify-content:center;gap:5px;min-height:48px;border:1px solid var(--line);border-radius:var(--r);color:var(--ink);text-decoration:none;font-weight:600;background:#fff}.payBox{text-align:center;padding:8px 0}.payBox .btn{width:100%;min-height:54px;font-size:17px;margin:14px 0 0}.payOk{color:var(--green);font-size:17px;font-weight:700;margin:14px 0 0}
+.tpFee{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}.tpFee .olyFeeField,.tpIn .olyFeeField{margin:0}.tpFee .olyFeeField span,.tpIn .olyFeeField span{font-size:11px;color:var(--sub);white-space:nowrap;letter-spacing:-.4px;text-align:center}
 .tpFee input,.tpIn input{min-height:38px!important;padding:4px!important;text-align:center}
 .tpRow{border-bottom:1px solid var(--line)}.tpHd{display:flex;align-items:center;gap:6px;width:100%;min-height:46px;padding:4px 0;border:0;background:none;color:inherit;font-size:15px;text-align:left;cursor:pointer}
 .tpHd b{font-weight:600;white-space:nowrap}.tpHd em{font-style:normal;font-size:13px;color:var(--sub);white-space:nowrap}.tpHd>span:last-child{margin-left:auto;font-size:12px;text-align:right}.tpHd .ok{color:var(--green)}.tpHd .no{color:var(--red)}
@@ -905,7 +906,7 @@ let touchAt = Date.now();
 let shownWeek = '';
 setInterval(() => { const w = thisWeek(); if (!shownWeek) shownWeek = w; if (w === shownWeek || !S.loaded || publicId() || savePending || isTyping()) return;
   shownWeek = w; U.tDate = U.gDate = U.awWeek = U.recDate = ''; render(true); }, 5000);
-setInterval(() => { if (/^#(board|game)/.test(location.hash) && Date.now() - touchAt < 600000) autoReload(28000); }, 30000);
+setInterval(() => { if (/^#(board|game|dues)/.test(location.hash) && Date.now() - touchAt < 600000) autoReload(28000); }, 30000);
 /* 새 버전 안내: 지금 열린 앱 파일의 날짜(document.lastModified)보다 사이트의 파일이 새것이면 알려 줌. 올릴 때 따로 고칠 번호는 없음 */
 const APP_AT = Date.parse(document.lastModified) || Date.now();
 let verChecked = 0, verSkip = 0;
@@ -2357,6 +2358,7 @@ function setReResult(date, sid, fail){
 
 /* ===== 15-3. 비밀번호 없이 여는 공지 화면 ===== */
 async function renderPublic(id){
+  if (id.startsWith('pay/')) return renderPayPage(...id.split('/').slice(1));
   $('#nav').hidden = true; ['#role','#btnSet','#btnReload'].forEach(s => $(s).hidden = true);
   $('#ttl').textContent = '어와나 공지';
   const v = $('#view'); v.innerHTML = '<div class="login"><p class="muted">공지를 불러오는 중…</p></div>';
@@ -2667,6 +2669,7 @@ const ICO = {
   records:'<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4M16 2v4M4 10h16"/><path d="M8 14h3M8 17h6"/>',
   rules:'<path d="M9 3h6v3H9z"/><path d="M7 5H5v16h14V5h-2"/><path d="M9 11h6M9 15h6"/>',
   qa:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><path d="M12 17h.01"/>',
+  dues:'<path d="M12 3v18M16.500 7.500c-.800-1.500-2.500-2-4.500-2-2.500 0-4.500 1-4.500 3.100 0 4.400 9.300 2.200 9.300 6.700 0 2.200-2.200 3.200-4.800 3.200-2.200 0-4-.700-4.800-2.300"/>',
   prayer:'<path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/>',
   olympic:'<path d="M8 3h8v5a4 4 0 0 1-8 0zM8 5H4v2a4 4 0 0 0 4 4M16 5h4v2a4 4 0 0 1-4 4M12 12v5M8 21h8M9 17h6v4H9z"/>',
   tee:'<path d="M8 3L2.500 6l2 5L7 10v11h10V10l2.500 1 2-5L16 3c-.8 1.500-2.300 2.300-4 2.300S8.800 4.500 8 3z"/>',
@@ -2685,7 +2688,7 @@ const ICO = {
 const STK_ICO = {pin:'<circle cx="12" cy="9" r="5.500"/><path d="M8.500 13.500L7 21l5-2.500L17 21l-1.500-7.500"/>', etc:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/>'};
 const stockTabs = cur => `<div class="stkTabs" role="navigation" aria-label="물품 구분">${[['items','물품 재고','items'],['sp','스팍스','items/sp'],['tt','티엔티','items/tt'],['pin','암송핀','items/pin'],['etc','교사·기타','items/etc'],['tee','티 주문','tee'],['workbook','워크북 주문','workbook']].map(([k,n,h]) => `<a href="#${h}" class="stkTab${k===cur?' on':''}"${k===cur?' aria-current="page"':''}>${k === 'sp' ? VEST : k === 'tt' ? POLO : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${STK_ICO[k] || ICO[k]}</svg>`}${n}</a>`).join('')}</div>`;
 function viewMenu(){
-  const t = [['olympic','올림픽'],['rules','경기규칙'],['qa','Q&A'],['prayer','기도'],['meet','공지'],['students','등록'],['teachers','코치 암송'],['photos','사진첩'],['docs','자료실'],['items','물품 · 주문'],['records','기록'],['print','출력'],['settings','설정']];
+  const t = [['olympic','올림픽'],['rules','경기규칙'],['qa','Q&A'],['prayer','기도'],['meet','공지'],['dues','회비공지'],['students','등록'],['teachers','코치 암송'],['photos','사진첩'],['docs','자료실'],['items','물품 · 주문'],['records','기록'],['print','출력'],['settings','설정']];
   return `<div class="menu">${t.map(([k,n]) => `<a href="#${k}"><svg viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="1.08" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>${n}</a>`).join('')}</div>`;
 }
 
@@ -3111,6 +3114,11 @@ function openTee(){
    저장 이름이 olympicPayments: 로 시작하는 것은 서버가 그 이름의 설정을 관리자에게만 내려보내기 때문 (올림픽 회비 자료와는 섞이지 않음) ----- */
 const TP_FEE = [['SP','스팍스 단복'],['TT','티엔티 단복'],['TC','코치복'],['TIE','코치 넥타이']], TP_NAME = {SP:'스팍스', TT:'티엔티', TC:'코치'};
 const tpKey = (sem, sid) => `olympicPayments:tee:${sem}:${sid}`, tpWon = n => (+n||0).toLocaleString('ko-KR')+'원', tpClub = s => isTC(s) ? 'TC' : s.club;
+/* 금액 칸: 치는 동안에도 30,000처럼 쉼표를 넣음 */
+const wonNum = v => Math.min(9999999, +String(v ?? '').replace(/\D/g,'') || 0), wonFmt = n => +n ? (+n).toLocaleString('ko-KR') : '';
+document.addEventListener('input', e => { const el = e.target; if (!el.classList || !el.classList.contains('won')) return;
+  const back = el.value.slice(el.selectionStart).replace(/\D/g,'').length; el.value = wonFmt(wonNum(el.value));
+  let i = el.value.length; for (let n = back; n > 0 && i > 0; ) if (/\d/.test(el.value[--i])) n--; el.setSelectionRange(i, i); });
 const tpFees = sem => Object.fromEntries(TP_FEE.map(([f]) => { const k = Object.keys(S.settings).filter(x => x.startsWith(`teeFee:${f}:`) && x.slice(8 + f.length) <= sem).sort().pop(); return [f, k ? +S.settings[k]||0 : 0]; }));
 const tpPut = (key, value) => { const job = save('setting', {key, value}); S.settings[key] = value; return job; };   // 저장을 먼저 보내야 서버가 '그 전 값'을 비교할 수 있음
 const tpRec = (sem, sid) => Object.assign({paid:0, date:'', due:null}, S.settings[tpKey(sem, sid)] || {});
@@ -3126,14 +3134,14 @@ function teePay(sem){
   const all = tpShown(sem), f = tpFees(sem), cnt = {}; all.forEach(s => { const x = tpState(sem, s); cnt[x] = (cnt[x]||0) + 1; });
   const list = U.tpPaid ? all.filter(s => tpRec(sem, s.id).paid) : all, sum = all.reduce((n,s) => n + tpRec(sem, s.id).paid, 0);
   const row = s => { const r = tpRec(sem, s.id), st = tpState(sem, s), on = U.tpOpen === s.id, v = ordVal('tee', s, sem), done = st === '완납', base = tpBase(sem, s);
-    const open = !on ? '' : `<div class="tpIn"><label class="olyFeeField"><span>받을 금액</span><input id="tpDue" type="number" inputmode="numeric" min="0" max="9999999" value="${tpDue(sem, s) || ''}" placeholder="금액"></label>
+    const open = !on ? '' : `<div class="tpIn"><label class="olyFeeField"><span>받을 금액</span><input id="tpDue" type="text" class="won" inputmode="numeric" autocomplete="off" value="${wonFmt(tpDue(sem, s))}" placeholder="금액"></label>
       <label class="olyFeeField"><span>입금일</span><div class="olyDateBox"><b>${r.date ? md(r.date) : '-'}</b><input id="tpDate" type="date" value="${r.date}" aria-label="입금일" onclick="try{this.showPicker()}catch(_){}"></div></label></div>
       <p class="muted small" style="margin:6px 0 0;text-align:center">${base ? (isTC(s) ? `코치복 ${tpWon(f.TC)} + 넥타이 ${tpWon(f.TIE)}` : `${UNI_NAME[s.club]} ${tpWon(base)}`) : '위에 가격을 넣으면 받을 금액이 저절로 채워집니다.'}</p>
       <div class="olyPayBtns"><button type="button" class="cbtn give${done?' on':''}" data-tpdone="${s.id}" aria-pressed="${done}" aria-label="완납으로 저장" title="완납으로 저장 (다시 누르면 취소)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></button><button type="button" class="cbtn give" data-tpsave="${s.id}" aria-label="금액·입금일 저장" title="금액·입금일 저장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg></button><button type="button" class="cbtn give on" data-tptalk="${s.id}" aria-label="카톡으로 보내기" title="카톡으로 보내기">${TP_TALK}</button></div><p class="olyPayHint muted">완납 · 저장 · 카톡 &nbsp;|&nbsp; 완납은 다시 누르면 취소됩니다</p>`;
     return `<div class="tpRow${on?' on':''}" data-tpid="${s.id}"><button type="button" class="tpHd" data-tpopen="${s.id}" aria-expanded="${on}">${clsDot(s)}<b>${esc(s.name)}</b><em>${v ? esc(v) : '사이즈 미선택'}</em><span class="${done?'ok':'no'}">${r.paid ? `${r.date ? md(r.date)+' ' : ''}입금 ${tpWon(r.paid)} · ` : ''}${st}</span></button>${open}</div>`; };
   return `<section class="p" id="teePay"><h2>티 주문 입금현황 <span class="muted">· ${semLabel(sem)}</span></h2>
     <p class="muted small" style="margin:0">위 표에서 사이즈를 고르고 이름을 누르면 그 사람 칸이 열립니다. 입금되면 완납을 누르세요.</p>
-    <div class="tpFee">${TP_FEE.map(([k,n]) => `<label class="olyFeeField"><span>${n}</span><input type="number" inputmode="numeric" min="0" max="9999999" data-tpfee="${k}" value="${f[k]||''}" placeholder="가격"></label>`).join('')}</div>
+    <div class="tpFee">${TP_FEE.map(([k,n]) => `<label class="olyFeeField"><span>${n}</span><input type="text" class="won" inputmode="numeric" autocomplete="off" data-tpfee="${k}" value="${wonFmt(f[k])}" placeholder="가격"></label>`).join('')}</div>
     <div class="chips" style="margin:6px 0">${[['SP','스팍스'],['TT','티엔티'],['TC','코치'],['ALL','전체']].map(([k,n]) => chip(n, (U.tpClub||'ALL') === k, `type="button" data-tpclub="${k}"`, 'sm')).join('')}</div>
     <p style="margin:6px 0;font-size:14px">주문 ${all.length}명 · 완납 ${cnt['완납']||0}명 · 미납 ${cnt['미납']||0}명${cnt['일부 납부'] ? ` · 일부 납부 ${cnt['일부 납부']}명` : ''}${cnt['초과 확인'] ? ` · 초과 확인 ${cnt['초과 확인']}명` : ''} · 입금 <b>${tpWon(sum)}</b></p>
     ${list.map(row).join('') || `<div class="empty">${U.tpPaid ? '입금한 사람이 없습니다.' : '사이즈를 고른 사람이 없습니다.'}</div>`}
@@ -3151,7 +3159,7 @@ function teePayText(sid){
   return L.join('\n');
 }
 function tpSave(sid, done){
-  const sem = U.ordSem || ordLast(), s = stu(sid), r = tpRec(sem, sid), was = tpState(sem, s) === '완납', raw = $('#tpDue').value.trim(), n = Math.max(0, Math.min(9999999, Math.round(+raw || 0)));
+  const sem = U.ordSem || ordLast(), s = stu(sid), r = tpRec(sem, sid), was = tpState(sem, s) === '완납', raw = $('#tpDue').value.trim(), n = wonNum(raw);
   const v = {paid:r.paid, date:$('#tpDate').value, due:raw === '' || n === tpBase(sem, s) ? null : n};
   if (done){
     if (was && r.paid === n){ v.paid = 0; v.date = ''; }
@@ -3202,6 +3210,136 @@ function setOrder(kind, sid, v){
   U.ordSem = sem;   // 고르는 동안 학기가 저절로 바뀌지 않게
   if (value) S.orders.set(k, value); else S.orders.delete(k);
   render(true); save('order', {items:[{sem, kind, sid, value}]}).catch(()=>{});
+}
+
+/* ===== 15-9-2. 회비공지: 학기마다 안내문을 고쳐 보내고, 학부모가 카톡 주소(#pay/학기/어린이)에서 입금을 체크 =====
+   안내문은 dues:학기, 납부는 olympicPayments:dues:학기:어린이 에 저장 (olympicPayments: 로 시작하면 서버가 관리자에게만 내려보냄).
+   입금 계좌는 어디에도 저장하지 않고, 앱을 켜 둔 동안만 기억합니다. */
+const DU_PRAY = '- 아이들이 예수님을 알고 내 삶의 주인임을 고백할 수 있게\n- 아이들을 통해 그 가정으로, 만나는 친구에게 예수의 복음이 흘러가도록\n- 지도해주시는 코치님들의 영육간의 강건함을 위해\n- 많은 인원이 함께하는 동안 사고가 발생하지 않도록';
+const DU_BODY = 'AWANA는 구원과 훈련이라는 주제로 진행하는 프로그램입니다. 훈련은 언제나 땀을 흘리게 마련이고 그 땀의 가치는 부모님들도 잘 아시리라 생각합니다. 아이들이 훈련이 힘겹고 어려울 수 있습니다. 부모님들께서 격려해주시고 칭찬해주셔서 힘든 순간을 잘 이겨내게 이끌어주세요.';
+const DU_MOVE = '((중요))\n이번 학기에는 보다 많은 아이들이 우승의 기쁨을 누리게 하기 위해 반 이동이 있을 수 있으며 사전에 미리 알려 드리지 않는 점 양해 부탁드립니다. 내 아이가 이동이 발생한 부분을 불편하게 생각하지 마시고 내 아이가 ACE구나! 생각해주세요 ^^';
+const DU_F = [['greet','인사말',6],['day','개강일','date'],['time','시간','text'],['place','장소','text',1],['fee','회비(원)','number'],['use','회비 쓰임','text'],['due','입금 기한','date'],['info','안내 말씀',3],['body','어와나 소개 말씀',5],['pray','기도 제목',5],['move','반 이동 안내',5]];
+function duBase(sem){
+  const [y, n] = sem.split('-').map(Number);
+  return {greet: n === 2 ? '(해)(해)(해)\n샬롬~\n주님의 평강이 임하길 축복합니다.\n뜨거운 여름이 지나고 어느덧 조금은 서늘해진 바람을 느끼며 2학기 AWANA 개강을 안내드립니다 ^^\n방학동안 캠프 및 아웃리치 참여로 성장하고 돌아올 아이들을 생각하니 기대와 설렘이 큽니다.'
+      : '(해)(해)(해)\n샬롬~\n주님의 평강이 임하길 축복합니다.\n새봄과 함께 1학기 AWANA 개강을 안내드립니다 ^^\n한 학기 동안 말씀 안에서 자라날 아이들을 생각하니 기대와 설렘이 큽니다.',
+    day:'', time:'오후 3시 20분 (간식을 먹고 진행하니 늦지 않게 와주세요)', place:'선교관 옥상 (이후 청소년센터 1층으로 이동)', fee:70000, use:'간식대', due:'',
+    info: n === 2 ? `2학기는 기존 클럽원으로만 진행되며 신규 클럽원은 받지 않습니다. (${y+1}년 1학기에 신청을 부탁드립니다.)` : '신규 클럽원은 1학기에만 신청을 받습니다.', body:DU_BODY, pray:DU_PRAY, move:DU_MOVE, bodyOn:true, prayOn:true, moveOn:false};
+}
+const duSem = () => U.dSem || semOf(today()), duKey = sem => 'dues:'+sem;
+const duConf = sem => Object.assign(duBase(sem), S.settings[duKey(sem)] || {});
+const duNow = () => U.dDraft || duConf(duSem()), duDirty = () => !!U.dDraft;
+const duWon = n => { n = +n||0; return n && n % 10000 === 0 ? (n/10000).toLocaleString('ko-KR')+'만원' : tpWon(n); };
+const duLink = (sem, sid) => location.href.split('#')[0] + '#pay/' + sem + (sid ? '/'+sid : '');
+const duDay = d => d ? `${+d.slice(5,7)}월 ${+d.slice(8,10)}일(${dowOf(d)})` : '';
+function duText(){
+  const sem = duSem(), c = duNow(), L = [String(c.greet||'').trim(), '', `▶▶ 시간 : ${[duDay(c.day), c.time].filter(Boolean).join(' ')}`, `▶▶ 장소 : ${c.place}`, `▶▶ 회비 : ${duWon(c.fee)}${c.use ? ` (${c.use})` : ''}`, `▶▶ 입금계좌 : ${(U.dAcct||'').trim() || '(입금 계좌를 넣어 주세요)'}`, ''];
+  if (String(c.info||'').trim()) L.push(c.info.trim());
+  L.push(`회비는 원활한 진행을 위해 ${c.due ? duDay(c.due)+'까지 ' : ''}입금을 부탁드립니다.`);
+  if (c.moveOn && c.move) L.push('', c.move.trim());
+  if (c.bodyOn && c.body) L.push('', c.body.trim());
+  if (c.prayOn && c.pray) L.push('', '(AWANA를 위해 기도해주세요)', c.pray.trim());
+  L.push('', '입금하신 뒤 아래 주소에서 아이 이름을 눌러 체크해 주세요 ^^', duLink(sem));
+  return L.join('\n');
+}
+function duInput(el){
+  if (el.id === 'duAcct') U.dAcct = el.value;
+  else { if (!U.dDraft) U.dDraft = duConf(duSem()); const k = el.dataset.du; U.dDraft[k] = el.type === 'checkbox' ? el.checked : k === 'fee' ? wonNum(el.value) : el.value;
+    if (el.type === 'date') el.previousElementSibling.textContent = el.value ? mdw(el.value) : '날짜 고르기'; }
+  const p = $('#duPrev'); if (p) p.textContent = duText();
+}
+async function duSave(){ const sem = duSem(), v = duNow(); await tpPut(duKey(sem), v); U.dDraft = null; render(true); }
+const dpKey = (sem, sid) => `olympicPayments:dues:${sem}:${sid}`;
+const dpRec = (sem, sid) => Object.assign({paid:0, date:'', due:null, by:''}, S.settings[dpKey(sem, sid)] || {});
+const dpDue = (sem, sid) => { const r = dpRec(sem, sid); return r.due === null || r.due === '' ? +duConf(sem).fee||0 : +r.due||0; };
+const dpState = (sem, sid) => { const p = dpRec(sem, sid).paid, n = dpDue(sem, sid); return !p ? '미납' : p === n ? '완납' : p < n ? '일부 납부' : '초과 확인'; };
+const dpKids = () => ALL_CLS.flatMap(clsStudents).filter(s => (U.dpClub || 'ALL') === 'ALL' || s.club === U.dpClub);
+const DU_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>', DU_DISK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg>';
+function viewDues(){
+  if (!isAdmin()) return '<section class="p"><h2>회비공지</h2><p class="muted">관리자만 볼 수 있습니다.</p></section>';
+  const sem = duSem(), c = duNow(), now = semOf(today()), sems = [...new Set([nextSem(now), now, sem, ...Object.keys(S.settings).filter(k => /^dues:\d{4}-[12]$/.test(k)).map(k => k.slice(5))])].sort().reverse();
+  const fld = ([k, n, t, wide]) => { const v = c[k] ?? '', on = {body:1,pray:1,move:1}[k];
+    if (typeof t === 'number') return (on ? `<label class="duOn"><input type="checkbox" data-du="${k}On" ${c[k+'On']?'checked':''}> ${n} 넣기</label>` : `<div class="olyFeeField" style="margin-bottom:0"><span>${n}</span></div>`) + `<div class="olyFeeField" style="margin-top:0"><textarea data-du="${k}" rows="${t}" aria-label="${n}">${esc(v)}</textarea></div>`;
+    if (t === 'date') return `<label class="olyFeeField"><span>${n}</span><div class="olyDateBox" style="min-height:44px"><b>${v ? mdw(v) : '날짜 고르기'}</b><input type="date" data-du="${k}" value="${esc(v)}" aria-label="${n}" onclick="try{this.showPicker()}catch(_){}"></div></label>`;
+    return `<label class="olyFeeField" ${wide || k === 'time' ? 'style="grid-column:1/-1"' : ''}><span>${n}</span><input type="text" ${t === 'number' ? 'class="won" inputmode="numeric" autocomplete="off"' : ''} data-du="${k}" value="${t === 'number' ? wonFmt(v) : esc(v)}"></label>`; };
+  const F = k => fld(DU_F.find(f => f[0] === k));
+  const all = dpKids(), cnt = {}; all.forEach(s => { const x = dpState(sem, s.id); cnt[x] = (cnt[x]||0) + 1; });
+  const list = U.dpPaid ? all.filter(s => dpRec(sem, s.id).paid) : all, sum = all.reduce((n,s) => n + dpRec(sem, s.id).paid, 0);
+  const row = s => { const r = dpRec(sem, s.id), st = dpState(sem, s.id), on = U.dpOpen === s.id, done = st === '완납';
+    const open = !on ? '' : `<div class="tpIn"><label class="olyFeeField"><span>받을 금액</span><input id="dpDue" type="text" class="won" inputmode="numeric" autocomplete="off" value="${wonFmt(dpDue(sem, s.id))}"></label><label class="olyFeeField"><span>입금일</span><div class="olyDateBox"><b>${r.date ? md(r.date) : '-'}</b><input id="dpDate" type="date" value="${esc(r.date)}" aria-label="입금일" onclick="try{this.showPicker()}catch(_){}"></div></label></div>
+      <div class="olyPayBtns"><button type="button" class="cbtn give${done?' on':''}" data-dpdone="${s.id}" aria-pressed="${done}" aria-label="완납으로 저장" title="완납으로 저장 (다시 누르면 취소)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></button><button type="button" class="cbtn give" data-dpsave="${s.id}" aria-label="금액·입금일 저장" title="금액·입금일 저장">${DU_DISK}</button></div><p class="olyPayHint muted">완납 · 저장 &nbsp;|&nbsp; 완납은 다시 누르면 취소됩니다</p>`;
+    return `<div class="tpRow${on?' on':''}" data-dpid="${s.id}"><button type="button" class="tpHd" data-dpopen="${s.id}" aria-expanded="${on}">${clsDot(s)}<b>${esc(s.name)}</b><span class="${done?'ok':'no'}">${r.paid ? `${r.date ? md(r.date)+' ' : ''}입금 ${tpWon(r.paid)} · ` : ''}${st}${r.paid && r.by === '학부모' ? '<br>학부모 체크' : ''}</span></button>${open}</div>`; };
+  return `<section class="p duF"><h2>회비 안내문 <span class="muted">· ${semLabel(sem)}</span></h2>
+    <label class="fld" style="margin-top:0"><span>학기</span><select id="duSem">${sems.map(x => `<option value="${x}" ${x===sem?'selected':''}>${semLabel(x)}</option>`).join('')}</select></label>
+    ${F('greet')}<div class="olyFeeGrid">${F('day')}${F('due')}${F('time')}${F('place')}${F('fee')}${F('use')}
+    <label class="olyFeeField" style="grid-column:1/-1"><span>입금 계좌 (저장하지 않음)</span><input id="duAcct" type="text" autocomplete="off" value="${esc(U.dAcct||'')}" placeholder="보낼 때 넣어 주세요"></label></div>
+    ${F('info')}${F('move')}${F('body')}${F('pray')}</section>
+  <section class="p"><h2>보낼 글</h2><pre class="ntext" id="duPrev">${esc(duText())}</pre>
+    <div class="olyPayBtns" style="margin-top:10px"><button type="button" class="cbtn give" id="duSave" aria-label="안내문 저장" title="안내문 저장">${DU_DISK}</button><button type="button" class="cbtn give on" id="duSend" aria-label="안내문 카톡으로 보내기" title="안내문 카톡으로 보내기">${TP_TALK}</button><button type="button" class="cbtn give" id="duCopy" aria-label="안내문 복사" title="안내문 복사">${DU_COPY}</button></div><p class="olyPayHint muted">저장 · 카톡 · 복사</p></section>
+  <section class="p" id="duesPay"><h2>회비 납부 확인 <span class="muted">· ${semLabel(sem)}</span></h2>
+    <p class="muted small" style="margin:0">학부모가 카톡 주소에서 체크하면 여기에 바로 나옵니다. 이름을 누르면 고칠 수 있습니다.</p>
+    <div class="chips" style="margin:6px 0">${[['SP','스팍스'],['TT','티엔티'],['ALL','전체']].map(([k,n]) => chip(n, (U.dpClub||'ALL') === k, `type="button" data-dpclub="${k}"`, 'sm')).join('')}</div>
+    <p style="margin:6px 0;font-size:14px">어린이 ${all.length}명 · 완납 ${cnt['완납']||0}명 · 미납 ${cnt['미납']||0}명${cnt['일부 납부'] ? ` · 일부 납부 ${cnt['일부 납부']}명` : ''}${cnt['초과 확인'] ? ` · 초과 확인 ${cnt['초과 확인']}명` : ''} · 입금 <b>${tpWon(sum)}</b></p>
+    ${list.map(row).join('') || '<div class="empty">입금한 어린이가 없습니다.</div>'}
+    <label style="display:block;margin:10px 0 4px"><input type="checkbox" id="dpPaid" ${U.dpPaid?'checked':''}> 납부자만 보기</label>
+    <div class="olyPayBtns"><button type="button" class="cbtn give on" id="dpShare" aria-label="완납 명단 카톡으로 보내기" title="완납 명단 카톡으로 보내기">${TP_TALK}</button><button type="button" class="cbtn give" id="dpCopy" aria-label="완납 명단 복사" title="완납 명단 복사">${DU_COPY}</button></div><p class="olyPayHint muted">완납한 어린이만 공지에 들어갑니다</p></section>`;
+}
+function dpSave(sid, done){
+  const sem = duSem(), s = stu(sid), r = dpRec(sem, sid), was = dpState(sem, sid) === '완납', raw = $('#dpDue').value.trim(), n = wonNum(raw);
+  const v = {paid:r.paid, date:$('#dpDate').value, due:raw === '' || n === (+duConf(sem).fee||0) ? null : n, by:r.by};
+  if (done){
+    if (was && r.paid === n){ v.paid = 0; v.date = ''; v.by = ''; }
+    else { if (!n) return toast('받을 금액을 먼저 넣으세요'); v.paid = n; v.by = '관리자'; if (!v.date) v.date = today(); }
+  }
+  const job = tpPut(dpKey(sem, sid), v); render(true);
+  job.then(() => toast(!done ? '저장했습니다' : v.paid ? `${s.name} 완납으로 저장했습니다` : '완납을 취소했습니다')).catch(() => {});
+}
+/* 단체방 공지: 완납한 어린이 명단 (관리자 화면과 학부모 화면이 같은 글을 씀) */
+function duListText(sem, ok){
+  if (!ok.length) return '';
+  const L = [`${semLabel(sem)} 어와나 회비 납부 현황`];
+  ['SP','TT'].forEach(c => { const l = ok.filter(s => s.club === c); if (l.length) L.push('', `[${TP_NAME[c]}]`, ...l.map((s,i) => `${i+1}. ${s.name} - 완납`)); });
+  return [...L, '', `완납 ${ok.length}명`, '', '입금 체크하기: '+duLink(sem)].join('\n');
+}
+const dpListText = () => { const sem = duSem(); return duListText(sem, dpKids().filter(s => dpState(sem, s.id) === '완납')); };
+/* ----- 학부모 화면 (#pay/학기, #pay/학기/어린이): 로그인 없이 열리고 앱 메뉴는 숨김. 다른 어린이의 납부 여부는 보여 주지 않음 -----
+   서버에 dues·duesMark가 있으면(새 Code.gs) 이름과 그 어린이의 납부만 받고, 아직 없으면 지금 있는 load·setting으로 처리 */
+async function payLoad(sem, sid){
+  try { return await api('dues', {sem, sid:sid||''}); }
+  catch(e){ if (!e.data || !/알 수 없는 요청/.test(e.message)) throw /로그인/.test(e.message) ? new Error('지금은 체크할 수 없습니다. 담당 코치님께 알려 주세요.') : e; }
+  const j = await api('load'), set = j.settings || {}, c = Object.assign(duBase(sem), set[duKey(sem)] || {});
+  const kids = j.students.filter(s => s.active !== '0' && ['SP','TT'].includes(s.club));
+  const o = {old:true, conf:{fee:+c.fee||0, due:c.due||''}, kids:kids.filter(s => !sid || s.id === sid).map(s => ({id:s.id, name:s.name, club:s.club, cls:s.cls}))};
+  if (sid){ o.rec = set[dpKey(sem, sid)] || null; o.done = kids.filter(s => { const r = set[dpKey(sem, s.id)]; return r && r.paid && r.paid === (r.due === null || r.due === undefined || r.due === '' ? o.conf.fee : +r.due||0); }).map(s => ({name:s.name, club:s.club, cls:s.cls})); }
+  return o;
+}
+async function payMark(sem, sid, on, j){
+  if (!j.old) return (await api('duesMark', {sem, sid, on, date:today(), fee:j.conf.fee})).rec;
+  const old = j.rec, r = Object.assign({paid:0, date:'', due:null, by:''}, old || {});
+  const v = on ? Object.assign({}, r, {paid:r.due === null || r.due === '' ? j.conf.fee : +r.due||0, date:today(), by:'학부모'}) : Object.assign({}, r, {paid:0, date:'', by:''});
+  await api('setting', {key:dpKey(sem, sid), value:v, base:old}); return v;
+}
+async function renderPayPage(sem, sid){
+  $('#nav').hidden = true; ['#role','#btnSet','#btnReload','#btnBack','#btnXls','#btnShare','#btnHome'].forEach(s => { const x = $(s); if (x) x.hidden = true; });
+  $('#ttl').textContent = '어와나 회비';
+  const v = $('#view'), here = location.hash; v.innerHTML = '<div class="login"><p class="muted">불러오는 중…</p></div>';
+  let j; try { j = await payLoad(sem, sid); } catch(e){ if (location.hash === here) v.innerHTML = `<div class="login"><p class="err">${esc(e.message)}</p><button class="btn" id="payRe">다시 시도</button></div>`, $('#payRe').onclick = () => renderPayPage(sem, sid); return; }
+  if (location.hash !== here) return;
+  const head = `<h2>${semLabel(sem)} 어와나 회비</h2>`;
+  if (!sid){
+    v.innerHTML = `<section class="p">${head}<p style="margin:0">입금하신 뒤 아이 이름을 눌러 체크해 주세요.</p></section>` + ['SP','TT'].map(c => { const l = CLASSES.flatMap(x => j.kids.filter(s => s.club === c && s.cls === x).sort(byName)); return l.length ? `<section class="p"><h2>${c === 'SP' ? VEST : POLO}${CLUBS[c]}</h2><div class="payNm">${l.map(s => `<a href="#pay/${sem}/${s.id}">${clsDot(s)}${esc(s.name)}</a>`).join('')}</div></section>` : ''; }).join('');
+    window.scrollTo(0,0); return;
+  }
+  const s = j.kids[0]; if (!s){ v.innerHTML = `<section class="p">${head}<p>어린이를 찾지 못했습니다.</p><a class="btn" href="#pay/${sem}">이름 고르기</a></section>`; return; }
+  const draw = () => { const r = Object.assign({paid:0, date:'', due:null, by:''}, j.rec || {}), fee = r.due === null || r.due === '' ? j.conf.fee : +r.due||0;
+    v.innerHTML = `<section class="p">${head}<div class="payBox"><div style="font-size:22px;font-weight:700">${clsDot(s)} ${esc(s.name)}</div><p style="margin:6px 0 0;font-size:16px">회비 <b>${tpWon(fee)}</b>${j.conf.due ? ` · ${duDay(j.conf.due)}까지` : ''}</p>
+      ${r.paid ? `<p class="payOk">✓ ${r.date ? md(r.date)+' ' : ''}입금 체크했습니다</p><button class="btn pri" id="payTell">카톡으로 납부 현황 보내기</button>${r.by === '학부모' ? '<button class="btn" id="payOff">체크 취소</button>' : ''}` : `<button class="btn pri" id="payOn" ${fee ? '' : 'disabled'}>입금했어요</button><p class="muted small" style="margin:8px 0 0">입금을 마치신 뒤에 눌러 주세요.</p>`}</div></section>
+      <section class="p" style="text-align:center"><a href="#pay/${sem}">다른 아이 체크하기</a></section>`;
+    const act = async (b, on) => { b.disabled = true; b.textContent = '저장 중…'; try { j.rec = await payMark(sem, sid, on, j); j = await payLoad(sem, sid); toast(on ? '체크했습니다. 카톡으로 알려 주세요' : '체크를 취소했습니다'); } catch(e){ toast('저장하지 못했습니다: '+e.message); try { j = await payLoad(sem, sid); } catch(_){} } if (location.hash === here) draw(); };
+    if ($('#payOn')) $('#payOn').onclick = e => act(e.currentTarget, true);
+    if ($('#payOff')) $('#payOff').onclick = e => act(e.currentTarget, false);
+    if ($('#payTell')) $('#payTell').onclick = () => shareText(duListText(sem, ['SP','TT'].flatMap(c => CLASSES.flatMap(x => (j.done||[]).filter(k => k.club === c && k.cls === x).sort(byName))))); };
+  draw(); window.scrollTo(0,0);
 }
 
 /* ===== 15-10. 코치 출석표 ===== */
@@ -4227,7 +4365,7 @@ function viewPrint(){
 const exportXlsx = () => runExport(Object.keys(EXPORTS), '전체기록');
 
 /* ===== 19. 화면 그리기와 이벤트 ===== */
-const publicId = () => { const m = /^#n\/(\d{4}-\d{2}-\d{2})$/.exec(location.hash); return m ? m[1] : ''; };
+const publicId = () => { const m = /^#n\/(\d{4}-\d{2}-\d{2})$/.exec(location.hash) || /^#(pay\/\d{4}-[12](?:\/[\w-]+)?)$/.exec(location.hash); return m ? m[1] : ''; };
 function render(keepScroll){
   _wi = null; _act = _mk = null; _wr = new Map();
   if (publicId()){ renderPublic(publicId()); return; }
@@ -4237,7 +4375,7 @@ function render(keepScroll){
   const sy = window.scrollY;
   if (location.hash === '#coachatt') history.replaceState(null, '', '#rsvp');   // 코치 출석표는 출석 탭 아래로 옮김
   const [p, arg] = (location.hash.slice(1) || 'about').split('/');
-  const titles = {olympic:'올림픽', rules:'경기 규칙', qa:'Q&A', prayer:'기도', tee:'티 주문', workbook:'워크북 주문', records:'기록', print:'출력', docs:'자료실', hand:'실물 전달 확인', about:'어와나 소개', cal:'달력', rsvp:'출석', coachatt:'코치 출석표', today:'핸드북', meet:'공지', game:'경기', students:'등록', student:'학생 카드', board:'현황판', items:'물품', settings:'설정', menu:'메뉴', verse:'말씀 암송', teachers:'코치 암송', photos:'사진첩'};
+  const titles = {olympic:'올림픽', rules:'경기 규칙', qa:'Q&A', prayer:'기도', tee:'티 주문', workbook:'워크북 주문', records:'기록', print:'출력', docs:'자료실', hand:'실물 전달 확인', about:'어와나 소개', cal:'달력', rsvp:'출석', coachatt:'코치 출석표', today:'핸드북', meet:'공지', dues:'회비공지', game:'경기', students:'등록', student:'학생 카드', board:'현황판', items:'물품', settings:'설정', menu:'메뉴', verse:'말씀 암송', teachers:'코치 암송', photos:'사진첩'};
   let html;
   switch(p){
     case 'cal': html = viewCal(); break;
@@ -4245,6 +4383,7 @@ function render(keepScroll){
     case 'rsvp': if (arg){ const [ak, ad] = decodeURIComponent(location.hash.slice(1)).split('/').slice(1); if (ALL_CLS.includes(ak)) U.cls = ak; if (/^\d{4}-\d{2}-\d{2}$/.test(ad||'')) U.rDate = ad; history.replaceState(null, '', '#rsvp'); } html = viewRsvp(); break;
     case 'tee': if (arg) openTee(); html = viewOrder('tee'); break;
     case 'workbook': html = viewOrder('wb'); break;
+    case 'dues': html = viewDues(); break;
     case 'docs': html = viewDocs(); break;
     case 'rules': html = viewRules(); break;
     case 'qa': html = window.olyQaView ? window.olyQaView() : ''; break;
@@ -4272,7 +4411,7 @@ function render(keepScroll){
   $('#role').hidden = false; $('#role').textContent = isAdmin() ? '관리자' : '코치';
   if (p === 'about') $('#ttl').innerHTML = '<img class="hlogo" src="img/logo.png" alt="Awana Clubs 로고">AWANA'; else $('#ttl').textContent = '어와나 · ' + (titles[p] || '오늘 수업');
   const st0 = p === 'student' && isTC(stu(arg));
-  const tab = p === 'student' ? (U.cardFrom === '#today' ? 'today' : U.cardFrom === '#board' ? 'board' : 'menu') : ['items','settings','meet','students','teachers','photos','coachatt','records','hand','print','tee','workbook','docs','qa','prayer','rules','olympic'].includes(p) ? 'menu' : p;
+  const tab = p === 'student' ? (U.cardFrom === '#today' ? 'today' : U.cardFrom === '#board' ? 'board' : 'menu') : ['items','settings','meet','students','teachers','photos','coachatt','records','hand','print','tee','workbook','docs','qa','prayer','rules','olympic','dues'].includes(p) ? 'menu' : p;
   const parent = backOf(p, arg, st0); $('#btnBack').hidden = !parent; $('#btnBack').dataset.go = parent || '';
   $('#btnXls').hidden = !TAB_EXPORTS[p];
   $('#btnShare').hidden = p !== 'about'; $('#btnHome').hidden = p !== 'about' || !IS_PHONE || isInstalled();
@@ -4293,7 +4432,7 @@ function backOf(p, arg, tc){
   if (p === 'game' && arg) return '#game';
   if (p === 'verse' && arg) return U.vFrom || '#verse';
   if (p === 'hand') return '#items';
-  if (['items','settings','meet','students','teachers','photos','coachatt','records','print','tee','workbook','docs','qa','prayer','olympic','rules'].includes(p)) return '#menu';
+  if (['items','settings','meet','students','teachers','photos','coachatt','records','print','tee','workbook','docs','qa','prayer','olympic','rules','dues'].includes(p)) return '#menu';
   return '';
 }
 $('#btnBack').onclick = () => { location.hash = $('#btnBack').dataset.go || '#menu'; };
@@ -4416,6 +4555,10 @@ $('#view').addEventListener('click', async e => {
   if (d.catt){ const date = d.cdate || rsvpDate(), cur = S.att.get(d.catt+'|'+date)||'';
     if (date >= COACH_FROM && d.m === '○' && coachMark(stu(d.catt), date) === '○') return toast('기본이 참석입니다. 못 오면 ✕를 누르세요');
     return setAtt([{sid:d.catt, date, mark: cur === d.m ? '' : d.m}]); }
+  if (d.dpopen){ U.dpOpen = U.dpOpen === d.dpopen ? '' : d.dpopen; return render(true); }
+  if (d.dpclub){ U.dpClub = d.dpclub; return render(true); }
+  if (d.dpdone) return dpSave(d.dpdone, true);
+  if (d.dpsave) return dpSave(d.dpsave, false);
   if (d.tpgo) return tpGo(d.tpgo);
   if (d.tpopen){ U.tpOpen = U.tpOpen === d.tpopen ? '' : d.tpopen; return render(true); }
   if (d.tpclub){ U.tpClub = d.tpclub; return render(true); }
@@ -4454,6 +4597,10 @@ $('#view').addEventListener('click', async e => {
     case 'addRecite': return reciteForm();
     case 'shTee': return shareText(teeText());
     case 'cpTee': return copyText(teeText());
+    case 'duSave': return duSave().then(() => toast('안내문을 저장했습니다')).catch(() => {});
+    case 'duSend': case 'duCopy': { if (!(U.dAcct||'').trim()){ toast('입금 계좌를 넣어 주세요'); return $('#duAcct').focus(); }
+      const x = duText(); if (duDirty()) duSave().catch(() => {}); return t.id === 'duSend' ? shareText(x) : copyText(x); }
+    case 'dpShare': case 'dpCopy': { const x = dpListText(); return !x ? toast('완납한 어린이가 없습니다') : t.id === 'dpShare' ? shareText(x) : copyText(x); }
     case 'tpShare': case 'tpCopy': { const x = teePayText(); return !x ? toast('완납한 사람이 없습니다') : t.id === 'tpShare' ? shareText(x) : copyText(x); }
     case 'shRsvp': return shareText(rsvpText(rsvpDate(), U.cls));
     case 'cpRsvp': return copyText(rsvpText(rsvpDate(), U.cls));
@@ -4525,9 +4672,12 @@ $('#view').addEventListener('change', e => {
   if (e.target.id === 'rDate'){ U.rDate = U.tDate = e.target.value; render(true); }
   if (e.target.id === 'cDate'){ U.rDate = e.target.value; render(true); }
   if (e.target.id === 'recDate' || e.target.id === 'recDate2'){ U.recDate = e.target.value; render(true); recSoon(1500); }
+  if (e.target.id === 'duSem'){ U.dSem = e.target.value; U.dDraft = null; return render(true); }
+  if (e.target.id === 'dpPaid'){ U.dpPaid = e.target.checked; return render(true); }
+  if (e.target.id === 'dpDate'){ e.target.previousElementSibling.textContent = e.target.value ? md(e.target.value) : '-'; return; }
   if (e.target.id === 'tpPaid'){ U.tpPaid = e.target.checked; return render(true); }
   if (e.target.id === 'tpDate'){ e.target.previousElementSibling.textContent = e.target.value ? md(e.target.value) : '-'; return; }
-  if (e.target.dataset.tpfee){ const sem = U.ordSem || ordLast(), v = Math.max(0, Math.min(9999999, Math.round(+e.target.value||0))); setTimeout(() => render(true), 300); tpPut(`teeFee:${e.target.dataset.tpfee}:${sem}`, v).then(() => toast('가격을 저장했습니다')).catch(() => {}); return; }
+  if (e.target.dataset.tpfee){ const sem = U.ordSem || ordLast(), v = wonNum(e.target.value); setTimeout(() => render(true), 300); tpPut(`teeFee:${e.target.dataset.tpfee}:${sem}`, v).then(() => toast('가격을 저장했습니다')).catch(() => {}); return; }
   if (e.target.id === 'ordSem'){ U.ordSem = e.target.value; render(true); }
   if (e.target.id === 'bDate'){ U.bDate = e.target.value; render(true); }
   if (e.target.id === 'awWeek'){ U.awWeek = e.target.value; render(true); }
@@ -4536,6 +4686,7 @@ $('#view').addEventListener('change', e => {
   if (e.target.id === 'mdFile' && e.target.files[0]){ const f = e.target.files[0]; toast('파일을 읽는 중…'); fileText(f).then(importMem).then(r => { toast(`한글 ${r.K}편, 영어 ${r.E}편 본문을 저장했습니다`); render(true); }).catch(err => toast(err.message)); }
 });
 $('#view').addEventListener('input', e => {
+  if (e.target.id === 'duAcct' || e.target.dataset.du){ duInput(e.target); return; }
   if (e.target.id === 'sq'){ U.q = e.target.value; const l = $('#stuList'); if (l) l.innerHTML = stuRows(); }
 });
 
