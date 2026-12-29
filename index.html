@@ -536,7 +536,7 @@ nav a{position:relative}
 .olyDateBox input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;cursor:pointer}
 .olyPayLine .olyFeeField{margin:0}.olyPayLine .olyFeeField span{font-size:11px;font-weight:600;color:var(--sub);margin-bottom:3px;white-space:nowrap}
 .olyPayLine .olyFeeField input{min-height:38px;padding:4px;font-size:15px;text-align:center}
-.olyPayBtns{display:flex;justify-content:center;gap:10px;margin:8px 0 2px}.olyPayBtns .cbtn{margin:0}.capBtns .cbtn{width:36px;height:36px}.cbtn svg.talkIc{width:19px;height:19px}.capBtns .cbtn svg.talkIc{width:21px;height:21px}.capBtns .cbtn svg{width:18px;height:18px}.cbtn svg.paidIc,.capBtns .cbtn svg.paidIc{width:22px;height:22px}.capBtns{gap:16px;padding-bottom:18px}.capBtns .cbtn{position:relative}.capBtns .cbtn::after{content:attr(data-cap);position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:11px;font-weight:400;line-height:1.2;color:var(--sub);white-space:nowrap}
+.olyPayBtns{display:flex;justify-content:center;gap:10px;margin:8px 0 2px}.olyPayBtns .cbtn{margin:0}.capBtns .cbtn{width:36px;height:36px}.capBtns .cbtn.duSv{width:30px;height:30px}.capBtns .cbtn.duSv svg{width:15px!important;height:15px!important}.cbtn svg.talkIc{width:19px;height:19px}.capBtns .cbtn svg.talkIc{width:21px;height:21px}.capBtns .cbtn svg{width:18px;height:18px}.cbtn svg.paidIc,.capBtns .cbtn svg.paidIc{width:22px;height:22px}.capBtns{gap:16px;padding-bottom:18px}.capBtns .cbtn{position:relative}.capBtns .cbtn::after{content:attr(data-cap);position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:11px;font-weight:400;line-height:1.2;color:var(--sub);white-space:nowrap}
 .olyPayHint{text-align:center;font-size:11px!important;margin:2px 0!important}
 /* 교육 */
 .trainingRows{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:12px;row-gap:6px;margin:6px 0 10px;font-size:15px}
@@ -3295,7 +3295,8 @@ function viewDues(){
     <label class="fld" style="margin-top:0"><span>학기</span><select id="duSem">${sems.map(x => `<option value="${x}" ${x===sem?'selected':''}>${semLabel(x)}</option>`).join('')}</select></label>
     ${F('greet')}<div class="olyFeeGrid">${F('day')}${F('due')}${F('time')}${F('place')}${F('fee')}${F('use')}
     ${['bank','name','no'].map(k => `<label class="olyFeeField" ${k === 'no' ? 'style="grid-column:1/-1"' : ''}><span>${DU_BANK_N[k]}</span><input type="text" autocomplete="off" data-dubank="${k}" value="${esc(duBank()[k])}"></label>`).join('')}<p class="muted small" style="grid-column:1/-1;margin:0">은행명·입금주·계좌번호는 임의 값입니다. 보내기 전에 고쳐 주세요. 저장되지 않습니다.</p></div>
-    ${F('info')}${F('move')}${F('body')}${F('pray')}</section>
+    ${F('info')}${F('move')}${F('body')}${F('pray')}
+    <div class="olyPayBtns capBtns"><button type="button" class="cbtn give duSv" data-cap="저장" id="duSave" aria-label="안내문 저장" title="안내문 저장 (입금 계좌는 저장하지 않음)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg></button></div></section>
   <section class="p"><h2>보낼 글</h2><pre class="ntext" id="duPrev">${esc(duText())}</pre>${emoPick('dues', emo012(c.emo))}
     <div class="olyPayBtns capBtns" style="margin-top:10px"><button type="button" class="cbtn give" data-cap="납부" id="duSend" aria-label="안내문 카톡으로 보내기" title="안내문 카톡으로 보내기">${TP_TALK}</button><button type="button" class="cbtn give" data-cap="전달" id="duCopy" aria-label="안내문 복사" title="안내문 복사">${DU_COPY}</button></div></section>
   <section class="p" id="duesPay"><h2>회비 납부 확인 <span class="muted">· ${semLabel(sem)}</span></h2>
@@ -4622,6 +4623,7 @@ $('#view').addEventListener('click', async e => {
     case 'addRecite': return reciteForm();
     case 'shTee': return shareText(teeText());
     case 'cpTee': return copyText(teeText());
+    case 'duSave': return duSave().then(() => toast('안내문을 저장했습니다')).catch(() => {});
     case 'duSend': case 'duCopy': { const mk = duBankMiss(); if (mk){ toast(`${DU_BANK_N[mk]}을(를) 실제 내용으로 고친 뒤 보내 주세요`.replace('은행명을(를)','은행명을').replace('을(를)','를')); const x = $(`[data-dubank=${mk}]`); x.focus(); return x.select(); }
       const x = duText(); if (duDirty()) duSave().catch(() => {}); return t.id === 'duSend' ? shareText(x) : copyText(x); }
     case 'dpShare': case 'dpCopy': { const x = dpListText(); return !x ? toast('완납한 어린이가 없습니다') : t.id === 'dpShare' ? shareText(x) : copyText(x); }
