@@ -2673,6 +2673,8 @@ function teamTotal(w, club, team){
 }
 /* 앱에서 고르는 해: 올해, 12월부터는 새해 */
 const runYr = () => { const [y, m] = today().split('-').map(Number); return m === 12 ? y+1 : y; };
+/* 점수 제목의 학기 이름: 지금 연도의 학기는 앱에서 고르는 해(12월부터 새해)로 부름. 세는 점수는 그대로 */
+const semName = k => semLabel(k.slice(0,4) === semOf(today()).slice(0,4) ? runYr() + k.slice(4) : k);
 function semOf(d){ const y = +d.slice(0,4), m = +d.slice(5,7); return m === 1 ? `${y-1}-2` : `${y}-${m>=8?2:1}`; }
 function gameDates(club){
   const ds = new Set();
@@ -2728,7 +2730,7 @@ function gameText(date, club){
   CLASSES.forEach(t => { week[t] = teamTotal(date,club,t); tot[t] = gameDates(club).filter(d => semOf(d) === sem && d <= date).reduce((n,d) => n + teamTotal(d,club,t), 0); });
   const L = [`${mdw(date)} 어와나 ${CLUBS[club]} 체육 결과`];
   ranked(week).forEach(([t,v],i) => L.push(`${i+1}위 ${t}팀 ${v.toLocaleString()}점`));
-  L.push('', `${sem.replace('-','년 ')}학기 누계`);
+  L.push('', `${semName(sem)} 누계`);
   ranked(tot).forEach(([t,v],i) => L.push(`${i+1}위 ${t}팀 ${v.toLocaleString()}점`));
   const tl = weekTalents(date, club);
   if (tl.length){ L.push('', '이번 주 달란트'); tl.forEach(x => L.push(`${x.s.name} ${x.n}달란트 (${x.why.join(', ')})`)); }
@@ -4206,7 +4208,7 @@ function lineChart(rows){
 }
 function weekSection(club, date){
   const sem = semOf(date), rows = weekScores(club, sem);
-  return `<section class="p"><h2>${clubIc(club)}${sem.replace('-','년 ')}학기 주간 점수 · ${CLUBS[club]}</h2>
+  return `<section class="p"><h2>${clubIc(club)}${semName(sem)} 주간 점수 · ${CLUBS[club]}</h2>
     <div class="chips" role="group" aria-label="클럽 고르기">${['SP','TT'].map(c => `<button class="chip sm ${c===club?'on':''}" data-bcls="${c}-${CLASSES[0]}" aria-pressed="${c===club}">${CLUBS[c]}</button>`).join('')}</div>
     <p class="muted small ex" style="margin:0 0 6px">주마다 핸드북 + 게임 총합계입니다. 선은 팀 색깔이고, 점을 누르면 점수가 보입니다.</p>
     ${lineChart(rows)}
