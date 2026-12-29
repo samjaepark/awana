@@ -453,6 +453,7 @@ nav a{position:relative}
 /* 암송핀 도전 표 */
 .rvT{display:block;flex:1;min-width:0;white-space:nowrap;overflow:hidden}.rct td.rx{padding:0}.rxb{display:flex;align-items:center;justify-content:center;width:100%;height:42px;border:0;background:none;padding:0}.rxb i{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1px solid #e3e7ed;background:#fff}.rxb svg{width:10px;height:10px}.rxb.o.on{color:#1e7a3c}.rxb.o.on i{border-color:#8cc9a0}.rxb.x.on{color:#d3222a}.rxb.x.on i{border-color:#f0a3a8}.rct .rcn{margin-right:0}
 .retry{display:inline-block;padding:1px 6px;border-radius:8px;background:#fff0f0;color:#b3261e;font-size:12px;font-weight:700}
+.tlt{table-layout:fixed}.tlt td:first-child{text-align:left;padding-left:9px}.tlt .rcn{margin-right:0}.tlt .tlg td{font-weight:600}.tlt .tlg td:first-child{white-space:nowrap;font-size:14px;letter-spacing:-.3px}.tlt td:last-child{padding-left:2px;padding-right:2px;text-align:center}.tlt .tl-빨강 td{background:#fff0f0;color:#b3261e}.tlt .tl-파랑 td{background:#eaf1fc;color:#1f4f9c}.tlt .tl-노랑 td{background:#fff8e1;color:#805b00}.tlt .tl-초록 td{background:#eaf5ee;color:#1e6b3a}.tlt .tl-x td{background:#f3f5f8;color:#4d5868}.tlt tr.tot td{font-weight:700;background:#f3f5f8}
 .rct{table-layout:fixed}.rct .rcg td{text-align:left;padding-left:8px}.rct .rcg span{font-size:inherit}.rct .rcg-SP td{background:#fff0f0;color:#b3261e}.rct .rcg-TT td{background:#eaf5ee;color:#1e6b3a}
 .rct td.rv{text-align:left;padding-left:12px;font-weight:600;word-break:keep-all}.rct td.rv:has(a){padding:0}.rct td.rv a{display:flex;align-items:center;gap:4px;min-height:40px;padding:4px 5px 4px 10px;color:inherit;text-decoration:none}.rct td.rv a:active{background:#eef3fb}.rct td.rv i{margin-left:auto;font-style:normal;font-weight:400;color:var(--sub)}.rct td.rk{text-align:left;padding-left:5px;padding-right:2px}.rcn{display:inline-flex;align-items:center;gap:3px;margin-right:10px;white-space:nowrap}
 /* 경기 점수표 자세히: 한 줄씩 건너 옅은 배경 */
@@ -1421,7 +1422,7 @@ function finalSection(date){
 }
 function viewBoard(){
   if (!U.bCls) U.bCls = U.cls;
-  return rsvpTotal(totalDate()) + finalSection(weekOf(totalDate())) + `<section class="p"><h2 class="awh"><span>시상 물품 <span class="muted">· ${mdw(weekOf(U.awWeek || thisWeek()))} 주간</span></span><label class="cbtn give awd" title="주일 날짜 고르기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" id="awWeek" aria-label="주일 날짜 고르기" value="${U.awWeek || thisWeek()}" onclick="try{this.showPicker()}catch(_){}"></label></h2>
+  return rsvpTotal(totalDate()) + finalSection(weekOf(totalDate())) + talentSection(weekOf(totalDate())) + `<section class="p"><h2 class="awh"><span>시상 물품 <span class="muted">· ${mdw(weekOf(U.awWeek || thisWeek()))} 주간</span></span><label class="cbtn give awd" title="주일 날짜 고르기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" id="awWeek" aria-label="주일 날짜 고르기" value="${U.awWeek || thisWeek()}" onclick="try{this.showPicker()}catch(_){}"></label></h2>
     <p class="muted small" style="margin:0">그 주에 출석·암송·핸드북 칸이 채워져 달성한 보석·뺏지·핀입니다. 이미 지급한 것은 흐리게 보입니다.</p>
     ${weekPeople()}</section>
   ${awardTable('SP')}${awardTable('TT')}
@@ -2430,12 +2431,16 @@ function weekIdx(){
   activeStudents().forEach(s => marksOf(s.id).forEach((m,d) => { if (m === '○' && d >= PIN_FROM) bump(s.id, d, 'att'); }));
   S.rec.forEach((d,k) => { const [sid,b,c] = k.split('|'); if (b !== 'MEM' && SEC_RE.test(c)) bump(sid, d, 'sec'); });
   /* 암송핀: 도전한 주에 바로 셉니다(예정된 도전도 재도전(X)이 아니면 성공으로 봄). 학생 카드의 암송 말씀도 세지만, 도전 성공으로 이미 센 구절을 그 주나 나중에 카드에 적은 것은 다시 세지 않고, 재도전(X)인 주에도 세지 않음 */
-  const won = new Map(), bad = new Set(); W.pins = new Map();
-  const pin = (sid, w) => { bump(sid, w, 'mem'); W.pins.set(sid+'|'+w, (W.pins.get(sid+'|'+w)||0) + 1); };
-  S.recite.forEach((v,k) => { const [d,sid] = k.split('|'); if (!v || d < PIN_FROM) return; const id = sid+'|'+(memCodeOf(v) || v), w = weekOf(d);
+  const won = new Map(), bad = new Set(), say = new Map(); W.pins = new Map(); W.pinL = new Map(); W.came = new Map();
+  const pin = (sid, w, d, label) => { (W.pinL.get(sid) || W.pinL.set(sid, []).get(sid)).push({w, d, label}); bump(sid, w, 'mem'); W.pins.set(sid+'|'+w, (W.pins.get(sid+'|'+w)||0) + 1); };
+  S.recite.forEach((v,k) => { const [d,sid] = k.split('|'); if (!v || d < PIN_FROM) return; const id = sid+'|'+(memCodeOf(v) || v), w = weekOf(d); say.set(id, v);
     if (S.reFail.has(k)) bad.add(id+'|'+w); else (won.get(id) || won.set(id, new Set()).get(id)).add(w); });
-  won.forEach((ws,id) => ws.forEach(w => pin(id.split('|')[0], w)));
-  S.rec.forEach((d,k) => { const [sid,b,c] = k.split('|'); if (b !== 'MEM' || !d) return; const id = sid+'|'+c, w = weekOf(d); if (!bad.has(id+'|'+w) && ![...(won.get(id) || [])].some(x => x <= w)) pin(sid, w); });
+  won.forEach((ws,id) => ws.forEach(w => pin(id.split('|')[0], w, w, say.get(id))));
+  S.rec.forEach((d,k) => { const [sid,b,c] = k.split('|'); if (b !== 'MEM' || !d) return; const id = sid+'|'+c, w = weekOf(d); if (!bad.has(id+'|'+w) && ![...(won.get(id) || [])].some(x => x <= w)) pin(sid, w, d, cellLabel(c)); });
+  /* 온 주(달란트용): 점수표의 출석과 같은 기준 */
+  const cm = (sid, d) => (W.came.get(sid) || W.came.set(sid, new Set()).get(sid)).add(weekOf(d));
+  S.att.forEach((m,k) => { const [sid,d] = k.split('|'); if (m === '○' && weekOf(d) < PIN_FROM) cm(sid, d); });
+  S.students.forEach(s => marksOf(s.id).forEach((m,d) => { if (m === '○' && d >= PIN_FROM) cm(s.id, d); }));
   return _wi = W;
 }
 const weekAuto = (w, club, team) => weekIdx().get(w+'|'+club+'|'+team) || {att:0,uni:0,carry:0,sec:0,mem:0};
@@ -2482,30 +2487,39 @@ function weekRank(w, club){
   const r = {tot, first: CLASSES.filter(t => vals[0] !== undefined && tot[t] === vals[0]), second: CLASSES.filter(t => vals[1] !== undefined && tot[t] === vals[1])};
   _wr.set(key, r); return r;
 }
-/* 달란트: 말씀 암송 1편 = talMem, 주간 1등 팀 출석 어린이 = talFirst, 2등 팀 = talSecond */
+/* 달란트: 암송핀 1편 = talMem, 주간 1등 반의 출석 어린이 = talFirst, 2등 반 = talSecond. 출석과 암송핀은 주간 최종 점수표와 같은 기준이고, 동점이면 같은 등수 */
 function talentsOf(st){
-  const cfg = gameCfg(), L = [], weeks = new Set();
-  S.rec.forEach((d,k) => { const [sid,b,c] = k.split('|'); if (sid === st.id && b === 'MEM') L.push({date:d, n:+cfg.talMem||0, why:'말씀 암송 · '+cellLabel(c)}); });
-  S.att.forEach((m,k) => { const [sid,d] = k.split('|'); if (sid !== st.id || m !== '○') return; const w = weekOf(d); if (weeks.has(w)) return; weeks.add(w);
-    const r = weekRank(w, st.club);
-    if (r.first.includes(st.cls)) L.push({date:w, n:+cfg.talFirst||0, why:`주간 1등 팀 (${st.cls})`});
-    else if (r.second.includes(st.cls)) L.push({date:w, n:+cfg.talSecond||0, why:`주간 2등 팀 (${st.cls})`}); });
+  const cfg = gameCfg(), L = [], W = weekIdx(), now = thisWeek();
+  (W.pinL.get(st.id) || []).forEach(p => { if (p.w <= now) L.push({date:p.d, n:+cfg.talMem||0, why:'암송핀 · '+p.label}); });
+  (W.came.get(st.id) || []).forEach(w => { if (w > now) return; const r = weekRank(w, st.club);
+    if (r.first.includes(st.cls)) L.push({date:w, n:+cfg.talFirst||0, why:`주간 1등 반 (${st.cls})`});
+    else if (r.second.includes(st.cls)) L.push({date:w, n:+cfg.talSecond||0, why:`주간 2등 반 (${st.cls})`}); });
   return L.filter(x => x.n).sort((a,b) => b.date.localeCompare(a.date));
 }
 const talentSum = st => talentsOf(st).reduce((n,x) => n + x.n, 0);
 function weekTalents(w, club){
-  const cfg = gameCfg(), r = weekRank(w, club), out = [];
+  const cfg = gameCfg(), r = weekRank(w, club), W = weekIdx(), out = [];
   activeStudents().filter(s => s.club === club).sort(byName).forEach(s => {
-    let n = 0; const why = [];
-    const came = [...S.att].some(([k,m]) => m === '○' && k.startsWith(s.id+'|') && weekOf(k.split('|')[1]) === w);
-    if (came && r.first.includes(s.cls)){ n += +cfg.talFirst||0; why.push('1등 팀'); }
-    else if (came && r.second.includes(s.cls)){ n += +cfg.talSecond||0; why.push('2등 팀'); }
-    const mem = [...S.rec].filter(([k,d]) => k.startsWith(s.id+'|MEM|') && weekOf(d) === w).length;
-    if (mem){ n += mem*(+cfg.talMem||0); why.push('말씀 암송 '+mem+'편'); }
-    if (n) out.push({s, n, why});
+    const came = (W.came.get(s.id) || new Set()).has(w), rk = !came ? 0 : r.first.includes(s.cls) ? 1 : r.second.includes(s.cls) ? 2 : 0, pins = W.pins.get(s.id+'|'+w) || 0;
+    const a = rk === 1 ? +cfg.talFirst||0 : rk === 2 ? +cfg.talSecond||0 : 0, p = pins*(+cfg.talMem||0), why = [];
+    if (a) why.push(rk+'등 반'); if (p) why.push('암송핀 '+pins+'편');
+    if (a + p) out.push({s, n:a+p, a, p, why});
   });
   return out;
 }
+/* 현황판의 달란트 지급 표: 1등 반 → 2등 반 → 그 밖의 암송핀 획득 */
+function talentTable(w, club){
+  const cfg = gameCfg(), r = weekRank(w, club), tl = weekTalents(w, club), W = weekIdx(), num = n => n ? n.toLocaleString() : '-', sum = k => tl.reduce((n,x) => n + x[k], 0);
+  const row = x => `<tr><td><span class="rcn">${clsDot(x.s)}${esc(x.s.name)}</span></td><td>${num(x.a)}</td><td>${num(x.p)}</td><td><b>${num(x.n)}</b></td></tr>`;
+  const team = (list, k, each) => list.map(t => { const n = clsStudents(club+'-'+t).filter(s => (W.came.get(s.id) || new Set()).has(w)).length, mine = tl.filter(x => x.s.cls === t), pin = mine.reduce((m,x) => m + x.p, 0);
+    return `<tr class="tlg tl-${t}"><td colspan="3">${list.length > 1 ? '공동 ' : ''}${k}등 ${t}반 · 출석 ${n}명×${each}${pin ? ' + 암송핀 '+pin : ''}</td><td>${n*each + pin}</td></tr>` + mine.map(row).join(''); }).join('');
+  const rest = tl.filter(x => !r.first.includes(x.s.cls) && !r.second.includes(x.s.cls));
+  const body = team(r.first, 1, +cfg.talFirst||0) + team(r.second, 2, +cfg.talSecond||0) + (rest.length ? `<tr class="tlg tl-x"><td colspan="3">3·4등 반 암송핀 획득</td><td>${rest.reduce((m,x) => m + x.n, 0)}</td></tr>` + rest.map(row).join('') : '');
+  return `<table class="tbl tlt"><colgroup><col style="width:37%"><col style="width:21%"><col style="width:21%"><col></colgroup><tr class="fhd"><th>이름</th><th>반 순위</th><th>암송핀</th><th>합계</th></tr>${body || '<tr><td colspan="4" class="muted">아직 받을 어린이가 없습니다.</td></tr>'}<tr class="tot"><td>합계 ${tl.length}명</td><td>${num(sum('a'))}</td><td>${num(sum('p'))}</td><td>${num(sum('n'))}</td></tr></table>`;
+}
+const talentSection = w => { const cfg = gameCfg(); return `<section class="p"><h2>달란트 지급 <span class="muted">· ${mdw(w)} 주간</span></h2>
+    <p class="muted small" style="margin:0">1등 반 출석 어린이 ${cfg.talFirst}, 2등 반 ${cfg.talSecond}, 암송핀 1편 ${cfg.talMem}달란트. 점수가 바뀌면 바로 다시 계산합니다.</p>
+    <h3>${VEST}SPARKS</h3>${talentTable(w,'SP')}<h3>${POLO}T&amp;T</h3>${talentTable(w,'TT')}</section>`; };
 function ranked(obj){ return CLASSES.map(t => [t, obj[t]]).sort((a,b) => b[1]-a[1]); }
 function gameText(date, club){
   date = weekOf(date);
@@ -2592,7 +2606,7 @@ function viewGame(arg){
   <section class="p"><h2>${clubIc(club)}${mdw(date)} · ${CLUBS[club]}</h2><div class="scroll"><table class="tbl eq gdt">${th}${body}${sub('게임 소계', t => gamePts(date,club,t))}${sec('핸드북 점수')}${auto}${sub('핸드북 소계', t => bookPts(date,club,t) - pinPts(date,club,t))}${sec('암송핀 점수')}${pinTr}${tot}</table></div>
     <div style="display:flex;justify-content:center;gap:8px;margin-top:8px"><button class="cbtn give on" id="shGame" aria-label="결과 카톡으로 보내기" title="카톡으로 보내기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4C7 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9L6.5 20l3.6-2.2c.6.1 1.2.2 1.9.2 5 0 9-3.1 9-7s-4-7-9-7z"/></svg></button><button class="cbtn give" id="cpGame" aria-label="결과 복사" title="복사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></div></section>
   <section class="p"><h2>${clubIc(club)}이번 주 달란트 · ${CLUBS[club]}</h2>
-    <p class="muted small" style="margin:0 0 4px">1등 팀 출석 어린이 ${cfg.talFirst}, 2등 팀 ${cfg.talSecond}, 말씀 암송 1편 ${cfg.talMem}달란트</p>
+    <p class="muted small" style="margin:0 0 4px">1등 반 출석 어린이 ${cfg.talFirst}, 2등 반 ${cfg.talSecond}, 암송핀 1편 ${cfg.talMem}달란트</p>
     ${(() => { const tl = weekTalents(date, club); return tl.length ? tl.map(x => `<div class="row tlr"><div class="grow"><b>${esc(x.s.name)}</b> <span class="tag tg-${x.s.cls}">${x.s.cls}</span><div class="tlw">${esc(x.why.join(', '))}</div></div><b>${x.n}</b></div>`).join('') + `<p class="small muted">모두 ${tl.reduce((n,x) => n + x.n, 0)}달란트</p>` : '<p class="muted small">이번 주 받을 어린이가 없습니다.</p>'; })()}</section>
   ${weekSection(club, date)}`;
 }
