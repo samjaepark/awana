@@ -451,6 +451,8 @@ nav a{position:relative}
 .onx{display:block;font-size:11px;line-height:1.1;font-weight:400;color:var(--red)}
 .oc{display:flex;align-items:center;justify-content:center;width:100%;height:42px;border:0;background:none;padding:0}.oc i{width:20px;height:20px;border-radius:50%;border:1.5px solid #c3cad4;display:flex;align-items:center;justify-content:center;color:transparent}.oc svg{width:11px;height:11px}.oc.on i{background:var(--navy);border-color:var(--navy);color:#fff}
 /* 암송핀 도전 표 */
+.rct td.rx{padding:0}.rxb{width:100%;height:42px;border:0;background:none;padding:0;font-size:17px;font-weight:800}.rxb.o.on{color:var(--green)}.rxb.x.on{color:var(--red);background:#fff0f0}.rct .rcn{margin-right:0}
+.retry{display:inline-block;padding:1px 6px;border-radius:8px;background:#fff0f0;color:#b3261e;font-size:12px;font-weight:700}
 .rct{table-layout:fixed}.rct .rcg td{text-align:left;padding-left:8px}.rct .rcg span{font-size:inherit}.rct .rcg-SP td{background:#fff0f0;color:#b3261e}.rct .rcg-TT td{background:#eaf5ee;color:#1e6b3a}
 .rct td.rv{text-align:left;padding-left:12px;font-weight:600;word-break:keep-all}.rct td.rv:has(a){padding:0}.rct td.rv a{display:flex;align-items:center;gap:4px;min-height:40px;padding:4px 5px 4px 10px;color:inherit;text-decoration:none}.rct td.rv a:active{background:#eef3fb}.rct td.rv i{margin-left:auto;font-style:normal;font-weight:400;color:var(--sub)}.rct td.rk{text-align:left;padding-left:8px}.rcn{display:inline-flex;align-items:center;gap:3px;margin-right:10px;white-space:nowrap}
 /* 경기 점수표 자세히: 한 줄씩 건너 옅은 배경 */
@@ -709,7 +711,7 @@ const AWARD_NAME = Object.fromEntries(AWARD_TYPES);
 /* ===== 4. 상태 ===== */
 const S = {token:localStorage.getItem('awana.tok')||'', role:localStorage.getItem('awana.role')||'', by:localStorage.getItem('awana.by')||'',
   students:[], rec:new Map(), att:new Map(), awards:[], items:[], stock:[], settings:{}, loaded:false,
-  meetings:[], rsvp:new Map(), recite:new Map(), uniform:new Set(), carry:new Set(), scores:new Map(), photos:[], handed:new Map()};
+  meetings:[], rsvp:new Map(), recite:new Map(), reFail:new Set(), uniform:new Set(), carry:new Set(), scores:new Map(), photos:[], handed:new Map()};
 const U = {date:'', cls:localStorage.getItem('awana.cls')||'SP-빨강', cat:'', cell:'', stage:1, gold:1,
   attCls:'', attDate:'', stCls:'', q:'', bCls:'', book:{}, histMore:false, mid:'', gDate:'', gClub:''};
 const gradeLabel = g => +g === 0 ? '7세' : g+'학년';
@@ -923,7 +925,9 @@ function applyData(j){
   S.att = new Map(j.attendance.map(r => [r[0]+'|'+r[1], r[2]])); _act = _mk = null;
   S.meetings = (j.meetings||[]).sort((a,b) => a.date.localeCompare(b.date));
   S.rsvp = new Map((j.rsvp||[]).map(r => [r[0]+'|'+r[1], {status:r[2], reason:r[3]||''}]));
-  S.recite = new Map((j.recite||[]).map(r => [r[0]+'|'+r[1], r[2]]));
+  /* 재도전(실패)은 시트의 구절 끝에 ' [재도전]'을 붙여 저장합니다 */
+  S.recite = new Map(); S.reFail = new Set();
+  (j.recite||[]).forEach(r => { const k = r[0]+'|'+r[1], v = String(r[2]||''), f = v.endsWith(RE_TAG); S.recite.set(k, f ? v.slice(0, -RE_TAG.length) : v); if (f) S.reFail.add(k); });
   S.uniform = new Set((j.uniform||[]).map(r => r[0]+'|'+r[1]));
   S.carry = new Set((j.carry||[]).map(r => r[0]+'|'+r[1]));
   S.orders = new Map((j.orders||[]).map(r => [r.slice(0,3).join('|'), r[1] === 'tee' && r[3] === 'XXL' ? '2XL' : r[3]])); S.ordersOk = !!j.orders;
@@ -2297,8 +2301,31 @@ function reciteForm(){
   };
 }
 function setRecite(sid, verse){
-  const mid = U.tDate = rsvpDate(), k = mid+'|'+sid; if (verse) S.recite.set(k, verse); else S.recite.delete(k);
-  render(true); save('recite', {items:[{mid, sid, verse}]}).catch(()=>{});
+  const mid = U.tDate = rsvpDate(), k = mid+'|'+sid, items = [{mid, sid, verse}];
+  if (S.reFail.has(k)) items.push(...uncarry(mid, sid));   // 재도전이던 것을 빼거나 바꾸면 다음 모임에 넘긴 것도 되돌림
+  S.reFail.delete(k); if (verse) S.recite.set(k, verse); else S.recite.delete(k);
+  render(true); save('recite', {items}).catch(()=>{});
+}
+/* ===== 암송핀 도전 결과: 기본은 성공(O). 재도전(X)을 누르면 같은 구절을 다음 모임 도전 목록에 넣습니다 ===== */
+const RE_TAG = ' [재도전]';
+const nextMeet = d => { const m = S.meetings.find(x => x.date > d && x.date >= today()); if (m) return m.date;
+  const t = new Date(weekOf(d)+'T00:00'); do t.setDate(t.getDate() + 7); while (iso(t) < today()); return iso(t); };
+function uncarry(date, sid){
+  const v = S.recite.get(date+'|'+sid), hit = [...S.recite.keys()].filter(k => k.endsWith('|'+sid) && k.split('|')[0] > date).sort()[0];
+  if (!hit || hit.split('|')[0] < today() || S.recite.get(hit) !== v || S.reFail.has(hit)) return [];
+  S.recite.delete(hit); return [{mid:hit.split('|')[0], sid, verse:''}];
+}
+/* 지난 모임에서 재도전으로 넘어온 구절인지 */
+const isRetry = (date, sid) => { const p = [...S.recite.keys()].filter(k => k.endsWith('|'+sid) && k.split('|')[0] < date).sort().pop(); return !!p && S.reFail.has(p) && S.recite.get(p) === S.recite.get(date+'|'+sid); };
+function setReResult(date, sid, fail){
+  const k = date+'|'+sid, v = S.recite.get(k), nm = stu(sid).name; if (!v || S.reFail.has(k) === fail) return;
+  const items = [{mid:date, sid, verse: fail ? v + RE_TAG : v}]; let msg;
+  if (fail){
+    const n = nextMeet(date), nk = n+'|'+sid, had = S.recite.get(nk); S.reFail.add(k);
+    if (!had){ S.recite.set(nk, v); items.push({mid:n, sid, verse:v}); }
+    msg = had && had !== v ? `${nm} 재도전 · ${mdw(n)}에 다른 구절(${had}) 도전이 있어 그대로 두었습니다` : `${nm} 재도전 · ${mdw(n)} 도전 목록에 남겼습니다`;
+  } else { items.push(...uncarry(date, sid)); S.reFail.delete(k); msg = nm+' 성공'; }
+  render(true); toast(msg); save('recite', {items}).catch(()=>{});
 }
 
 /* ===== 15-3. 비밀번호 없이 여는 공지 화면 ===== */
@@ -2881,7 +2908,7 @@ function viewRsvp(){
   const date = rsvpDate(), k = U.cls, list = clsStudents(k), m = meeting(date), c = rsvpCount(date, list);
   const rows = list.map(s => {
     const r = S.rsvp.get(date+'|'+s.id) || {};
-    return `<div class="row rr"><div class="grow"><div class="name">${esc(s.name)} <span class="small muted">${gradeLabel(s.grade)}</span></div>${r.status==='불참'?`<div class="small" style="color:var(--red)">사유: ${esc(r.reason||'-')}</div>`:''}${cameOn(s.id, date) && r.status!=='참석'?'<div class="small" style="color:var(--green)">핸드북 기록으로 출석 확인 · 참석으로 셈</div>':''}${S.recite.get(date+'|'+s.id)?`<div class="small" style="color:var(--navy)">암송핀 도전: ${esc(S.recite.get(date+'|'+s.id))}</div>`:''}</div>
+    return `<div class="row rr"><div class="grow"><div class="name">${esc(s.name)} <span class="small muted">${gradeLabel(s.grade)}</span></div>${r.status==='불참'?`<div class="small" style="color:var(--red)">사유: ${esc(r.reason||'-')}</div>`:''}${cameOn(s.id, date) && r.status!=='참석'?'<div class="small" style="color:var(--green)">핸드북 기록으로 출석 확인 · 참석으로 셈</div>':''}${S.recite.get(date+'|'+s.id)?`<div class="small" style="color:var(--navy)">암송핀 도전: ${esc(S.recite.get(date+'|'+s.id))}${isRetry(date, s.id) ? ' <span class="retry">재도전</span>' : ''}</div>`:''}</div>
       <button class="rs y ${r.status==='참석'?'on':''}" data-rsvp="${s.id}" data-st="참석" aria-pressed="${r.status==='참석'}" aria-label="${esc(s.name)} 참석" title="참석"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></button>
       <button class="rs n ${r.status==='불참'?'on':''}" data-rsvp="${s.id}" data-st="불참" aria-pressed="${r.status==='불참'}" aria-label="${esc(s.name)} 불참" title="불참"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
   }).join('');
@@ -2898,7 +2925,7 @@ function viewRsvp(){
     <p class="muted small" style="margin:0 0 6px">[불참]을 누르면 사유(감기, 여행 등)를 고를 수 있습니다. 같은 단추를 다시 누르면 지워집니다.</p>
     ${rows || '<div class="empty">이 반에 등록된 학생이 없습니다.</div>'}
     <h3 style="display:flex;align-items:center;gap:8px">암송핀 도전${list.length ? `<button class="cbtn give" id="addRecite" aria-label="암송핀 도전 추가" title="암송핀 도전 추가" style="margin:0 0 0 auto;width:26px;height:26px;min-height:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" width="12" height="12"><path d="M12 5v14M5 12h14"/></svg></button>` : ''}</h3>
-    ${rc.map(s => `<div class="row rr"><div class="grow"><b>${esc(s.name)}</b> / ${esc(S.recite.get(date+'|'+s.id))}</div><button class="rs del" data-unrecite="${s.id}" aria-label="${esc(s.name)} 도전 빼기" title="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 12h12"/></svg></button></div>`).join('') || '<p class="muted small">아직 도전자가 없습니다.</p>'}
+    ${rc.map(s => `<div class="row rr"><div class="grow"><b>${esc(s.name)}</b> / ${esc(S.recite.get(date+'|'+s.id))}${isRetry(date, s.id) ? ' <span class="retry">재도전</span>' : ''}</div><button class="rs del" data-unrecite="${s.id}" aria-label="${esc(s.name)} 도전 빼기" title="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 12h12"/></svg></button></div>`).join('') || '<p class="muted small">아직 도전자가 없습니다.</p>'}
     <div style="display:flex;justify-content:center;gap:8px;margin-top:12px">
 
       <button class="cbtn give on" id="shRsvp" aria-label="반 명단 카톡으로 보내기" title="반 명단 카톡으로 보내기" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4C7 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9L6.5 20l3.6-2.2c.6.1 1.2.2 1.9.2 5 0 9-3.1 9-7s-4-7-9-7z"/></svg></button>
@@ -2929,7 +2956,9 @@ function rsvpTotal(date){
   /* 암송핀 도전: 스팍스 → 티엔티 순, 구절마다 한 줄 */
   const pinBody = ['SP','TT'].map(c => { const by = {}, kids = ALL_CLS.filter(k => k.startsWith(c)).flatMap(clsStudents).filter(s => S.recite.get(date+'|'+s.id));
     kids.forEach(s => { const v = S.recite.get(date+'|'+s.id); (by[v] = by[v] || []).push(s); });
-    return `<tr class="rcg rcg-${c}"><td colspan="3"><b>${CLUBS[c]}</b> <span>${kids.length}명</span></td></tr>` + (Object.entries(by).sort((a,b) => b[1].length - a[1].length).map(([v,l]) => `<tr><td class="rv">${memCodeOf(v) ? `<a href="#verse/${memCodeOf(v)}" aria-label="${esc(v)} 말씀 보기">${esc(v)}<i aria-hidden="true">›</i></a>` : esc(v)}</td><td class="rk">${l.map(s => `<span class="rcn">${clsDot(s)}${esc(s.name)}</span>`).join('')}</td><td>${l.length}명</td></tr>`).join('') || '<tr><td colspan="3" class="muted">도전자가 없습니다</td></tr>'); }).join('');
+    const bad = kids.filter(s => S.reFail.has(date+'|'+s.id)).length, cell = (s, f) => { const on = S.reFail.has(date+'|'+s.id) === f; return `<td class="rx"><button class="rxb ${f?'x':'o'} ${on?'on':''}" data-rres="${s.id}|${f?1:0}" data-rdate="${date}" aria-pressed="${on}" aria-label="${esc(s.name)} ${f?'재도전':'성공'}">${on ? (f?'X':'O') : ''}</button></td>`; };
+    const vs = v => memCodeOf(v) ? `<a href="#verse/${memCodeOf(v)}" aria-label="${esc(v)} 말씀 보기">${esc(v)}<i aria-hidden="true">›</i></a>` : esc(v);
+    return `<tr class="rcg rcg-${c}"><td colspan="4"><b>${CLUBS[c]}</b> <span>${kids.length}명${kids.length ? ` · 성공 ${kids.length - bad} · 재도전 ${bad}` : ''}</span></td></tr>` + (Object.entries(by).sort((a,b) => b[1].length - a[1].length).map(([v,l]) => l.map((s,i) => `<tr>${i ? '' : `<td class="rv" rowspan="${l.length}">${vs(v)}</td>`}<td class="rk"><span class="rcn">${clsDot(s)}${esc(s.name)}</span></td>${cell(s,false)}${cell(s,true)}</tr>`).join('')).join('') || '<tr><td colspan="4" class="muted">도전자가 없습니다</td></tr>'); }).join('');
   const anyAtt = tr.some(r => r.a);
   return `<section class="p"><h2 style="display:flex;align-items:center;gap:6px"><span>전체 취합 <span class="muted">· ${mdw(date)}</span></span><button class="tinfo" data-thelp="1" aria-expanded="${!!U.tHelp}" aria-label="표 설명 보기" title="표 설명 보기"><i>i</i></button></h2>
     ${totalPick(date)}
@@ -2941,7 +2970,7 @@ function rsvpTotal(date){
     <tr class="tot"><th colspan="2">합계</th><th>${coaches}</th><th>${sum('n')}</th><th>${sum('참석')}</th><th>${sum('불참')}</th><th>${sum('none')}</th><th>${sum('p')}</th>${anyAtt?`<th>${sum('a')}</th>`:''}</tr></tbody></table></div>
     <p style="margin:10px 0 0;font-size:16px;line-height:1.5">간식 준비: 참석 <b>${sum('참석')}명</b> + 미회신 ${sum('none')}명 + 코치 ${cChecked}명${cFixed?` + 반 미배정 코치 ${cFixed}명`:''} = 최대 <b>${sum('참석')+sum('none')+coaches}개</b></p>
     <h3>암송핀 도전</h3>
-    <table class="tbl rct"><colgroup><col style="width:40%"><col><col style="width:15%"></colgroup><tbody>${pinBody}</tbody></table></section>`;
+    <table class="tbl rct"><colgroup><col style="width:36%"><col><col style="width:17%"><col style="width:19%"></colgroup><thead><tr class="fhd"><th>구절</th><th>이름</th><th>성공<br>(O)</th><th>재도전<br>(X)</th></tr></thead><tbody>${pinBody}</tbody></table></section>`;
 }
 function reasonDlg(sid){
   const d = dlg(`<h2>${esc(stu(sid).name)} 불참</h2><p class="muted small">사유를 고르거나 직접 쓰세요. 없으면 비워 두세요.</p>
@@ -3984,8 +4013,8 @@ const EXPORTS = {
     return [['모임 날짜','이름','반','담당코치','회신','불참 사유','참석 집계'], pDays().flatMap(d => stuSorted().map(st => { const r = S.rsvp.get(d+'|'+st.id);
       return [d, st.name, clsName(clsKey(st)), st.teacher||'', r ? r.status : '미회신', r ? r.reason||'' : '', cameOn(st.id, d) ? '참석' : r ? r.status : '미회신']; })), [12,10,12,10,8,18,10], meetName()]; }},
   recite:{name:'암송핀 도전자', group:'모임', build(){ const ds = pDays();
-    return [['모임 날짜','이름','반','구절'], [...S.recite].map(([k,v]) => { const [d,id] = k.split('|'); return [d, stu(id), v]; }).filter(([d,st,v]) => st && v && ds.includes(d))
-      .sort((a,b) => a[0].localeCompare(b[0]) || isTC(a[1]) - isTC(b[1]) || clsKey(a[1]).localeCompare(clsKey(b[1])) || byAge(a[1],b[1])).map(([d,st,v]) => [d, st.name, isTC(st)?'코치':clsName(clsKey(st)), v]), [12,10,12,30], meetName()]; }},
+    return [['모임 날짜','이름','반','구절','결과'], [...S.recite].map(([k,v]) => { const [d,id] = k.split('|'); return [d, stu(id), v]; }).filter(([d,st,v]) => st && v && ds.includes(d))
+      .sort((a,b) => a[0].localeCompare(b[0]) || isTC(a[1]) - isTC(b[1]) || clsKey(a[1]).localeCompare(clsKey(b[1])) || byAge(a[1],b[1])).map(([d,st,v]) => [d, st.name, isTC(st)?'코치':clsName(clsKey(st)), v, S.reFail.has(d+'|'+st.id) ? '재도전(X)' : '성공(O)']), [12,10,12,30,10], meetName()]; }},
   hand:{name:'핸드북 현황', group:'학생', build(){
     return [['이름','반','현재 핸드북','통과한 칸','전체 칸','진도(%)','마지막 통과일'],
       stuSorted().map(st => { const b = curBook(st), cs = coreCells(b), dn = doneCount(st.id,b,cs);
@@ -4272,6 +4301,7 @@ $('#view').addEventListener('click', async e => {
   if (d.otab){ U.ordTab = d.otab; return render(true); }
   if (d.ord){ const [sid, v] = d.ord.split('|'); return setOrder(location.hash.startsWith('#tee') ? 'tee' : 'wb', sid, v); }
   if (d.unrecite) return setRecite(d.unrecite, '');
+  if (d.rres){ const [sid, f] = d.rres.split('|'); return setReResult(d.rdate, sid, f === '1'); }
   if (d.vlang){ U.vLang = d.vlang; return render(true); }
   if (d.vfs){ U.vfs = Math.max(14, Math.min(32, (U.vfs||19) + (+d.vfs))); return render(true); }
   if (d.photo){ return showPhoto(d.photo); }
