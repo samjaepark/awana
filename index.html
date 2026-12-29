@@ -890,6 +890,10 @@ async function autoReload(min){
 window.addEventListener('hashchange', () => setTimeout(autoReload, 50, 10000));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) autoReload(); });
 window.addEventListener('focus', autoReload);
+/* 현황판·경기를 켜 둔 동안에는 다른 휴대폰에서 넣은 점수도 30초쯤마다 받아 옵니다 (10분 동안 만지지 않으면 쉼) */
+let touchAt = Date.now();
+['pointerdown','keydown','scroll'].forEach(e => document.addEventListener(e, () => { touchAt = Date.now(); }, {capture:true, passive:true}));
+setInterval(() => { if (/^#(board|game)/.test(location.hash) && Date.now() - touchAt < 600000) autoReload(28000); }, 30000);
 /* 새 버전 안내: 지금 열린 앱 파일의 날짜(document.lastModified)보다 사이트의 파일이 새것이면 알려 줌. 올릴 때 따로 고칠 번호는 없음 */
 const APP_AT = Date.parse(document.lastModified) || Date.now();
 let verChecked = 0, verSkip = 0;
@@ -1762,7 +1766,7 @@ function recSnap(w){   // w = 그 주 일요일
 }
 /* 한 명씩의 기록. people: [이름,반,출석,단복,지참,핸드북,말씀], coaches: [이름,반,출석], recite: [이름,반,구절] */
 function recPeople(w, days){
-  const mark = id => { const m = days.map(d => S.att.get(id+'|'+d)).filter(Boolean); return m.includes('○') ? '○' : m[m.length-1] || ''; };
+  const mark = id => { const m = days.map(d => d >= PIN_FROM ? marksOf(id).get(d) : S.att.get(id+'|'+d)).filter(Boolean); return m.includes('○') ? '○' : m[m.length-1] || ''; };
   const any = (set, id) => days.some(d => set.has(id+'|'+d)) ? 1 : 0;
   const cnt = new Map(); S.rec.forEach((d,k) => { if (!d || !days.includes(d)) return; const [sid,b,c] = k.split('|'), o = cnt.get(sid) || {sec:0, mem:0}; if (b !== 'MEM' && SEC_RE.test(c)) o.sec++; cnt.set(sid, o); });
   const people = ALL_CLS.flatMap(x => clsStudents(x).map(s => { const o = cnt.get(s.id) || {sec:0, mem:0}; return [s.name, x, mark(s.id), any(S.uniform, s.id), any(S.carry, s.id), o.sec, weekIdx().pins.get(s.id+'|'+w) || 0]; }));
@@ -2415,7 +2419,9 @@ function weekIdx(){
     const k = weekOf(d)+'|'+s.club+'|'+s.cls; const o = W.get(k) || {att:0,uni:0,carry:0,sec:0,mem:0}; o[f]++; W.set(k, o); };
   S.uniform.forEach(k => { const [sid,d] = k.split('|'); bump(sid, d, 'uni'); });
   S.carry.forEach(k => { const [sid,d] = k.split('|'); bump(sid, d, 'carry'); });
-  S.att.forEach((m,k) => { if (m === '○'){ const [sid,d] = k.split('|'); bump(sid, d, 'att'); } });
+  /* 출석: PIN_FROM부터는 전체 취합과 같은 기준(단복·지참·통과한 칸이 있으면 출석, 불출석 표시가 우선), 그 전 주는 출석 표시만 */
+  S.att.forEach((m,k) => { const [sid,d] = k.split('|'); if (m === '○' && weekOf(d) < PIN_FROM) bump(sid, d, 'att'); });
+  activeStudents().forEach(s => marksOf(s.id).forEach((m,d) => { if (m === '○' && d >= PIN_FROM) bump(s.id, d, 'att'); }));
   S.rec.forEach((d,k) => { const [sid,b,c] = k.split('|'); if (b !== 'MEM' && SEC_RE.test(c)) bump(sid, d, 'sec'); });
   /* 암송핀: 도전에 성공(O)한 주에 바로 셉니다. 학생 카드의 암송 말씀도 세지만, 도전 성공으로 이미 센 구절을 그 주나 나중에 카드에 적은 것은 다시 세지 않고, 재도전(X)인 주에도 세지 않음 */
   const won = new Map(), bad = new Set(); W.pins = new Map();
@@ -2586,6 +2592,7 @@ function viewGame(arg){
 }
 function setScore(row, team, value){
   const date = weekOf(U.gDate || lastSunday()), club = U.gClub, k = [date,club,row,team].join('|');
+  if (weekOf(totalDate()) !== date) U.tDate = date;   // 현황판의 주간 최종 점수표도 방금 넣은 주로
   if (value === '' || value == null) S.scores.delete(k); else S.scores.set(k, String(value));
   render(true); save('score', {items:[{date, club, row, team, value:value==null?'':String(value)}]}).catch(()=>{});
 }
