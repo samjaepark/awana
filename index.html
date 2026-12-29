@@ -2214,18 +2214,6 @@ const GREETS = [
 '은혜와 진리가 충만한 한 주 되세요.','감사합니다! 늘 기도로 함께해 주시는 부모님들께.','샬롬~ 주님 안에서 행복한 주일 맞으세요.','"내가 너와 함께 있어" 약속의 말씀으로 문안드려요.','주님의 사랑으로 하나 되는 어와나 가족, 샬롬!',
 '이번 주도 아이들의 믿음이 쑥쑥 자라길 기도해요.','샬롬! 주님께서 주신 귀한 아이들을 축복합니다.','평안과 기쁨이 넘치는 주일 되세요~','하나님의 말씀이 우리 가정의 등불이 되길 바랍니다.','샬롬~ 이번 주 어와나도 즐겁고 안전하게!',
 '주님의 이름으로 사랑하고 축복합니다.','감사와 찬양으로 주일을 준비해요. 샬롬!','샬롬~ 한 주간 지켜주신 주님께 감사드려요.','어와나 가족 여러분, 기쁨으로 다시 만나요!','주님 안에서 늘 평안하시길, 샬롬~'];
-/* 공지 안내 문구 예시 50가지 (누르면 안내 문구 칸에 한 줄 추가) */
-const NOTE_EX = [
-'주일 예배에 아이들과 함께 참석해 주세요.','모임 10분 전까지 도착하도록 도와주세요.','성경책을 꼭 챙겨 주세요.','핸드북을 집에 두고 오는 친구가 많아요. 가방에 꼭 넣어 주세요.','새 핸드북을 받은 친구는 겉표지에 이름을 꼭 써 주세요.',
-'핸드북은 집에서 한 섹션씩 함께 읽어 주세요.','한 주간 아이들과 함께 암송 말씀을 나눠 주세요.','암송핀 도전이 있으니 집에서 한 번 더 외워 보게 해주세요.','단복이 없는 친구는 코치님께 말씀해 주시면 준비해 드립니다.','이름표를 잃어버린 친구는 코치님께 말씀해 주세요.',
-'이번 주는 달란트 시장이 열립니다. 모은 달란트를 꼭 챙겨주세요.','다음 주는 어와나 시상식이 있습니다. 부모님들도 함께해 주세요.','어와나 게임 대회가 있습니다. 많이 응원 와 주세요.','게임 시간에 많이 뛰니 치마보다 바지를 입혀 주세요.','이번 주는 야외 활동이 있으니 편한 옷차림으로 보내 주세요.',
-'비가 오면 실내에서 모임을 합니다. 우산을 챙겨 주세요.','미세먼지가 심한 날은 실내 활동으로 바꿉니다.','감기가 유행하니 손을 자주 씻도록 지도해 주세요.','몸이 아픈 친구는 무리하지 말고 쉬게 해 주세요. 결석 시 코치님께 연락 부탁드려요.','알레르기가 있는 친구는 미리 코치님께 알려 주세요.',
-'모임이 끝나면 정해진 장소에서 부모님께 인계합니다. 꼭 마중 나와 주세요.','다른 분이 데리러 오실 경우 미리 코치님께 알려 주세요.','귀중품이나 장난감은 가져오지 않도록 해 주세요.','잃어버린 물건은 교육관 분실물 상자에 모아 두었습니다.','주차 공간이 부족하니 가급적 대중교통을 이용해 주세요.',
-'차량 운행이 있습니다. 탑승을 원하시면 미리 신청해 주세요.','새 친구를 데려오면 달란트를 선물로 드립니다.','새 친구 초청 주일입니다. 친구와 함께 와 주세요.','이번 주는 전도 주일로 모임 시간이 조금 달라질 수 있습니다.','다음 주는 교회 행사로 어와나 모임이 쉽니다.',
-'방학 기간에는 어와나 모임을 쉽니다. 집에서 핸드북 복습을 부탁드려요.','개학 후 첫 모임입니다. 반가운 얼굴로 만나요.','부활절 행사가 있어 모임 장소가 바뀝니다.','성탄 발표회 연습이 있으니 빠지지 않도록 도와주세요.','추수감사절 헌금 봉투는 모임 때 코치님께 전달해 주세요.',
-'어와나 헌금은 아이들이 직접 드릴 수 있게 준비해 주세요.','이번 달 생일 친구들은 모임 때 축하 시간을 가집니다.','학부모 모임이 예배 후 있습니다. 많은 참석 부탁드려요.','궁금한 점은 언제든 담당 코치님께 문의해 주세요.','기도 제목이 있으시면 코치님께 나눠 주세요. 함께 기도하겠습니다.',
-'단체 사진 촬영이 있으니 단복을 꼭 입혀 보내 주세요.','사진 촬영이 있습니다. 사진 사용을 원하지 않으시면 미리 알려 주세요.','수료식이 있습니다. 부모님도 함께 축하해 주세요.','새 학기 등록을 받고 있습니다. 등록서를 작성해 주세요.','교재비는 이번 달 말까지 담당 코치님께 내 주세요.',
-'간식 후원해 주신 가정에 감사드립니다.','간식 후원을 받습니다. 참여를 원하시는 가정은 코치님께 말씀해 주세요.','코치로 함께 섬겨 주실 부모님을 기다립니다.','아이들이 서로 배려하고 친절하게 지내도록 가정에서도 격려해 주세요.','늘 기도로 함께해 주시는 부모님들께 감사드립니다.'];
 const MEET_DEF = {time:'3시20분', items:'미끄러지지 않는 운동화\n단복 착용\n핸드북과 필기류\n개인물통',
   notes:'부모님들께서는 주일MB모임을 함께 하시여 풍성한 은혜를 나누시길 바래요\n햇볕이 강하니 썬크림 바르고 모자 등 챙겨주세요.\n종이컵 사용을 줄이고자 하오니 개인물통을 꼭 챙겨주시고 더위 많이 타는 친구는 얼음도 넣어주세요.',
   intro:'샬롬~평안하셨는지요?^^'};
@@ -2449,25 +2437,20 @@ function meetForm(m){
     <label class="fld"><span>모임시간</span><input id="mT" value="${esc(base.time)}"></label>
     <label class="fld"><span>준비물 (한 줄에 하나)</span><textarea id="mI" class="tall" style="min-height:168px">${esc(base.items)}</textarea></label>
     <label class="fld"><span>안내 문구 (한 줄에 하나, 앞에 *가 붙습니다)</span><textarea id="mO" class="tall">${esc(base.notes)}</textarea></label>
-    <button type="button" class="btn pickc" id="mXo" aria-expanded="false">안내 문구 예시 50가지 고르기 ▾</button>
-    <div id="mXl" hidden style="max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px;margin-top:6px"><p class="muted small" style="margin:0 0 4px">누르면 안내 문구 칸 맨 아래에 한 줄 추가됩니다. 추가한 뒤 칸에서 고쳐 쓸 수 있습니다.</p>${NOTE_EX.map((n,i) => `<button type="button" class="btn" data-nx="${i}" style="display:block;width:100%;text-align:left;margin:0 0 4px;min-height:40px;font-size:14px">${i+1}. ${esc(n)}</button>`).join('')}</div>
-    <label class="fld"><span>참석 회신 마감일 (간식 준비)</span><input type="date" id="mL" value="${base.deadline}"></label>
     <div class="err" id="mE"></div>
     <div class="btns"><button class="btn" data-close>닫기</button><button class="btn pri" id="mS">저장하고 전달</button></div>`);
   const g = id => d.querySelector(id).value;
-  const read = () => ({date:g('#mD'), no:g('#mN').trim(), place:g('#mP').trim(), time:g('#mT').trim(), items:g('#mI'), notes:g('#mO'), deadline:g('#mL'), intro:g('#mA'), outro:'이모티콘:'+EMO_SV[lv]});
+  const due = () => { if (m) return base.deadline || ''; const v = g('#mD'); if (!v) return ''; const t = new Date(v+'T00:00'); t.setDate(t.getDate()-2); return iso(t); };   // 간식 회신 날짜: 새 공지는 모임 이틀 전, 있던 공지는 그대로
+  const read = () => ({date:g('#mD'), no:g('#mN').trim(), place:g('#mP').trim(), time:g('#mT').trim(), items:g('#mI'), notes:g('#mO'), deadline:due(), intro:g('#mA'), outro:'이모티콘:'+EMO_SV[lv]});
   const pv = () => { const o = read(); d.querySelector('#mPv').textContent = o.date ? noticeText(Object.assign(o, {id:o.date})).replace(/\n+공지 보기: .*$/, '') : ''; };
   const auto = () => {
     const v = d.querySelector('#mD').value; if (!v || m) return;
     const n = S.meetings.filter(x => x.date.slice(0,4) === v.slice(0,4) && x.date < v).length + 1;
     d.querySelector('#mN').value = ordinal(n);
-    const t = new Date(v+'T00:00'); t.setDate(t.getDate()-2); d.querySelector('#mL').value = iso(t);
     const z = seasonDefaults(v); d.querySelector('#mI').value = z.items; d.querySelector('#mO').value = z.notes;
   };
   d.querySelector('#mD').onchange = auto; auto();
   d.querySelectorAll('textarea.tall').forEach(t => t.addEventListener('focus', () => setTimeout(() => t.scrollIntoView({block:'start', behavior:'smooth'}), 300)));
-  d.querySelector('#mXo').onclick = () => { const l = d.querySelector('#mXl'), b = d.querySelector('#mXo'); l.hidden = !l.hidden; b.setAttribute('aria-expanded', String(!l.hidden)); b.textContent = '안내 문구 예시 50가지 ' + (l.hidden ? '고르기 ▾' : '닫기 ▴'); };
-  d.querySelectorAll('[data-nx]').forEach(b => b.onclick = () => { const ta = d.querySelector('#mO'), v = ta.value.replace(/\s+$/,''); ta.value = (v ? v + '\n' : '') + NOTE_EX[+b.dataset.nx]; pv(); toast('안내 문구에 추가했습니다'); });
   d.querySelector('#mG').onchange = e => { const i = e.target.value; if (i !== '') d.querySelector('#mA').value = GREETS[+i]; pv(); };
   d.querySelector('#mA').oninput = pv;
   d.addEventListener('change', pv);
