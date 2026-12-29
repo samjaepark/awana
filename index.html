@@ -561,7 +561,7 @@ nav a{position:relative}
 .olyColumnChoice.rs{margin:0 auto}
 .olyStatus summary{font-size:13px;color:var(--navy);cursor:pointer}.olyStatusFields{display:grid;gap:5px;text-align:left;white-space:normal;min-width:150px;padding:6px 0}
 /* 티 주문 입금현황 (관리자) */
-#teePay,#duesPay{scroll-margin-top:64px}.duF textarea{field-sizing:content;min-height:72px;width:100%;font:inherit;font-size:15px;line-height:1.5;resize:vertical}.duF .olyFeeGrid{gap:0 10px}.duOn{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;margin:10px 0 4px}.payNm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.payNm a{display:flex;align-items:center;justify-content:center;gap:5px;min-height:48px;border:1px solid var(--line);border-radius:var(--r);color:var(--ink);text-decoration:none;font-weight:600;background:#fff}.payBox{text-align:center;padding:8px 0}.payBox .btn{width:100%;min-height:54px;font-size:17px;margin:14px 0 0}.payOk{color:var(--green);font-size:17px;font-weight:700;margin:14px 0 0}
+#teePay,#duesPay{scroll-margin-top:64px}.duF textarea{field-sizing:content;min-height:72px;width:100%;font:inherit;font-size:15px;line-height:1.5;resize:vertical}.duF textarea[data-du=greet]{min-height:350px}.duF .olyFeeGrid{gap:0 10px}.duOn{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;margin:10px 0 4px}.bankBtn{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:0 11px;border:1px solid var(--line);border-radius:var(--r);background:#fff;color:var(--ink);font:inherit;font-size:15px;text-align:left}.bankBtn i{font-style:normal;color:var(--sub)}.bankLs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.bankLs button{min-height:42px;padding:4px 2px;border:1px solid var(--line);border-radius:var(--r);background:#fff;color:var(--ink);font:inherit;font-size:13px;font-weight:600}.bankLs button.on{background:var(--navy);border-color:var(--navy);color:#fff}.payNm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.payNm a{display:flex;align-items:center;justify-content:center;gap:5px;min-height:48px;border:1px solid var(--line);border-radius:var(--r);color:var(--ink);text-decoration:none;font-weight:600;background:#fff}.payBox{text-align:center;padding:8px 0}.payBox .btn{width:100%;min-height:54px;font-size:17px;margin:14px 0 0}.payOk{color:var(--green);font-size:17px;font-weight:700;margin:14px 0 0}
 .tpFee{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}.tpFee .olyFeeField,.tpIn .olyFeeField{margin:0}.tpFee .olyFeeField span,.tpIn .olyFeeField span{font-size:11px;color:var(--sub);white-space:nowrap;letter-spacing:-.4px;text-align:center}
 .tpFee input,.tpIn input{min-height:38px!important;padding:4px!important;text-align:center}
 .tpRow{border-bottom:1px solid var(--line)}.tpHd{display:flex;align-items:center;gap:6px;width:100%;min-height:46px;padding:4px 0;border:0;background:none;color:inherit;font-size:15px;text-align:left;cursor:pointer}
@@ -3249,6 +3249,16 @@ const duNow = () => U.dDraft || duConf(duSem()), duDirty = () => !!U.dDraft;
 /* 입금 계좌: 처음에는 임의 값이 보이고, 고친 값은 앱을 켜 둔 동안만 기억 (저장하지 않음) */
 const DU_BANK = {bank:'○○은행', no:'000-0000-0000', name:'홍길동'}, DU_BANK_N = {bank:'은행명', no:'계좌번호', name:'입금주'};
 const duBank = () => Object.assign({}, DU_BANK, U.dBank), duBankMiss = () => Object.keys(DU_BANK).find(k => !duBank()[k].trim() || duBank()[k].trim() === DU_BANK[k]);
+const DU_BANKS = ['KB국민은행','신한은행','우리은행','하나은행','NH농협은행','IBK기업은행','카카오뱅크','토스뱅크','케이뱅크','SC제일은행','한국씨티은행','iM뱅크(대구)','부산은행','경남은행','광주은행','전북은행','제주은행','Sh수협은행','KDB산업은행','우체국','새마을금고','신협'];
+function bankPick(){
+  const cur = duBank().bank, own = cur !== DU_BANK.bank && !DU_BANKS.includes(cur) ? cur : '';
+  const d = dlg(`<h2>은행 고르기</h2><div class="bankLs">${DU_BANKS.map(b => `<button type="button" data-bank="${b}" class="${b === cur ? 'on' : ''}" aria-pressed="${b === cur}">${b}</button>`).join('')}</div>
+    <label class="fld"><span>목록에 없으면 직접 쓰기</span><input id="bkOwn" autocomplete="off" value="${esc(own)}"></label>
+    <div class="btns"><button class="btn" data-close>닫기</button><button class="btn pri" id="bkOk">직접 쓴 이름으로</button></div>`);
+  const put = v => { U.dBank = Object.assign(duBank(), {bank:v}); closeDlg(); render(true); };
+  d.querySelectorAll('[data-bank]').forEach(b => b.onclick = () => put(b.dataset.bank));
+  d.querySelector('#bkOk').onclick = () => { const v = d.querySelector('#bkOwn').value.trim(); v ? put(v) : toast('은행 이름을 적어 주세요'); };
+}
 const duBankText = () => { const b = duBank(); return `${b.bank.trim()} ${b.no.trim()} (입금주 ${b.name.trim()})`; };
 const duWon = n => { n = +n||0; return n && n % 10000 === 0 ? (n/10000).toLocaleString('ko-KR')+'만원' : tpWon(n); };
 const duLink = (sem, sid) => location.href.split('#')[0] + '#pay/' + sem + (sid ? '/'+sid : '');
@@ -3294,7 +3304,7 @@ function viewDues(){
   return `<section class="p duF"><h2>회비 안내문 <span class="muted">· ${semLabel(sem)}</span></h2>
     <div class="chips" role="group" aria-label="학기 고르기" style="margin:0 0 10px">${sems.map(x => chip(semLabel(x), x === sem, `type="button" data-dusem="${x}"`, 'sm')).join('')}</div>
     ${F('greet')}<div class="olyFeeGrid">${F('day')}${F('due')}${F('time')}${F('place')}${F('fee')}${F('use')}
-    ${['bank','name','no'].map(k => `<label class="olyFeeField" ${k === 'no' ? 'style="grid-column:1/-1"' : ''}><span>${DU_BANK_N[k]}</span><input type="text" autocomplete="off" data-dubank="${k}" value="${esc(duBank()[k])}"></label>`).join('')}<p class="muted small" style="grid-column:1/-1;margin:0">은행명·입금주·계좌번호는 임의 값입니다. 보내기 전에 고쳐 주세요. 저장되지 않습니다.</p></div>
+    <div class="olyFeeField"><span>은행명</span><button type="button" class="bankBtn" id="duBankBt" aria-haspopup="dialog" aria-label="은행 고르기">${esc(duBank().bank)}<i aria-hidden="true">▾</i></button></div>${['name','no'].map(k => `<label class="olyFeeField" ${k === 'no' ? 'style="grid-column:1/-1"' : ''}><span>${DU_BANK_N[k]}</span><input type="text" autocomplete="off" data-dubank="${k}" value="${esc(duBank()[k])}"></label>`).join('')}<p class="muted small" style="grid-column:1/-1;margin:0">은행명·입금주·계좌번호는 임의 값입니다. 보내기 전에 고쳐 주세요. 저장되지 않습니다.</p></div>
     ${F('info')}${F('move')}${F('body')}${F('pray')}
     <div class="olyPayBtns capBtns"><button type="button" class="cbtn give duSv" data-cap="저장" id="duSave" aria-label="안내문 저장" title="안내문 저장 (입금 계좌는 저장하지 않음)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg></button></div></section>
   <section class="p"><h2>보낼 글</h2><pre class="ntext" id="duPrev">${esc(duText())}</pre>${emoPick('dues', emo012(c.emo))}
@@ -4624,8 +4634,9 @@ $('#view').addEventListener('click', async e => {
     case 'addRecite': return reciteForm();
     case 'shTee': return shareText(teeText());
     case 'cpTee': return copyText(teeText());
+    case 'duBankBt': return bankPick();
     case 'duSave': return duSave().then(() => toast('안내문을 저장했습니다')).catch(() => {});
-    case 'duSend': case 'duCopy': { const mk = duBankMiss(); if (mk){ toast(`${DU_BANK_N[mk]}을(를) 실제 내용으로 고친 뒤 보내 주세요`.replace('은행명을(를)','은행명을').replace('을(를)','를')); const x = $(`[data-dubank=${mk}]`); x.focus(); return x.select(); }
+    case 'duSend': case 'duCopy': { const mk = duBankMiss(); if (mk){ toast(`${DU_BANK_N[mk]}을(를) 실제 내용으로 고친 뒤 보내 주세요`.replace('은행명을(를)','은행명을').replace('을(를)','를')); if (mk === 'bank') return bankPick(); const x = $(`[data-dubank=${mk}]`); x.focus(); return x.select(); }
       const x = duText(); if (duDirty()) duSave().catch(() => {}); return t.id === 'duSend' ? shareText(x) : copyText(x); }
     case 'dpShare': case 'dpCopy': { const x = dpListText(); return !x ? toast('완납한 어린이가 없습니다') : t.id === 'dpShare' ? shareText(x) : copyText(x); }
     case 'tpShare': case 'tpCopy': { const x = teePayText(); return !x ? toast('완납한 사람이 없습니다') : t.id === 'tpShare' ? shareText(x) : copyText(x); }
