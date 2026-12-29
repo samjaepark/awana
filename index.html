@@ -3068,7 +3068,7 @@ function ordTable(kind, list, set, opts, sem, title){
   const w = kind === 'wb' ? WB_HEAD : null, done = list.filter(s => ordVal(kind, s, sem)).length;
   return `<h3 class="ordh">${title} <span class="muted small">${done}/${list.length}명 선택</span></h3>
     <table class="tbl ordt"><thead><tr class="fhd"><th style="width:26%">이름</th>${opts.map(o => `<th>${w ? w[o] : esc(o)}</th>`).join('')}</tr></thead><tbody>${list.map(s => { const v = ordVal(kind, s, sem);
-      return `<tr><td class="nm">${kind === 'tee' && isAdmin() ? `<button class="tpGo" data-tpgo="${s.id}" title="입금 칸 열기">${esc(s.name)}${v ? '' : '<span class="onx">미선택</span>'}</button>` : esc(s.name)+(v ? '' : '<span class="onx">미선택</span>')}</td>${opts.map(o => `<td><button class="oc ${v===o?'on':''}" data-ord="${s.id}|${o}" aria-pressed="${v===o}" aria-label="${esc(s.name)} ${esc(w ? WB_NAME(o) : o)}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i></button></td>`).join('')}</tr>`; }).join('')}</tbody></table>`;
+      return `<tr><td class="nm" data-tpn="${s.id}">${kind === 'tee' && isAdmin() ? `<button class="tpGo" data-tpgo="${s.id}" title="입금 칸 열기">${esc(s.name)}${v ? '' : '<span class="onx">미선택</span>'}</button>` : esc(s.name)+(v ? '' : '<span class="onx">미선택</span>')}</td>${opts.map(o => `<td><button class="oc ${v===o?'on':''}" data-ord="${s.id}|${o}" aria-pressed="${v===o}" aria-label="${esc(s.name)} ${esc(w ? WB_NAME(o) : o)}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i></button></td>`).join('')}</tr>`; }).join('')}</tbody></table>`;
 }
 function ordSum(kind, set, opts, sem, title, rows){
   const w = kind === 'wb' ? WB_HEAD : null, n = (l, o) => l.filter(s => ordVal(kind, s, sem) === o).length, sum = l => opts.reduce((a,o) => a + n(l,o), 0);
@@ -3096,8 +3096,13 @@ function teeText(){
 }
 /* 카톡 주소(#tee/반/학기)로 들어오면 그 반·학기 화면을 엽니다 */
 function openTee(){
-  const [k, sem] = decodeURIComponent(location.hash.slice(1)).split('/').slice(1);
-  if (k === 'pay'){ U.tpClub = 'ALL'; U.tpPaid = true; setTimeout(() => { const x = $('#teePay'); if (x) x.scrollIntoView({block:'start'}); }, 150); }
+  const [k, sem, who] = decodeURIComponent(location.hash.slice(1)).split('/').slice(1);
+  if (k === 'pay'){   // 입금현황 주소: 끝이 사람이면 그 이름 칸을 열고, 묶음(SP·TT·TC)이면 그 묶음을 보여 줌
+    const st = stu(who), x = st && (isTC(st) ? st.grade+'-'+st.cls : clsKey(st));
+    U.tpClub = TP_NAME[who] ? who : 'ALL'; U.tpPaid = !st || !!tpRec(sem, who).paid; U.tpOpen = st ? who : '';
+    if (st){ U.ordTab = ALL_CLS.includes(x) ? 'cls' : 'free'; if (ALL_CLS.includes(x)) U.cls = x; }
+    setTimeout(() => { const p = st && ($(`[data-tpid="${who}"]`) || $(`[data-tpn="${who}"]`)); if (p) p.scrollIntoView({block:'center'}); else if ($('#teePay')) $('#teePay').scrollIntoView({block:'start'}); }, 150);
+  }
   if (k !== 'pay') U.ordTab = k === 'free' ? 'free' : k === 'all' ? 'all' : 'cls'; if (ALL_CLS.includes(k)) U.cls = k;
   if (/^\d{4}-[12]$/.test(sem||'')) U.ordSem = sem;
   history.replaceState(null, '', '#tee');
@@ -3142,7 +3147,7 @@ function teePayText(sid){
   const L = [`${semLabel(sem)} 어와나 티 주문 입금현황`];
   ['SP','TT','TC'].forEach(c => { const l = ok.filter(s => tpClub(s) === c); if (l.length) L.push('', `[${TP_NAME[c]}]`, ...l.map((s,i) => `${i+1}. ${s.name} - ${ordVal('tee', s, sem) || '사이즈 미선택'} / ${tpWon(tpRec(sem, s.id).paid)} / 완납`)); });
   if (!sid) L.push('', `완납 ${ok.length}명`);
-  L.push('', '입금현황: ' + location.href.split('#')[0] + '#tee/pay/' + sem);
+  L.push('', '입금현황: ' + location.href.split('#')[0] + '#tee/pay/' + sem + '/' + (sid || U.tpClub || 'ALL'));
   return L.join('\n');
 }
 function tpSave(sid, done){
