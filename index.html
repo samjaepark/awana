@@ -561,7 +561,7 @@ nav a{position:relative}
 .olyColumnChoice.rs{margin:0 auto}
 .olyStatus summary{font-size:13px;color:var(--navy);cursor:pointer}.olyStatusFields{display:grid;gap:5px;text-align:left;white-space:normal;min-width:150px;padding:6px 0}
 /* 티 주문 입금현황 (관리자) */
-#teePay,#duesPay{scroll-margin-top:64px}.duF textarea{width:100%;font:inherit;font-size:15px;line-height:1.5;resize:vertical}.duF .olyFeeGrid{gap:0 10px}.duOn{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;margin:10px 0 4px}.payNm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.payNm a{display:flex;align-items:center;justify-content:center;gap:5px;min-height:48px;border:1px solid var(--line);border-radius:var(--r);color:var(--ink);text-decoration:none;font-weight:600;background:#fff}.payBox{text-align:center;padding:8px 0}.payBox .btn{width:100%;min-height:54px;font-size:17px;margin:14px 0 0}.payOk{color:var(--green);font-size:17px;font-weight:700;margin:14px 0 0}
+#teePay,#duesPay{scroll-margin-top:64px}.duF textarea{field-sizing:content;min-height:72px;width:100%;font:inherit;font-size:15px;line-height:1.5;resize:vertical}.duF .olyFeeGrid{gap:0 10px}.duOn{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;margin:10px 0 4px}.payNm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.payNm a{display:flex;align-items:center;justify-content:center;gap:5px;min-height:48px;border:1px solid var(--line);border-radius:var(--r);color:var(--ink);text-decoration:none;font-weight:600;background:#fff}.payBox{text-align:center;padding:8px 0}.payBox .btn{width:100%;min-height:54px;font-size:17px;margin:14px 0 0}.payOk{color:var(--green);font-size:17px;font-weight:700;margin:14px 0 0}
 .tpFee{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}.tpFee .olyFeeField,.tpIn .olyFeeField{margin:0}.tpFee .olyFeeField span,.tpIn .olyFeeField span{font-size:11px;color:var(--sub);white-space:nowrap;letter-spacing:-.4px;text-align:center}
 .tpFee input,.tpIn input{min-height:38px!important;padding:4px!important;text-align:center}
 .tpRow{border-bottom:1px solid var(--line)}.tpHd{display:flex;align-items:center;gap:6px;width:100%;min-height:46px;padding:4px 0;border:0;background:none;color:inherit;font-size:15px;text-align:left;cursor:pointer}
@@ -3280,7 +3280,7 @@ const DU_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 function viewDues(){
   if (!isAdmin()) return '<section class="p"><h2>회비공지</h2><p class="muted">관리자만 볼 수 있습니다.</p></section>';
   const sem = duSem(), c = duNow(), now = semOf(today()), sems = [...new Set([nextSem(now), now, sem, ...Object.keys(S.settings).filter(k => /^dues:\d{4}-[12]$/.test(k)).map(k => k.slice(5))])].sort().reverse();
-  const fld = ([k, n, t, wide]) => { const v = c[k] ?? '', on = {body:1,pray:1,move:1}[k];
+  const fld = ([k, n, t, wide]) => { const v = typeof c[k] === 'string' ? emoText(c[k]) : c[k] ?? '', on = {body:1,pray:1,move:1}[k];
     if (typeof t === 'number') return (on ? `<label class="duOn"><input type="checkbox" data-du="${k}On" ${c[k+'On']?'checked':''}> ${n} 넣기</label>` : `<div class="olyFeeField" style="margin-bottom:0"><span>${n}</span></div>`) + `<div class="olyFeeField" style="margin-top:0"><textarea data-du="${k}" rows="${t}" aria-label="${n}">${esc(v)}</textarea></div>`;
     if (t === 'date') return `<label class="olyFeeField"><span>${n}</span><div class="olyDateBox" style="min-height:44px"><b>${v ? mdw(v) : '날짜 고르기'}</b><input type="date" data-du="${k}" value="${esc(v)}" aria-label="${n}" onclick="try{this.showPicker()}catch(_){}"></div></label>`;
     return `<label class="olyFeeField" ${wide || k === 'time' ? 'style="grid-column:1/-1"' : ''}><span>${n}</span><input type="text" ${t === 'number' ? 'class="won" inputmode="numeric" autocomplete="off"' : ''} data-du="${k}" value="${t === 'number' ? wonFmt(v) : esc(v)}"></label>`; };
@@ -4696,7 +4696,8 @@ $('#view').addEventListener('change', e => {
   if (e.target.id === 'rDate'){ U.rDate = U.tDate = e.target.value; render(true); }
   if (e.target.id === 'cDate'){ U.rDate = e.target.value; render(true); }
   if (e.target.id === 'recDate' || e.target.id === 'recDate2'){ U.recDate = e.target.value; render(true); recSoon(1500); }
-  if (e.target.dataset.du){ if (duDirty()) duSave().then(() => toast('안내문을 저장했습니다')).catch(() => {}); return; }
+  if (e.target.dataset.du){ const x = e.target, y = emoText(x.value); if (/^(text|textarea)$/.test(x.type) && y !== x.value){ x.value = y; duInput(x); }   // (해) → ☀️ 처럼 그림으로
+    if (duDirty()) duSave().then(() => toast('안내문을 저장했습니다')).catch(() => {}); return; }
   if (e.target.id === 'duSem'){ U.dSem = e.target.value; U.dDraft = null; return render(true); }
   if (e.target.id === 'dpPaid'){ U.dpPaid = e.target.checked; return render(true); }
   if (e.target.id === 'dpDate' || e.target.id === 'dpDue'){ if (e.target.id === 'dpDate') e.target.previousElementSibling.textContent = e.target.value ? md(e.target.value) : '-'; return dpSave(e.target.closest('[data-dpid]').dataset.dpid, false); }
