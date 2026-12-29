@@ -3308,7 +3308,7 @@ function viewDues(){
     ${F('info')}${F('move')}${F('body')}${F('pray')}
     <div class="olyPayBtns capBtns"><button type="button" class="cbtn give duSv" data-cap="저장" id="duSave" aria-label="안내문 저장" title="안내문 저장 (입금 계좌는 저장하지 않음)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg></button></div></section>
   <section class="p"><h2>보낼 글</h2><pre class="ntext" id="duPrev">${esc(duText())}</pre>${emoPick('dues', emo012(c.emo))}
-    <div class="olyPayBtns capBtns" style="margin-top:10px"><button type="button" class="cbtn give" data-cap="납부" id="duSend" aria-label="안내문 카톡으로 보내기" title="안내문 카톡으로 보내기">${TP_TALK}</button><button type="button" class="cbtn give" data-cap="전달" id="duCopy" aria-label="안내문 복사" title="안내문 복사">${DU_COPY}</button></div></section>
+    <div class="olyPayBtns capBtns" style="margin-top:10px"><button type="button" class="cbtn give" data-cap="전달" id="duSend" aria-label="안내문 카톡으로 보내기" title="안내문 카톡으로 보내기">${TP_TALK}</button></div></section>
   <section class="p" id="duesPay"><h2>회비 납부 확인 <span class="muted">· ${semLabel(sem)}</span></h2>
     <p class="muted small" style="margin:0">학부모가 카톡 주소에서 체크하면 여기에 바로 나옵니다. 이름을 누르면 고칠 수 있습니다.</p>
     <div class="chips" style="margin:6px 0">${[['SP','스팍스'],['TT','티엔티'],['ALL','전체']].map(([k,n]) => chip(n, (U.dpClub||'ALL') === k, `type="button" data-dpclub="${k}"`, 'sm')).join('')}</div>
@@ -4636,8 +4636,8 @@ $('#view').addEventListener('click', async e => {
     case 'cpTee': return copyText(teeText());
     case 'duBankBt': return bankPick();
     case 'duSave': return duSave().then(() => toast('안내문을 저장했습니다')).catch(() => {});
-    case 'duSend': case 'duCopy': { const mk = duBankMiss(); if (mk){ toast(`${DU_BANK_N[mk]}을(를) 실제 내용으로 고친 뒤 보내 주세요`.replace('은행명을(를)','은행명을').replace('을(를)','를')); if (mk === 'bank') return bankPick(); const x = $(`[data-dubank=${mk}]`); x.focus(); return x.select(); }
-      const x = duText(); if (duDirty()) duSave().catch(() => {}); return t.id === 'duSend' ? shareText(x) : copyText(x); }
+    case 'duSend': { const mk = duBankMiss(); if (mk){ toast(`${DU_BANK_N[mk]}을(를) 실제 내용으로 고친 뒤 보내 주세요`.replace('은행명을(를)','은행명을').replace('을(를)','를')); if (mk === 'bank') return bankPick(); const x = $(`[data-dubank=${mk}]`); x.focus(); return x.select(); }
+      const x = duText(); if (duDirty()) duSave().catch(() => {}); return shareText(x); }
     case 'dpShare': case 'dpCopy': { const x = dpListText(); return !x ? toast('완납한 어린이가 없습니다') : t.id === 'dpShare' ? shareText(x) : copyText(x); }
     case 'tpShare': case 'tpCopy': { const x = teePayText(); return !x ? toast('완납한 사람이 없습니다') : t.id === 'tpShare' ? shareText(x) : copyText(x); }
     case 'shRsvp': return shareText(rsvpText(rsvpDate(), U.cls));
