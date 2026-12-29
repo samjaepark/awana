@@ -2234,16 +2234,16 @@ const emoLv = m => { const i = EMO_SV.indexOf((String(m.outro||'').match(/^이�
 const EMO_KEY = [[/방한|목도리|장갑|추우/,'🧣'],[/운동화|신발/,'👟'],[/단복|옷|바지|외투/,'👕'],[/핸드북|성경|교재|말씀|암송/,'📖'],[/텀블러|물통|컵/,'🥤'],[/모자/,'🧢'],[/썬크림|햇볕/,'🧴'],[/비가|우산/,'☔'],[/간식/,'🍪'],[/달란트|선물/,'🎁'],[/시상|수료|생일|축하/,'🎉'],[/사진/,'📸'],[/게임|대회|활동/,'🏃'],[/감기|아픈|알레르기/,'😷'],[/차량|주차|마중|데리러/,'🚗'],[/부모님|가정|학부모/,'👨‍👩‍👧‍👦'],[/기도|예배|은혜/,'🙏'],[/친구/,'🤝']];
 const emoOf = (t, def) => (EMO_KEY.find(([re]) => re.test(t)) || [,def])[1];
 /* 글 아래에서 바로 고르는 이모티콘 단추 (kind: meet 공지 / dues 회비 / tee 티 주문 / notice·training 올림픽 / prayer 기도) */
-const emoPick = (kind, lv, tx) => `<div class="emoRow"><button type="button" class="emoOpen" data-emotx="${tx||kind}" aria-haspopup="dialog" title="이모티콘 골라 넣기">이모티콘</button><div class="emolv" role="group" aria-label="이모티콘 정도">${EMO_LV.map((n,i) => `<button type="button" data-emop="${kind}|${i}" class="${i===lv?'on':''}" aria-pressed="${i===lv}">${n}</button>`).join('')}</div></div>`;
+const emoPick = (kind, lv) => `<div class="emoRow"><button type="button" class="emoOpen" data-emotx="${kind}" aria-haspopup="dialog" title="이모티콘 골라 넣기">이모티콘</button><div class="emolv" role="group" aria-label="이모티콘 정도">${EMO_LV.map((n,i) => `<button type="button" data-emop="${kind}|${i}" class="${i===lv?'on':''}" aria-pressed="${i===lv}">${n}</button>`).join('')}</div></div>`;
 /* 보낼 글에 직접 넣은 이모티콘: 설정(emoAdd:…)에 {원래 줄#몇 번째: 고친 줄}로 저장. 명단이 늘어도 나머지 줄의 이모티콘은 남고, 바뀐 줄만 원래 글로 나감 */
 const EMO_PAY = 'olympicPayments:emo:';   // 납부 명단이 든 글은 관리자에게만 내려가는 이름으로 저장
-const emoKey = k => k === 'tee' ? EMO_PAY+'tee:'+(U.ordSem || ordLast()) : k === 'dueslist' ? EMO_PAY+'dues:'+duSem() : 'emoAdd:' + (k === 'meet' ? 'meet:'+U.mid : k === 'dues' ? 'dues:'+duSem() : k);
+const emoKey = k => k === 'tee' ? EMO_PAY+'tee:'+(U.ordSem || ordLast()) : 'emoAdd:' + (k === 'meet' ? 'meet:'+U.mid : k === 'dues' ? 'dues:'+duSem() : k);
 let emoRaw = false;
 const emoLines = (t, f) => { const n = {}; return t.split('\n').map(x => { n[x] = (n[x]||0) + 1; return f(x, x+'#'+n[x]); }); };
 const emoPut = (key, t) => { const o = !emoRaw && S.settings && S.settings[key]; return o ? emoLines(t, (x, k) => o[k] ?? x).join('\n') : t; };
 const EMO_G = /(?!▶)\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier})*/gu;
 function emoEdit(k){
-  const key = emoKey(k), make = () => k === 'meet' ? noticeText(meeting(U.mid)) : k === 'tee' ? teePayText() : k === 'dues' ? duText() : k === 'dueslist' ? dpListText() : window.olyEmoText(k);
+  const key = emoKey(k), make = () => k === 'meet' ? noticeText(meeting(U.mid)) : k === 'tee' ? teePayText() : k === 'dues' ? duText() : window.olyEmoText(k);
   const now = make(); emoRaw = true; let raw; try { raw = make(); } finally { emoRaw = false; }
   if (!now) return toast('완납한 사람이 있어야 보낼 글이 나옵니다');
   const bare = t => t.replace(EMO_G, '').replace(/[ \uFE0F]/g, ''), urls = t => (t.match(/https?:\/\/\S+/g) || []).join(' ');
@@ -3384,7 +3384,7 @@ function viewDues(){
 }
 function viewDuesPay(){
   if (!isAdmin()) return '<section class="p"><h2>회비납부확인</h2><p class="muted">관리자만 볼 수 있습니다.</p></section>';
-  const sem = duSem(), c = duNow();
+  const sem = duSem();
   const all = dpKids(), cnt = {}; all.forEach(s => { const x = dpState(sem, s.id); cnt[x] = (cnt[x]||0) + 1; });
   const list = U.dpPaid ? all.filter(s => dpRec(sem, s.id).paid) : all, sum = all.reduce((n,s) => n + dpRec(sem, s.id).paid, 0);
   const row = s => { const r = dpRec(sem, s.id), st = dpState(sem, s.id), on = U.dpOpen === s.id, done = st === '완납';
@@ -3397,7 +3397,7 @@ function viewDuesPay(){
     <p style="margin:6px 0;font-size:14px">어린이 ${all.length}명 · 완납 ${cnt['완납']||0}명 · 미납 ${cnt['미납']||0}명${cnt['일부 납부'] ? ` · 일부 납부 ${cnt['일부 납부']}명` : ''}${cnt['초과 확인'] ? ` · 초과 확인 ${cnt['초과 확인']}명` : ''} · 입금 <b>${tpWon(sum)}</b></p>
     ${['SP','TT'].map(k => { const a = all.filter(s => s.club === k), l = list.filter(s => s.club === k), n = a.filter(s => dpState(sem, s.id) === '완납').length;
       return l.length ? `<div class="stgh dpG">${clubIc(k)}${CLUBS[k]} <span>${a.length}명 · 완납 ${n}명</span></div>${l.map(row).join('')}` : ''; }).join('') || '<div class="empty">입금한 어린이가 없습니다.</div>'}
-    ${dpListText() ? `<div class="lab">보낼 글</div><pre class="ntext emopv">${esc(dpListText())}</pre>` : ''}${emoPick('dues', emo012(c.emo), 'dueslist')}
+    ${dpListText() ? `<div class="lab">보낼 글</div><pre class="ntext emopv">${esc(dpListText())}</pre>` : ''}
     <div class="olyPayBtns capBtns"><button type="button" class="cbtn give" data-cap="납부" id="dpShare" aria-label="완납 명단 카톡으로 보내기" title="완납 명단 카톡으로 보내기">${TP_TALK}</button><button type="button" class="cbtn give" data-cap="전달" id="dpCopy" aria-label="완납 명단 복사" title="완납 명단 복사">${DU_COPY}</button></div></section>`;
 }
 function dpSave(sid, done){
@@ -3419,7 +3419,7 @@ function duListText(sem, ok, lv = emo012(duConf(sem).emo)){
   ['SP','TT'].forEach(c => { const l = ok.filter(s => s.club === c); if (l.length) L.push('', payGrp(lv, c), ...l.map((s,i) => `${i+1}. ${s.name} - 완납${payMk(lv)}`)); });
   return [...L, '', payEnd(lv, ok.length), '', '입금 체크하기: '+duLink(sem)].join('\n');
 }
-const dpListText = () => { const sem = duSem(); return emoPut(EMO_PAY+'dues:'+sem, duListText(sem, dpKids().filter(s => dpState(sem, s.id) === '완납'))); };
+const dpListText = () => { const sem = duSem(); return duListText(sem, dpKids().filter(s => dpState(sem, s.id) === '완납')); };   // 이모티콘 정도는 회비공지에서 고른 것을 따름
 
 /* ===== 15-10. 코치 출석표 ===== */
 /* ===== 15-11. 출석 통계 (반별 인원·결석자·주별·월별 그래프) ===== */
