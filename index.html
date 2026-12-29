@@ -3246,12 +3246,16 @@ function duBase(sem){
 const duSem = () => U.dSem || semOf(today()), duKey = sem => 'dues:'+sem;
 const duConf = sem => Object.assign(duBase(sem), S.settings[duKey(sem)] || {});
 const duNow = () => U.dDraft || duConf(duSem()), duDirty = () => !!U.dDraft;
+/* 입금 계좌: 처음에는 임의 값이 보이고, 고친 값은 앱을 켜 둔 동안만 기억 (저장하지 않음) */
+const DU_BANK = {bank:'○○은행', no:'000-0000-0000', name:'홍길동'}, DU_BANK_N = {bank:'은행명', no:'계좌번호', name:'입금주'};
+const duBank = () => Object.assign({}, DU_BANK, U.dBank), duBankMiss = () => Object.keys(DU_BANK).find(k => !duBank()[k].trim() || duBank()[k].trim() === DU_BANK[k]);
+const duBankText = () => { const b = duBank(); return `${b.bank.trim()} ${b.no.trim()} (입금주 ${b.name.trim()})`; };
 const duWon = n => { n = +n||0; return n && n % 10000 === 0 ? (n/10000).toLocaleString('ko-KR')+'만원' : tpWon(n); };
 const duLink = (sem, sid) => location.href.split('#')[0] + '#pay/' + sem + (sid ? '/'+sid : '');
 const duDay = d => d ? `${+d.slice(5,7)}월 ${+d.slice(8,10)}일(${dowOf(d)})` : '';
 function duText(){
   const sem = duSem(), c = duNow(), lv = emo012(c.emo), mid = lv > 0, many = lv > 1, e = x => mid ? x+' ' : '', m = x => many ? x+' ' : '', tx = v => emoText(String(v||'').trim());
-  const L = [(many ? '🎉📖💛📖🎉\n' : '') + tx(c.greet) + (many ? ' 🥰🙏' : ''), '', `▶▶ ${e('⏰')}시간 : ${[duDay(c.day), c.time].filter(Boolean).join(' ')}`, `▶▶ ${e('📍')}장소 : ${c.place}`, `▶▶ ${e('💰')}회비 : ${duWon(c.fee)}${c.use ? ` (${c.use})` : ''}`, `▶▶ ${e('🏦')}입금계좌 : ${(U.dAcct||'').trim() || '(입금 계좌를 넣어 주세요)'}`, ''];
+  const L = [(many ? '🎉📖💛📖🎉\n' : '') + tx(c.greet) + (many ? ' 🥰🙏' : ''), '', `▶▶ ${e('⏰')}시간 : ${[duDay(c.day), c.time].filter(Boolean).join(' ')}`, `▶▶ ${e('📍')}장소 : ${c.place}`, `▶▶ ${e('💰')}회비 : ${duWon(c.fee)}${c.use ? ` (${c.use})` : ''}`, `▶▶ ${e('🏦')}입금계좌 : ${duBankText()}`, ''];
   if (tx(c.info)) L.push(m('📢')+tx(c.info));
   L.push(`${m('⏳')}회비는 원활한 진행을 위해 ${c.due ? duDay(c.due)+'까지 ' : ''}입금을 부탁드립니다.`);
   if (c.moveOn && c.move) L.push('', e('⭐')+tx(c.move));
@@ -3261,7 +3265,7 @@ function duText(){
   return L.join('\n');
 }
 function duInput(el){
-  if (el.id === 'duAcct') U.dAcct = el.value;
+  if (el.dataset.dubank) U.dBank = Object.assign(duBank(), {[el.dataset.dubank]:el.value});
   else { if (!U.dDraft) U.dDraft = duConf(duSem()); const k = el.dataset.du; U.dDraft[k] = el.type === 'checkbox' ? el.checked : k === 'fee' ? wonNum(el.value) : el.value;
     if (el.type === 'date') el.previousElementSibling.textContent = el.value ? mdw(el.value) : '날짜 고르기'; }
   const p = $('#duPrev'); if (p) p.textContent = duText();
@@ -3290,7 +3294,7 @@ function viewDues(){
   return `<section class="p duF"><h2>회비 안내문 <span class="muted">· ${semLabel(sem)}</span></h2>
     <label class="fld" style="margin-top:0"><span>학기</span><select id="duSem">${sems.map(x => `<option value="${x}" ${x===sem?'selected':''}>${semLabel(x)}</option>`).join('')}</select></label>
     ${F('greet')}<div class="olyFeeGrid">${F('day')}${F('due')}${F('time')}${F('place')}${F('fee')}${F('use')}
-    <label class="olyFeeField" style="grid-column:1/-1"><span>입금 계좌 (저장하지 않음)</span><input id="duAcct" type="text" autocomplete="off" value="${esc(U.dAcct||'')}" placeholder="보낼 때 넣어 주세요"></label></div>
+    ${['bank','name','no'].map(k => `<label class="olyFeeField" ${k === 'no' ? 'style="grid-column:1/-1"' : ''}><span>${DU_BANK_N[k]}</span><input type="text" autocomplete="off" data-dubank="${k}" value="${esc(duBank()[k])}"></label>`).join('')}<p class="muted small" style="grid-column:1/-1;margin:0">은행명·입금주·계좌번호는 임의 값입니다. 보내기 전에 고쳐 주세요. 저장되지 않습니다.</p></div>
     ${F('info')}${F('move')}${F('body')}${F('pray')}</section>
   <section class="p"><h2>보낼 글</h2><pre class="ntext" id="duPrev">${esc(duText())}</pre>${emoPick('dues', emo012(c.emo))}
     <div class="olyPayBtns capBtns" style="margin-top:10px"><button type="button" class="cbtn give" data-cap="납부" id="duSend" aria-label="안내문 카톡으로 보내기" title="안내문 카톡으로 보내기">${TP_TALK}</button><button type="button" class="cbtn give" data-cap="전달" id="duCopy" aria-label="안내문 복사" title="안내문 복사">${DU_COPY}</button></div></section>
@@ -4618,7 +4622,7 @@ $('#view').addEventListener('click', async e => {
     case 'addRecite': return reciteForm();
     case 'shTee': return shareText(teeText());
     case 'cpTee': return copyText(teeText());
-    case 'duSend': case 'duCopy': { if (!(U.dAcct||'').trim()){ toast('입금 계좌를 넣어 주세요'); return $('#duAcct').focus(); }
+    case 'duSend': case 'duCopy': { const mk = duBankMiss(); if (mk){ toast(`${DU_BANK_N[mk]}을(를) 실제 내용으로 고친 뒤 보내 주세요`.replace('은행명을(를)','은행명을').replace('을(를)','를')); const x = $(`[data-dubank=${mk}]`); x.focus(); return x.select(); }
       const x = duText(); if (duDirty()) duSave().catch(() => {}); return t.id === 'duSend' ? shareText(x) : copyText(x); }
     case 'dpShare': case 'dpCopy': { const x = dpListText(); return !x ? toast('완납한 어린이가 없습니다') : t.id === 'dpShare' ? shareText(x) : copyText(x); }
     case 'tpShare': case 'tpCopy': { const x = teePayText(); return !x ? toast('완납한 사람이 없습니다') : t.id === 'tpShare' ? shareText(x) : copyText(x); }
@@ -4707,7 +4711,7 @@ $('#view').addEventListener('change', e => {
   if (e.target.id === 'mdFile' && e.target.files[0]){ const f = e.target.files[0]; toast('파일을 읽는 중…'); fileText(f).then(importMem).then(r => { toast(`한글 ${r.K}편, 영어 ${r.E}편 본문을 저장했습니다`); render(true); }).catch(err => toast(err.message)); }
 });
 $('#view').addEventListener('input', e => {
-  if (e.target.id === 'duAcct' || e.target.dataset.du){ duInput(e.target); return; }
+  if (e.target.dataset.dubank || e.target.dataset.du){ duInput(e.target); return; }
   if (e.target.id === 'sq'){ U.q = e.target.value; const l = $('#stuList'); if (l) l.innerHTML = stuRows(); }
 });
 
