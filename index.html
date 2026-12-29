@@ -367,6 +367,8 @@ nav a{position:relative}
 .emoRow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:10px 0}.emoOpen{justify-self:end;height:30px;min-height:0;padding:0 10px;border:1px solid var(--navy);border-radius:var(--r);background:#fff;color:var(--navy);font-size:13px;font-weight:600}.emoOpen:active{background:var(--bg)}.emoTxPal{max-height:166px;overflow-y:auto}#emoTx{padding:10px;border:1px solid var(--line);border-radius:var(--r);resize:none;width:100%;height:34vh;font:inherit;font-size:15px;line-height:1.5}.emoRow .emolv{height:30px}.emoRow .emolv button{min-height:0;height:100%;width:50px}
 .emopv{font-size:13px}
 .ntTabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.ntTabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--navy);font-size:clamp(10.5px,3.3vw,13px);letter-spacing:-.5px;white-space:nowrap;font-weight:600}.ntTabs svg{width:20px;height:20px}.ntTabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.undoTop{position:sticky;top:-18px;z-index:3;display:flex;align-items:center;gap:8px;margin:-18px -20px 6px;padding:14px 20px 8px;background:#fff}.undoTop h2{flex:1;margin:0!important}.undoTop.pg{top:var(--hdH,64px);margin-top:-10px;padding:8px 20px}.undoB{display:flex;gap:4px}.undoB .cbtn.off{opacity:.35}
+.undoF{animation:undoF 1.2s}@keyframes undoF{from{background:#ffe9a8}}
 .ntHd{display:flex;align-items:center;gap:4px;min-height:32px;margin-bottom:8px}.ntHd h2{margin:0;flex:1}.ntFold{margin-bottom:10px}.ntFold .chips{margin:0!important}
 .ntIcs{margin-top:12px}.ntAdd{display:block;border:0;background:none;padding:4px 0;color:var(--navy);font-size:13px;text-decoration:underline}.ntLv{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:13px;font-weight:600}.ntLv .emolv{height:30px}.ntLv .emolv button{min-height:0;height:100%}
 .ntext{font-family:inherit;white-space:pre-wrap;word-break:break-all;background:var(--bg);border-radius:var(--r);padding:12px;font-size:15px;margin:0}
@@ -2161,8 +2163,8 @@ document.addEventListener('click', e => {
     return;
   }
   const t = b.parentNode.nextElementSibling; if (!t || !t.epOn) return;
-  const n = t.value.length, on = t.epSeen || document.activeElement === t, a = on ? t.selectionStart : n, z = on ? t.selectionEnd : n;   // 한 번도 누르지 않은 칸은 맨 끝에
-  t.setRangeText(b.dataset.ep, a, z, 'end'); t.epSeen = true; t.dispatchEvent(new Event('input', {bubbles:true}));
+  const n = t.value.length, on = t.epSeen || document.activeElement === t, a = on ? t.selectionEnd : n;   // 한 번도 누르지 않은 칸은 맨 끝에. 글을 드래그해 골랐어도 지우지 않고 그 뒤에 넣음
+  t.setRangeText(b.dataset.ep, a, a, 'end'); t.epSeen = true; t.setSelectionRange(a + b.dataset.ep.length, a + b.dataset.ep.length); t.dispatchEvent(new Event('input', {bubbles:true}));
   clearTimeout(epT); epT = setTimeout(() => { if (t.isConnected) t.dispatchEvent(new Event('change', {bubbles:true})); }, 1200);
 }, true);
 async function copyText(text, msg){
@@ -2343,7 +2345,7 @@ function neForm(k){
   const read = () => { const x = {emo:lv.v}; d.querySelectorAll('[data-ne]').forEach(e => x[e.dataset.ne] = e.value.trim()); return x; };
   const pv = () => { d.querySelector('#nePv').textContent = neText(k, read()).replace(/\n+공지 보기: .*$/, ''); };
   d.querySelectorAll('[data-elv]').forEach(b => b.onclick = () => { lv.v = +b.dataset.elv; d.querySelectorAll('[data-elv]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); pv(); });
-  d.addEventListener('input', pv); d.addEventListener('change', pv); pv();
+  d.addEventListener('input', pv); d.addEventListener('change', pv); pv(); undoDlg(d);
   d.querySelector('#neS').onclick = () => { const x = read(), er = t => { d.querySelector('#neE').textContent = t; };
     if (!x.title) return er('공지 제목을 입력하세요.'); if (!neReady(x)) return er('제목 말고도 내용을 하나 이상 입력하세요.'); if (x.end && (!x.date || x.end < x.date)) return er('끝나는 날이 시작일보다 빠릅니다. 날짜를 확인하세요.');
     sendSave(d, d.querySelector('#neS'), '#neE', neText(k, x), async () => { await save('setting', {key:'notice:'+k, value:x}); S.settings['notice:'+k] = x; }); };
@@ -2360,10 +2362,49 @@ function viewNotices(arg){
   const tabs = `<section class="p ntTop"><div class="ntTabs" role="group" aria-label="공지 갈래">${NT.map(([k, n, ic]) => `<button type="button" data-nt="${k}" class="${k === U.nt ? 'on' : ''}" aria-pressed="${k === U.nt}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic()}</svg>${n}</button>`).join('')}</div></section>`;
   return tabs + (U.nt === 'meet' ? viewMeet() : U.nt === 'dues' ? viewDues() : NE[U.nt] ? neView(U.nt) : window.olyNotice.view(U.nt));
 }
+/* 공지 수정 되돌리기: 글자·이모티콘·예시 넣기·정도 고르기를 모두 기억해 Ctrl+Z(되돌리기), Ctrl+Y(다시 하기)와 ↶ ↷ 단추로 오감.
+   get: 지금 상태를 글자로, set: 그 상태로 되돌림. 같은 칸에 이어서 친 글자는 한 번에 되돌림 */
+let undoCur = null, undoT;
+const undoBtns = () => `<span class="undoB">${[['undo','되돌리기 (Ctrl+Z)','M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3'],['redo','다시 하기 (Ctrl+Y)','M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3']].map(([k, n, p]) => `<button type="button" class="cbtn give" data-undo="${k}" aria-label="${n}" title="${n}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg></button>`).join('')}</span>`;
+function undoStart(live, get, set){ undoCur = {live, get, set, L:[get()], i:0, el:'', t:0}; undoShow(); }
+const undoOn = () => undoCur && undoCur.live() ? undoCur : null;
+function undoShow(){ const u = undoOn(); if (!u) return; document.documentElement.style.setProperty('--hdH', $('header').offsetHeight+'px'); document.querySelectorAll('[data-undo]').forEach(b => b.classList.toggle('off', b.dataset.undo === 'undo' ? u.i === 0 : u.i === u.L.length-1)); }
+function undoCheck(typed){
+  const u = undoOn(); if (!u) return; const v = u.get(); if (v === u.L[u.i]) return;
+  const a = document.activeElement, el = a ? a.id || JSON.stringify(Object.assign({}, a.dataset)) : '', now = Date.now(), more = typed && u.i > 0 && u.i === u.L.length-1 && u.el === el && now - u.t < 800;
+  if (more) u.L[u.i] = v; else { u.L = u.L.slice(0, u.i+1).concat(v).slice(-200); u.i = u.L.length-1; }
+  u.el = typed ? el : ''; u.t = now; undoShow();
+}
+function undoGo(n){ undoCheck(false); const u = undoOn(); if (!u) return; const i = u.i + n;
+  if (i < 0 || i >= u.L.length) return toast(n < 0 ? '더 되돌릴 내용이 없습니다' : '다시 할 내용이 없습니다');
+  u.i = i; u.el = ''; u.set(u.L[i]); undoShow(); }
+document.addEventListener('input', e => { if (!undoOn()) return; /^(insertText|insertCompositionText|delete)/.test(e.inputType || '') ? undoCheck(true) : setTimeout(() => undoCheck(false)); });
+['change','click'].forEach(t => document.addEventListener(t, e => { if (undoOn() && !(e.target.closest && e.target.closest('[data-undo]'))) setTimeout(() => undoCheck(false)); }));
+document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('[data-undo]')) e.preventDefault(); });   // 글 칸의 자판을 그대로 둠
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-undo]'); if (b) undoGo(b.dataset.undo === 'undo' ? -1 : 1); });
+document.addEventListener('keydown', e => {   // 한글 자판에서도 되도록 글자가 아니라 자판 자리로 확인
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || !(e.code === 'KeyZ' || e.code === 'KeyY') || !undoOn()) return;
+  e.preventDefault(); undoGo(e.code === 'KeyY' || e.shiftKey ? 1 : -1); }, true);
+document.addEventListener('beforeinput', e => { if (/^history(Undo|Redo)$/.test(e.inputType) && e.cancelable && undoOn()){ e.preventDefault(); undoGo(e.inputType === 'historyUndo' ? -1 : 1); } }, true);
+const undoSee = el => { if (!el) return; el.scrollIntoView({block:'center'}); el.classList.remove('undoF'); void el.offsetWidth; el.classList.add('undoF'); };
+function undoDlg(d){   // 수정 창: 창 안의 모든 칸과 이모티콘 정도
+  const fs = () => [...d.querySelectorAll('input,textarea,select')], lv = () => d.querySelectorAll('[data-elv]'), h = d.querySelector('h2'), top = document.createElement('div');
+  top.className = 'undoTop'; h.replaceWith(top); top.append(h); top.insertAdjacentHTML('beforeend', undoBtns());
+  undoStart(() => d.isConnected, () => JSON.stringify([[...lv()].findIndex(b => b.classList.contains('on')), ...fs().map(x => x.type === 'checkbox' ? x.checked : x.value)]), s => {
+    const [n, ...v] = JSON.parse(s); let seen; fs().forEach((x, i) => { if (x.type === 'checkbox') x.checked = v[i]; else if (x.value !== v[i]){ x.value = v[i]; if (!x.matches('.pickc')) seen = seen || x; } });
+    if (lv()[n] && !lv()[n].classList.contains('on')) lv()[n].click(); d.dispatchEvent(new Event('change')); undoSee(seen); });
+}
+let undoSv;
+function undoDues(){   // 회비: 화면이 다시 그려져도 이어지도록 안내문·입금 계좌 값으로 기억. 저장은 잠시 뒤 한 번에
+  undoStart(() => U.dEd && !$('#ov') && !!$('#duPrev'), () => JSON.stringify([duNow(), duBank()]), s => {
+    const [c, bk] = JSON.parse(s), o = duNow(), k = Object.keys(c).find(x => c[x] !== o[x]), y = Object.keys(bk).find(x => bk[x] !== duBank()[x]), a = document.activeElement, at = a && (a.dataset.du ? `[data-du=${a.dataset.du}]` : a.dataset.dubank ? `[data-dubank=${a.dataset.dubank}]` : '');
+    U.dDraft = c; U.dBank = bk; render(true); if (at && $(at)) $(at).focus({preventScroll:true}); undoSee(k && k !== 'emo' ? $(`[data-du=${k}]`) : y ? $(`[data-dubank=${y}]`) || $('#duBankBt') : null);
+    clearTimeout(undoSv); undoSv = setTimeout(() => { if (duDirty()) duSave().catch(() => {}); if (U.dBank) bankSave(); }, 900); });
+}
 function ntEdit(){
   if (!ntCan()) return;
   if (U.nt === 'meet') return meetForm(meeting(U.mid));
-  if (U.nt === 'dues'){ U.dEd = true; return render(); }
+  if (U.nt === 'dues'){ U.dEd = true; render(); return undoDues(); }
   NE[U.nt] ? neForm(U.nt) : window.olyNotice.edit(U.nt);
 }
 function ntSend(){
@@ -2431,7 +2472,7 @@ function meetForm(m){
   d.querySelector('#mA').oninput = pv;
   d.addEventListener('change', pv);
   d.querySelectorAll('[data-elv]').forEach(b => b.onclick = () => { lv = +b.dataset.elv; d.querySelectorAll('[data-elv]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); pv(); });
-  pv();
+  pv(); undoDlg(d);
   d.querySelector('#mS').onclick = async () => {
     const o = read();
     if (!o.date || !o.no || !o.place){ d.querySelector('#mE').textContent = '날짜, 몇 번째 모임, 장소를 입력하세요.'; return; }
@@ -3417,7 +3458,7 @@ function duInput(el){
 function duSave(){ const v = duNow(); U.dDraft = null; return tpPut(duKey(duSem()), v); }
 function duSendNow(){
   const mk = duBankMiss();
-  if (mk){ if (!U.dEd){ U.dEd = true; render(); }
+  if (mk){ if (!U.dEd){ U.dEd = true; render(); undoDues(); }
     toast({bank:'은행명을', no:'계좌번호를', name:'입금주를'}[mk]+' 실제 내용으로 고친 뒤 보내 주세요'); if (mk === 'bank') return bankPick(); const x = $(`[data-dubank=${mk}]`); x.focus(); return x.select(); }
   const x = duText(); shareText(x); if (duDirty()) duSave().catch(() => {}); if (U.dEd){ U.dEd = false; render(); }
 }
@@ -3444,7 +3485,7 @@ function viewDues(){
     if (t === 'date') return `<label class="olyFeeField"><span>${n}</span><div class="olyDateBox" style="min-height:44px"><b>${v ? mdw(v) : '날짜 고르기'}</b><input type="date" data-du="${k}" value="${esc(v)}" aria-label="${n}" onclick="try{this.showPicker()}catch(_){}"></div></label>`;
     return `<label class="olyFeeField" ${wide || k === 'time' ? 'style="grid-column:1/-1"' : ''}><span>${n}</span><input type="text" ${t === 'number' ? 'class="won" inputmode="numeric" autocomplete="off"' : ''} data-du="${k}" value="${t === 'number' ? wonFmt(v) : esc(v)}"></label>`; };
   const F = k => fld(DU_F.find(f => f[0] === k));
-  return `<section class="p duF"><h2>회비 공지 수정 <span class="muted">· ${semLabel(sem)}</span></h2>
+  return `<section class="p duF"><div class="undoTop pg"><h2>회비 공지 수정 <span class="muted">· ${semLabel(sem)}</span></h2>${undoBtns()}</div>
     ${ntAdded('dues')}<div class="ntLv"><span>이모티콘</span><div class="emolv" role="group" aria-label="이모티콘 정도">${EMO_LV.map((n,i) => `<button type="button" data-emop="dues|${i}" class="${i===emo012(c.emo)?'on':''}" aria-pressed="${i===emo012(c.emo)}">${n}</button>`).join('')}</div></div>
     ${F('greet')}<div class="olyFeeGrid">${F('day')}${F('due')}${F('time')}${F('place')}${F('fee')}${F('use')}
     <div class="olyFeeField"><span>은행명</span><button type="button" class="bankBtn" id="duBankBt" aria-haspopup="dialog" aria-label="은행 고르기">${esc(duBank().bank)}<i aria-hidden="true">▾</i></button></div>${['name','no'].map(k => `<label class="olyFeeField" ${k === 'no' ? 'style="grid-column:1/-1"' : ''}><span>${DU_BANK_N[k]}</span><input type="text" autocomplete="off" data-dubank="${k}" value="${esc(duBank()[k])}"></label>`).join('')}<p class="muted small" style="grid-column:1/-1;margin:0">${duBankMiss() ? '임의 값을 실제 내용으로 고쳐 주세요. ' : ''}한 번 넣으면 저장되어 모든 기기에 똑같이 보입니다.</p></div>
@@ -5579,7 +5620,7 @@ globalThis.olyNoticeShareText=()=>olyNoticeText();
 globalThis.olyEmoText=k=>k==='prayer'?prayerText():k.startsWith('training')?trainingText():olyNoticeText();
 const NOTICE_F=[['meeting','모임 시간·장소','text','예: 오전 7시 교회 앞'],['address','주소','text',''],['items','준비물 (한 줄에 하나)','area',''],['conditions','참가 조건 (한 줄에 하나, 앞에 *)','area',''],['parking','주차 안내','area',''],['extra','기타 안내','area','']];
 const FEE_F=[['playerFee','출전선수 회비'],['adultFee','참관 어른 식대'],['childFee','참관 어린이 식대'],['pinFee','추가 핀 가격'],['teamFee','팀 참가비'],['maxPlayers','팀 선수 최대'],['maxCoaches','팀 코치 수']];
-function noticeForm(){const n=state().notice||{},f=Object.assign({},OlyFee.defaults,S.settings['olympicFee:'+yr]||{}),ev=olyEvent();const lv={v:styleOf('notice')};const d=dlg('<h2>올림픽 공지 고치기</h2><p class="muted small">날짜·장소·시간은 달력의 \''+esc(ev?ev.title:'올림픽')+'\' 일정에서 고칩니다.</p>'+emoBar(lv.v,'notice')+NOTICE_F.map(([k,l,t,ph])=>'<label class="fld"><span>'+l+'</span>'+(t==='area'?'<textarea data-nf="'+k+'">'+esc(n[k]||'')+'</textarea>':'<input data-nf="'+k+'" value="'+esc(n[k]||'')+'" placeholder="'+esc(ph)+'">')+'</label>').join('')+'<div class="lab">회비</div>'+FEE_F.map(([k,l])=>'<label class="fld"><span>'+l+'</span><input type="number" min="0" data-ff="'+k+'" value="'+esc(f[k])+'"></label>').join('')+'<label class="fld"><span>입금 기한</span><input type="date" data-ff="deadline" value="'+esc(f.deadline||'')+'"></label><div class="err" id="onE"></div><div class="btns"><button class="btn" data-close>닫기</button><button class="btn pri" id="onS">저장하고 전달</button></div>');const readN=()=>{const o=Object.assign({},n);d.querySelectorAll('[data-nf]').forEach(x=>o[x.dataset.nf]=x.value);return o;},readF=()=>{const o=Object.assign({},f);d.querySelectorAll('[data-ff]').forEach(x=>o[x.dataset.ff]=x.type==='number'?Math.max(0,Math.floor(Number(x.value)||0)):x.value);return o;};emoForm(d,lv,()=>{d.querySelector('[data-pv]').textContent=olyNoticeText({n:readN(),f:readF(),lv:lv.v}).replace(/\n+공지 보기: .*$/,'');});d.querySelector('#onS').onclick=()=>{const notice=Object.assign({},n);d.querySelectorAll('[data-nf]').forEach(x=>notice[x.dataset.nf]=x.value);const fee=Object.assign({},f);d.querySelectorAll('[data-ff]').forEach(x=>fee[x.dataset.ff]=x.type==='number'?Math.max(0,Math.floor(Number(x.value)||0)):x.value);if(ev){fee.date=ev.date;fee.time=ev.time||fee.time;fee.venue=ev.place||fee.venue;}fee.address=notice.address||fee.address;sendSave(d,d.querySelector('#onS'),'#onE',olyNoticeText({n:notice,f:fee,lv:lv.v}),async()=>{if(serverReady!==true){serverReady=null;await checkServer();}if(!await update('notice',{notice}))throw new Error('서버 업데이트를 확인해 주세요.');await saveSet('olympicFee:'+yr,fee);await saveStyle('notice',lv.v);});};}
+function noticeForm(){const n=state().notice||{},f=Object.assign({},OlyFee.defaults,S.settings['olympicFee:'+yr]||{}),ev=olyEvent();const lv={v:styleOf('notice')};const d=dlg('<h2>올림픽 공지 고치기</h2><p class="muted small">날짜·장소·시간은 달력의 \''+esc(ev?ev.title:'올림픽')+'\' 일정에서 고칩니다.</p>'+emoBar(lv.v,'notice')+NOTICE_F.map(([k,l,t,ph])=>'<label class="fld"><span>'+l+'</span>'+(t==='area'?'<textarea data-nf="'+k+'">'+esc(n[k]||'')+'</textarea>':'<input data-nf="'+k+'" value="'+esc(n[k]||'')+'" placeholder="'+esc(ph)+'">')+'</label>').join('')+'<div class="lab">회비</div>'+FEE_F.map(([k,l])=>'<label class="fld"><span>'+l+'</span><input type="number" min="0" data-ff="'+k+'" value="'+esc(f[k])+'"></label>').join('')+'<label class="fld"><span>입금 기한</span><input type="date" data-ff="deadline" value="'+esc(f.deadline||'')+'"></label><div class="err" id="onE"></div><div class="btns"><button class="btn" data-close>닫기</button><button class="btn pri" id="onS">저장하고 전달</button></div>');const readN=()=>{const o=Object.assign({},n);d.querySelectorAll('[data-nf]').forEach(x=>o[x.dataset.nf]=x.value);return o;},readF=()=>{const o=Object.assign({},f);d.querySelectorAll('[data-ff]').forEach(x=>o[x.dataset.ff]=x.type==='number'?Math.max(0,Math.floor(Number(x.value)||0)):x.value);return o;};emoForm(d,lv,()=>{d.querySelector('[data-pv]').textContent=olyNoticeText({n:readN(),f:readF(),lv:lv.v}).replace(/\n+공지 보기: .*$/,'');});undoDlg(d);d.querySelector('#onS').onclick=()=>{const notice=Object.assign({},n);d.querySelectorAll('[data-nf]').forEach(x=>notice[x.dataset.nf]=x.value);const fee=Object.assign({},f);d.querySelectorAll('[data-ff]').forEach(x=>fee[x.dataset.ff]=x.type==='number'?Math.max(0,Math.floor(Number(x.value)||0)):x.value);if(ev){fee.date=ev.date;fee.time=ev.time||fee.time;fee.venue=ev.place||fee.venue;}fee.address=notice.address||fee.address;sendSave(d,d.querySelector('#onS'),'#onE',olyNoticeText({n:notice,f:fee,lv:lv.v}),async()=>{if(serverReady!==true){serverReady=null;await checkServer();}if(!await update('notice',{notice}))throw new Error('서버 업데이트를 확인해 주세요.');await saveSet('olympicFee:'+yr,fee);await saveStyle('notice',lv.v);});};}
 const TR_F=[['target','대상','👥'],['period','접수기간','📅'],['pre','사전등록','💰'],['late','이후·현장등록','💳'],['mark','입금 시 표기','✍️'],['how','접수방법','🔗']];
 const TR_DEF={title:'2026년 Awana 올림픽 설명회 및 심판 교육 안내',target:'게임디렉터, 올림픽 코치 등',period:'2026년 2월 20일~3월 10일',pre:'10,000원 · 3월 10일까지 입금한 교회 대상 · 환불 없음 · 교재 제공',late:'20,000원 · 3월 11일부터',mark:'교회명/클럽명',how:'Awana 홈페이지 설명회 배너 또는 밴드 공지의 온라인 접수 링크',notes:'설명회 참석 교회에 출전 자격이 주어지며 Awana 유니폼을 착용합니다. 참석 인원에 따라 선착순으로 조정될 수 있습니다.\n3월 14일 오후 1~6시 서울 시내 교회(당시 미정), 올림픽 설명회 조현능. 3월 21일 오후 1~6시 파주 한소망교회, 선심 교육 박원중, 올림픽 설명회 장현기·주미연으로 안내되었습니다.'};
 const trData=()=>Object.assign({},TR_DEF,S.settings['olympicTraining:'+yr]||{});
@@ -5596,7 +5637,7 @@ globalThis.olyNotice={
 function trainingForm(){const t=trData(),lv={v:styleOf('training')};const d=dlg('<h2>교육 안내 고치기</h2>'+emoBar(lv.v,'training')+'<label class="fld"><span>안내 제목</span><input data-tf="title" value="'+esc(t.title||'')+'"></label>'+TR_F.map(([k,l])=>'<label class="fld"><span>'+l+'</span><input data-tf="'+k+'" value="'+esc(t[k]||'')+'"></label>').join('')+'<label class="fld"><span>안내 문구 (한 줄에 하나, 앞에 *가 붙습니다)</span><textarea data-tf="notes" class="tall">'+esc(t.notes||'')+'</textarea></label><div class="err" id="tfE"></div><div class="btns"><button class="btn" data-close>닫기</button><button class="btn pri" id="tfS">저장하고 전달</button></div>');
  const read=()=>{const o={};d.querySelectorAll('[data-tf]').forEach(x=>o[x.dataset.tf]=x.value.trim());return o;};
  emoForm(d,lv,()=>{d.querySelector('[data-pv]').textContent=trainingText(read(),lv.v).replace(/\n+공지 보기: .*$/,'');});
- d.querySelector('#tfS').onclick=()=>{const o=read();if(!o.title){d.querySelector('#tfE').textContent='안내 제목을 입력하세요.';return;}sendSave(d,d.querySelector('#tfS'),'#tfE',trainingText(o,lv.v),async()=>{await saveSet('olympicTraining:'+yr,o);await saveStyle('training',lv.v);});};
+ undoDlg(d);d.querySelector('#tfS').onclick=()=>{const o=read();if(!o.title){d.querySelector('#tfE').textContent='안내 제목을 입력하세요.';return;}sendSave(d,d.querySelector('#tfS'),'#tfE',trainingText(o,lv.v),async()=>{await saveSet('olympicTraining:'+yr,o);await saveStyle('training',lv.v);});};
 }
 let payChain=Promise.resolve(),payN=0,paySrv={};
 function feeView(section='payments'){return OlyFee.view({
