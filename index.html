@@ -451,7 +451,7 @@ nav a{position:relative}
 .onx{display:block;font-size:11px;line-height:1.1;font-weight:400;color:var(--red)}
 .oc{display:flex;align-items:center;justify-content:center;width:100%;height:42px;border:0;background:none;padding:0}.oc i{width:20px;height:20px;border-radius:50%;border:1.5px solid #c3cad4;display:flex;align-items:center;justify-content:center;color:transparent}.oc svg{width:11px;height:11px}.oc.on i{background:var(--navy);border-color:var(--navy);color:#fff}
 /* 암송핀 도전 표 */
-.rct td.rx{padding:0}.rxb{width:100%;height:42px;border:0;background:none;padding:0;font-size:17px;font-weight:800}.rxb.o.on{color:var(--green)}.rxb.x.on{color:var(--red);background:#fff0f0}.rct .rcn{margin-right:0}
+.rct td.rx{padding:0}.rxb{display:flex;align-items:center;justify-content:center;width:100%;height:42px;border:0;background:none;padding:0}.rxb i{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:1px solid #e3e7ed;background:#fff}.rxb svg{width:14px;height:14px}.rxb.o.on{color:#1e7a3c}.rxb.o.on i{border-color:#8cc9a0}.rxb.x.on{color:#d3222a}.rxb.x.on i{border-color:#f0a3a8}.rct .rcn{margin-right:0}
 .retry{display:inline-block;padding:1px 6px;border-radius:8px;background:#fff0f0;color:#b3261e;font-size:12px;font-weight:700}
 .rct{table-layout:fixed}.rct .rcg td{text-align:left;padding-left:8px}.rct .rcg span{font-size:inherit}.rct .rcg-SP td{background:#fff0f0;color:#b3261e}.rct .rcg-TT td{background:#eaf5ee;color:#1e6b3a}
 .rct td.rv{text-align:left;padding-left:12px;font-weight:600;word-break:keep-all}.rct td.rv:has(a){padding:0}.rct td.rv a{display:flex;align-items:center;gap:4px;min-height:40px;padding:4px 5px 4px 10px;color:inherit;text-decoration:none}.rct td.rv a:active{background:#eef3fb}.rct td.rv i{margin-left:auto;font-style:normal;font-weight:400;color:var(--sub)}.rct td.rk{text-align:left;padding-left:8px}.rcn{display:inline-flex;align-items:center;gap:3px;margin-right:10px;white-space:nowrap}
@@ -2956,7 +2956,7 @@ function rsvpTotal(date){
   /* 암송핀 도전: 스팍스 → 티엔티 순, 구절마다 한 줄 */
   const pinBody = ['SP','TT'].map(c => { const by = {}, kids = ALL_CLS.filter(k => k.startsWith(c)).flatMap(clsStudents).filter(s => S.recite.get(date+'|'+s.id));
     kids.forEach(s => { const v = S.recite.get(date+'|'+s.id); (by[v] = by[v] || []).push(s); });
-    const bad = kids.filter(s => S.reFail.has(date+'|'+s.id)).length, cell = (s, f) => { const on = S.reFail.has(date+'|'+s.id) === f; return `<td class="rx"><button class="rxb ${f?'x':'o'} ${on?'on':''}" data-rres="${s.id}|${f?1:0}" data-rdate="${date}" aria-pressed="${on}" aria-label="${esc(s.name)} ${f?'재도전':'성공'}">${on ? (f?'X':'O') : ''}</button></td>`; };
+    const bad = kids.filter(s => S.reFail.has(date+'|'+s.id)).length, cell = (s, f) => { const on = S.reFail.has(date+'|'+s.id) === f; return `<td class="rx"><button class="rxb ${f?'x':'o'} ${on?'on':''}" data-rres="${s.id}|${f?1:0}" data-rdate="${date}" aria-pressed="${on}" aria-label="${esc(s.name)} ${f?'재도전':'성공'}"><i>${on ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="${f?'M6 6l12 12M18 6L6 18':'M5 12l5 5 9-10'}"/></svg>` : ''}</i></button></td>`; };
     const vs = v => memCodeOf(v) ? `<a href="#verse/${memCodeOf(v)}" aria-label="${esc(v)} 말씀 보기">${esc(v)}<i aria-hidden="true">›</i></a>` : esc(v);
     return `<tr class="rcg rcg-${c}"><td colspan="4"><b>${CLUBS[c]}</b> <span>${kids.length}명${kids.length ? ` · 성공 ${kids.length - bad} · 재도전 ${bad}` : ''}</span></td></tr>` + (Object.entries(by).sort((a,b) => b[1].length - a[1].length).map(([v,l]) => l.map((s,i) => `<tr>${i ? '' : `<td class="rv" rowspan="${l.length}">${vs(v)}</td>`}<td class="rk"><span class="rcn">${clsDot(s)}${esc(s.name)}</span></td>${cell(s,false)}${cell(s,true)}</tr>`).join('')).join('') || '<tr><td colspan="4" class="muted">도전자가 없습니다</td></tr>'); }).join('');
   const anyAtt = tr.some(r => r.a);
@@ -2970,7 +2970,7 @@ function rsvpTotal(date){
     <tr class="tot"><th colspan="2">합계</th><th>${coaches}</th><th>${sum('n')}</th><th>${sum('참석')}</th><th>${sum('불참')}</th><th>${sum('none')}</th><th>${sum('p')}</th>${anyAtt?`<th>${sum('a')}</th>`:''}</tr></tbody></table></div>
     <p style="margin:10px 0 0;font-size:16px;line-height:1.5">간식 준비: 참석 <b>${sum('참석')}명</b> + 미회신 ${sum('none')}명 + 코치 ${cChecked}명${cFixed?` + 반 미배정 코치 ${cFixed}명`:''} = 최대 <b>${sum('참석')+sum('none')+coaches}개</b></p>
     <h3>암송핀 도전</h3>
-    <table class="tbl rct"><colgroup><col style="width:36%"><col><col style="width:17%"><col style="width:19%"></colgroup><thead><tr class="fhd"><th>구절</th><th>이름</th><th>성공<br>(O)</th><th>재도전<br>(X)</th></tr></thead><tbody>${pinBody}</tbody></table></section>`;
+    <table class="tbl rct"><colgroup><col style="width:36%"><col><col style="width:17%"><col style="width:19%"></colgroup><thead><tr class="fhd"><th>구절</th><th>이름</th><th>성공</th><th>재도전</th></tr></thead><tbody>${pinBody}</tbody></table></section>`;
 }
 function reasonDlg(sid){
   const d = dlg(`<h2>${esc(stu(sid).name)} 불참</h2><p class="muted small">사유를 고르거나 직접 쓰세요. 없으면 비워 두세요.</p>
@@ -4014,7 +4014,7 @@ const EXPORTS = {
       return [d, st.name, clsName(clsKey(st)), st.teacher||'', r ? r.status : '미회신', r ? r.reason||'' : '', cameOn(st.id, d) ? '참석' : r ? r.status : '미회신']; })), [12,10,12,10,8,18,10], meetName()]; }},
   recite:{name:'암송핀 도전자', group:'모임', build(){ const ds = pDays();
     return [['모임 날짜','이름','반','구절','결과'], [...S.recite].map(([k,v]) => { const [d,id] = k.split('|'); return [d, stu(id), v]; }).filter(([d,st,v]) => st && v && ds.includes(d))
-      .sort((a,b) => a[0].localeCompare(b[0]) || isTC(a[1]) - isTC(b[1]) || clsKey(a[1]).localeCompare(clsKey(b[1])) || byAge(a[1],b[1])).map(([d,st,v]) => [d, st.name, isTC(st)?'코치':clsName(clsKey(st)), v, S.reFail.has(d+'|'+st.id) ? '재도전(X)' : '성공(O)']), [12,10,12,30,10], meetName()]; }},
+      .sort((a,b) => a[0].localeCompare(b[0]) || isTC(a[1]) - isTC(b[1]) || clsKey(a[1]).localeCompare(clsKey(b[1])) || byAge(a[1],b[1])).map(([d,st,v]) => [d, st.name, isTC(st)?'코치':clsName(clsKey(st)), v, S.reFail.has(d+'|'+st.id) ? '재도전' : '성공']), [12,10,12,30,10], meetName()]; }},
   hand:{name:'핸드북 현황', group:'학생', build(){
     return [['이름','반','현재 핸드북','통과한 칸','전체 칸','진도(%)','마지막 통과일'],
       stuSorted().map(st => { const b = curBook(st), cs = coreCells(b), dn = doneCount(st.id,b,cs);
