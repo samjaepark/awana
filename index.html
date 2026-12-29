@@ -2962,7 +2962,7 @@ function rsvpTotal(date){
     kids.forEach(s => { const v = S.recite.get(date+'|'+s.id); (by[v] = by[v] || []).push(s); });
     const bad = kids.filter(s => S.reFail.has(date+'|'+s.id)).length, cell = (s, f) => { const on = S.reFail.has(date+'|'+s.id) === f; return `<td class="rx"><button class="rxb ${f?'x':'o'} ${on?'on':''}" data-rres="${s.id}|${f?1:0}" data-rdate="${date}" aria-pressed="${on}" aria-label="${esc(s.name)} ${f?'재도전':'성공'}"><i>${on ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="${f?'M6 6l12 12M18 6L6 18':'M5 12l5 5 9-10'}"/></svg>` : ''}</i></button></td>`; };
     const vs = v => memCodeOf(v) ? `<a href="#verse/${memCodeOf(v)}" aria-label="${esc(v)} 말씀 보기"><span class="rvT">${esc(v)}</span><i aria-hidden="true">›</i></a>` : `<span class="rvT">${esc(v)}</span>`;
-    return `<tr class="rcg rcg-${c}"><td colspan="4"><b>${CLUBS[c]}</b> <span>${kids.length}명${kids.length ? ` · 성공 ${kids.length - bad} · 재도전 ${bad}` : ''}</span></td></tr>` + (Object.entries(by).sort((a,b) => b[1].length - a[1].length).map(([v,l]) => l.map((s,i) => `<tr>${i ? '' : `<td class="rv" rowspan="${l.length}">${vs(v)}</td>`}<td class="rk"><span class="rcn">${clsDot(s)}${esc(s.name)}</span></td>${cell(s,false)}${cell(s,true)}</tr>`).join('')).join('') || '<tr><td colspan="4" class="muted">도전자가 없습니다</td></tr>'); }).join('');
+    return `<tr class="rcg rcg-${c}"><td colspan="4"><b>${CLUBS[c]}</b> <span>${kids.length}명${kids.length ? ` · 성공 ${kids.length - bad} · 재도전 ${bad}` : ''}</span></td></tr>` + (Object.entries(by).sort((a,b) => b[1].length - a[1].length).map(([v,l]) => l.map((s,i) => `<tr><td class="rk"><span class="rcn">${clsDot(s)}${esc(s.name)}</span></td>${i ? '' : `<td class="rv" rowspan="${l.length}">${vs(v)}</td>`}${cell(s,false)}${cell(s,true)}</tr>`).join('')).join('') || '<tr><td colspan="4" class="muted">도전자가 없습니다</td></tr>'); }).join('');
   const anyAtt = tr.some(r => r.a);
   return `<section class="p"><h2 style="display:flex;align-items:center;gap:6px"><span>전체 취합 <span class="muted">· ${mdw(date)}</span></span><button class="tinfo" data-thelp="1" aria-expanded="${!!U.tHelp}" aria-label="표 설명 보기" title="표 설명 보기"><i>i</i></button></h2>
     ${totalPick(date)}
@@ -2974,7 +2974,7 @@ function rsvpTotal(date){
     <tr class="tot"><th colspan="2">합계</th><th>${coaches}</th><th>${sum('n')}</th><th>${sum('참석')}</th><th>${sum('불참')}</th><th>${sum('none')}</th><th>${sum('p')}</th>${anyAtt?`<th>${sum('a')}</th>`:''}</tr></tbody></table></div>
     <p style="margin:10px 0 0;font-size:16px;line-height:1.5">간식 준비: 참석 <b>${sum('참석')}명</b> + 미회신 ${sum('none')}명 + 코치 ${cChecked}명${cFixed?` + 반 미배정 코치 ${cFixed}명`:''} = 최대 <b>${sum('참석')+sum('none')+coaches}개</b></p>
     <h3>암송핀 도전</h3>
-    <table class="tbl rct"><colgroup><col style="width:47%"><col><col style="width:14%"><col style="width:16%"></colgroup><thead><tr class="fhd"><th>구절</th><th>이름</th><th>성공</th><th>재도전</th></tr></thead><tbody>${pinBody}</tbody></table></section>`;
+    <table class="tbl rct"><colgroup><col style="width:23%"><col><col style="width:14%"><col style="width:16%"></colgroup><thead><tr class="fhd"><th>이름</th><th>구절</th><th>성공</th><th>재도전</th></tr></thead><tbody>${pinBody}</tbody></table></section>`;
 }
 function reasonDlg(sid){
   const d = dlg(`<h2>${esc(stu(sid).name)} 불참</h2><p class="muted small">사유를 고르거나 직접 쓰세요. 없으면 비워 두세요.</p>
