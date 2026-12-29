@@ -367,6 +367,7 @@ nav a{position:relative}
 .emoRow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:10px 0}.emoOpen{justify-self:end;height:30px;min-height:0;padding:0 10px;border:1px solid var(--navy);border-radius:var(--r);background:#fff;color:var(--navy);font-size:13px;font-weight:600}.emoOpen:active{background:var(--bg)}.emoTxPal{max-height:166px;overflow-y:auto}#emoTx{padding:10px;border:1px solid var(--line);border-radius:var(--r);resize:none;width:100%;height:34vh;font:inherit;font-size:15px;line-height:1.5}.emoRow .emolv{height:30px}.emoRow .emolv button{min-height:0;height:100%;width:50px}
 .emopv{font-size:13px}
 .ntTabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.ntTabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--navy);font-size:clamp(10.5px,3.3vw,13px);letter-spacing:-.5px;white-space:nowrap;font-weight:600}.ntTabs svg{width:20px;height:20px}.ntTabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+p.ex:not(.exo){display:none!important}.exB{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:-6px 0 -6px 2px;padding:0;border:0;background:none;color:var(--navy);vertical-align:middle;border-radius:50%;flex:none}.exB svg{width:19px;height:19px;margin:0!important}.exB.on{background:#e4ecf8}.exW{display:flex;justify-content:flex-end;height:28px;align-items:center}@media print{.exB{display:none}}
 .undoTop{position:sticky;top:-18px;z-index:3;display:flex;align-items:center;gap:8px;margin:-18px -20px 6px;padding:14px 20px 8px;background:#fff}.undoTop h2{flex:1;margin:0!important}.undoTop.pg{top:var(--hdH,64px);margin-top:-10px;padding:8px 20px}.undoB{display:flex;gap:4px}.undoB .cbtn.off{opacity:.35}
 .undoF{animation:undoF 1.2s}@keyframes undoF{from{background:#ffe9a8}}
 .ntHd{display:flex;align-items:center;gap:4px;min-height:32px;margin-bottom:8px}.ntHd h2{margin:0;flex:1}.ntFold{margin-bottom:10px}.ntFold .chips{margin:0!important}
@@ -1115,10 +1116,10 @@ function viewToday(){
   return `<section class="p">
     <h2>핸드북 기록</h2>
     <div class="lab" style="margin-top:0">반</div>${clsChips(U.cls,'data-cls')}
-    <p class="muted small" style="margin:6px 0 0">아래 현황표에서 어린이 이름(카드 아이콘)을 누르면 학생 카드로 들어갑니다. 카드에서 통과한 칸을 누르면 오늘 날짜가 기록됩니다.</p>
+    <p class="muted small ex" style="margin:6px 0 0">아래 현황표에서 어린이 이름(카드 아이콘)을 누르면 학생 카드로 들어갑니다. 카드에서 통과한 칸을 누르면 오늘 날짜가 기록됩니다.</p>
   </section>
   <section class="p"><h2>${clsHead(U.cls)} 핸드북 현황</h2>
-    <p class="muted small" style="margin:0 0 6px">현재 핸드북 기준 통과한 칸 수입니다. 진할수록 많이 마쳤습니다.</p>
+    <p class="muted small ex" style="margin:0 0 6px">현재 핸드북 기준 통과한 칸 수입니다. 진할수록 많이 마쳤습니다.</p>
     <div class="hbtall">${progTable(U.cls)}</div></section>`;
 }
 
@@ -1141,7 +1142,7 @@ function attCard(st){
     ${rv?`<div class="small" style="color:${rv.status==='불참'?'var(--red)':'var(--green)'}">미리 회신: ${rv.status}${rv.reason?' ('+esc(rv.reason)+')':''}</div>`:''}
     <div class="atts">${ab('y', m==='○', `data-m="○" data-att="${st.id}"`, '출석', '<path d="M5 12l5 5 9-10"/>')}${ab('n', m==='X', `data-m="X" data-att="${st.id}"`, '불출석', '<path d="M6 6l12 12M18 6L6 18"/>')}${ab('u', uni, `data-uni="${st.id}"`, '단복', '<path d="M8 4L3 7l2 5 2-1v9h10v-9l2 1 2-5-5-3c-1 1.600-2.300 2.500-4 2.500S9 5.600 8 4z"/>')}${ab('w', car, `data-carry="${st.id}"`, '워크북 지참', '<path d="M5 5.500A2.500 2.500 0 0 1 7.500 3H19v18H7.500A2.500 2.500 0 0 1 5 18.500zM5 18.500A2.500 2.500 0 0 1 7.500 16H19"/>')}</div>
     ${m==='휴'||m==='△'?`<p class="small" style="margin:8px 0 0;text-align:center">이날은 <b>${m==='휴'?'휴강':'연락 후 결석(△)'}</b>으로 기록되어 있습니다. 출석이나 불출석을 누르면 바뀝니다.</p>`:''}
-    <p class="muted small" style="margin:8px 0 0">같은 표시를 다시 누르면 지워집니다. [단복]이나 [워크북 지참]을 누르거나 핸드북 칸을 기록하면 출석도 함께 표시되고(평일에 넣은 칸은 다가오는 주일 출석), [불출석]을 누르면 단복·워크북 지참이 꺼집니다. 출석·단복·지참은 각각 팀 점수 ${gameCfg().att}·${gameCfg().uniform}·${gameCfg().carry}점입니다.</p>
+    <p class="muted small ex" style="margin:8px 0 0">같은 표시를 다시 누르면 지워집니다. [단복]이나 [워크북 지참]을 누르거나 핸드북 칸을 기록하면 출석도 함께 표시되고(평일에 넣은 칸은 다가오는 주일 출석), [불출석]을 누르면 단복·워크북 지참이 꺼집니다. 출석·단복·지참은 각각 팀 점수 ${gameCfg().att}·${gameCfg().uniform}·${gameCfg().carry}점입니다.</p>
   </section>`;
 }
 
@@ -1191,14 +1192,14 @@ function progressBoard(){
     return `<a class="row" href="#student/${st.id}" style="color:inherit;text-decoration:none"><div class="grow"><span class="name">${esc(st.name)}</span><span class="tag">${gradeLabel(st.grade)}</span><span class="tag">${clsLabel(clsKey(st))}</span><b class="bpt">전체 ${bp.total}%</b>
       <div class="bpw">${bp.list.map(x => `<div class="bp${x.cur?' on':''}${x.n < 10 ? ' sh' : ''}"><div class="bpb">${barFill(x.b, x.pc)}<em${x.pc >= 50 && ['TTZ','A1','A2','C1','WR'].includes(x.b) ? ' class="w"' : ''} style="${x.pc >= 50 ? `right:${100-x.pc}%` : `left:${x.pc}%`}">${x.pc}%</em></div><span>${esc(BOOKS[x.b].name)}</span></div>`).join('')}</div></div><span aria-hidden="true">›</span></a>`; };
   return `<section class="p" id="progAll"><h2>학습진도 현황 <span class="muted">${activeStudents().length}명</span></h2>
-    <p class="muted small" style="margin:0 0 6px">학년별로 해야 할 핸드북 전체입니다. 굵은 글씨가 지금 하는 책입니다.</p>
+    <p class="muted small ex" style="margin:0 0 6px">학년별로 해야 할 핸드북 전체입니다. 굵은 글씨가 지금 하는 책입니다.</p>
     ${byClub(activeStudents()).map(([c,l]) => `<h3 class="semh">${clubOnly(c)}<span class="muted">${l.length}명</span></h3>${l.map(row).join('')}`).join('')}</section>`;
 }
 function studentForm(st){
   st = st || {gender:'', grade:'', cls:'', regDate:today(), active:'1'};
   const teachers = [...new Set(S.students.map(s => s.teacher).filter(Boolean))];
   const d = dlg(`<h2>${st.id?'학생 정보 고치기':'학생 등록'}</h2>
-    <p class="muted small">이름·성별·학년·반·담당코치·등록일만 저장합니다. 주소와 전화번호는 넣지 않습니다.</p>
+    <p class="muted small ex">이름·성별·학년·반·담당코치·등록일만 저장합니다. 주소와 전화번호는 넣지 않습니다.</p>
     <label class="fld"><span>이름</span><input id="fN" value="${esc(st.name||'')}" maxlength="20" autocomplete="off"></label>
     <label class="fld"><span>성별</span><select id="fG"><option value="">고르기</option>${['남','여'].map(g => `<option ${st.gender===g?'selected':''}>${g}</option>`).join('')}</select></label>
     <label class="fld"><span>학년 (7세~2학년 스팍스, 3~6학년 티엔티)</span><select id="fY"><option value="">고르기</option>${rng(0,6).map(g => `<option value="${g}" ${st.grade!==''&&+st.grade===g?'selected':''}>${gradeLabel(g)}</option>`).join('')}</select></label>
@@ -1240,7 +1241,7 @@ function viewTeachers(){
   const list = activeTeachers(), gone = S.students.filter(s => s.club === 'TC' && s.active === '0');
   const all = list.flatMap(pendingOf);
   return `<section class="p"><h2>${COACH}코치 암송 ${list.length}명</h2>
-    <p class="muted small">코치도 말씀을 암송하면 구절 핀을 받습니다. 이름만 저장합니다.</p>
+    <p class="muted small ex">코치도 말씀을 암송하면 구절 핀을 받습니다. 이름만 저장합니다.</p>
     ${isAdmin()?`<div style="display:flex;justify-content:center;gap:8px;margin-top:12px"><button class="cbtn give on" id="addTc" aria-label="코치 등록" title="코치 등록" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="4"/><path d="M3 21c0-3.9 3.1-7 7-7s7 3.1 7 7M19 8v6M16 11h6"/></svg></button><button class="cbtn give" id="bulkTc" aria-label="일괄 등록 (엑셀)" title="일괄 등록 (엑셀)" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></button></div>`:''}</section>
   ${[['SP','스팍스'],['TT','티엔티'],['ETC','커맨더 외'],['','클럽 미정']].map(([k, nm]) => { const inK = list.filter(t => (t.grade||'') === k || (!k && !['SP','TT','ETC'].includes(t.grade))); if (!inK.length) return '';
     const showCls = k !== 'ETC' || inK.some(t => CLASSES.includes(t.cls));
@@ -1254,7 +1255,7 @@ function viewTeachers(){
 function memDone(sid){ return [...memCells('K'), ...memCells('E')].filter(c => getRec(sid,'MEM',c)); }
 function tVerseList(sid){
   const st = stu(sid), l = memDone(sid);
-  const d = dlg(`<h2>${esc(st.name)} · 암송한 말씀</h2><p class="muted small" style="margin:0 0 8px">구절을 누르면 성경 말씀이 열립니다.</p>
+  const d = dlg(`<h2>${esc(st.name)} · 암송한 말씀</h2><p class="muted small ex" style="margin:0 0 8px">구절을 누르면 성경 말씀이 열립니다.</p>
     ${l.map(c => { const m = c.match(/^M([KE])(\d+)$/), L = m[1], n = +m[2]; return `<a class="row" href="#verse/${c}" data-close style="color:inherit;text-decoration:none"><div class="grow"><b>${esc(memList(L)[n-1]||'')}</b><div class="small muted">${L==='K'?'한글':'영어'} ${n}번 · ${md(getRec(sid,'MEM',c))} 암송</div></div><span class="muted">›</span></a>`; }).join('')}
     <div class="btns"><button class="btn" data-close style="flex:1">닫기</button></div>`);
   d.querySelectorAll('a.row').forEach(a => a.addEventListener('click', () => { U.tcFocus = sid; }));
@@ -1262,7 +1263,7 @@ function tVerseList(sid){
 function memPick(sid){
   const st = stu(sid), L = U.tmLang || 'K';
   const d = dlg(`<h2>${esc(st.name)} · 말씀 암송</h2>
-    <div style="display:flex;align-items:center;margin-bottom:8px"><p class="muted small" style="margin:0;flex:1">외운 구절을 누르세요. 다시 누르면 날짜를 고치거나 취소합니다.</p><div class="ltog" role="group" aria-label="암송 언어">${[['K','한글'],['E','EN']].map(([l,n]) => `<button class="${L===l?'on':''}" data-pl="${l}" aria-pressed="${L===l}">${n}</button>`).join('')}</div></div>
+    <div style="display:flex;align-items:center;margin-bottom:8px"><p class="muted small ex" style="margin:0;flex:1">외운 구절을 누르세요. 다시 누르면 날짜를 고치거나 취소합니다.</p><div class="ltog" role="group" aria-label="암송 언어">${[['K','한글'],['E','EN']].map(([l,n]) => `<button class="${L===l?'on':''}" data-pl="${l}" aria-pressed="${L===l}">${n}</button>`).join('')}</div></div>
     <div class="vpick">${memCells(L).map((c,i) => { const r = getRec(sid,'MEM',c); return `<button class="${r?'on':''}" data-pc="${c}"><b>${i+1}</b><span>${esc(memList(L)[i]||'')}</span>${r?`<i>${md(r)}</i>`:''}</button>`; }).join('')}</div>
     <div class="btns"><button class="btn" data-close style="flex:1">닫기</button></div>`);
   d.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => { U.tmLang = b.dataset.pl; closeDlg(); memPick(sid); });
@@ -1313,7 +1314,7 @@ function C(sid, b, c, label, live, extra){
 function cardBook(st, b, live){
   const sid = st.id, k = BOOKS[b].kind; setDayTint(sid, b);
   if (k === 'spe') return `<div class="g g6">${E_CELLS.map((c,i) => C(sid,b,c,String(i+1),live)).join('')}</div><div class="g" style="grid-template-columns:1fr 2fr"><div class="gh left">입단 날짜</div>${C(sid,b,'ED','입단',live)}</div>`;
-  if (k === 'mem') return [['K','한글 암송'],['E','영어 암송']].map(([L,n]) => `<h3>${n} <span class="muted small">${doneCount(sid,b,memCells(L))}/${memList(L).length}</span></h3><div class="g" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">${memCells(L).map(c => C(sid,b,c,shortCell(c),live,'m')).join('')}</div>`).join('') + '<p class="muted small">구절을 다 외우면 칸을 누르세요. 암송핀 지급 대상으로 표시됩니다.</p>';
+  if (k === 'mem') return [['K','한글 암송'],['E','영어 암송']].map(([L,n]) => `<h3>${n} <span class="muted small">${doneCount(sid,b,memCells(L))}/${memList(L).length}</span></h3><div class="g" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">${memCells(L).map(c => C(sid,b,c,shortCell(c),live,'m')).join('')}</div>`).join('') + '<p class="muted small ex">구절을 다 외우면 칸을 누르세요. 암송핀 지급 대상으로 표시됩니다.</p>';
   if (k === 'ttz') return `<div class="g g7">${Z_CELLS.map((c,i) => C(sid,b,c,String(i+1),live)).join('')}</div>`;
   if (k === 'sp'){
     const rv = RV[b];
@@ -1361,13 +1362,13 @@ function viewStudent(id){
     <div class="bkchips" role="tablist">${tabs.map(o => `<button class="chip ${o===b?'on':''}" data-book="${o}" role="tab" aria-selected="${o===b}">${esc(BOOKS[o].name)}${o===cur?'<small>(현재)</small>':''}</button>`).join('')}</div>
     ${bookSummary(st,b)}
     ${cardBook(st, b, true)}
-    <p class="muted small">칸을 누르면 오늘 날짜가 기록되고, 기록된 칸을 누르면 고치거나 취소할 수 있습니다.</p>
+    <p class="muted small ex">칸을 누르면 오늘 날짜가 기록되고, 기록된 칸을 누르면 고치거나 취소할 수 있습니다.</p>
     ${b!==cur&&b!=='MEM'?`<button class="btn wide" data-setcur="${b}">${esc(BOOKS[b].name)}을(를) 현재 핸드북으로</button>`:''}
     ${b===cur && next && isComplete(id,cur)?`<p class="note">${esc(BOOKS[cur].name)}을(를) 마쳤습니다.</p><button class="btn pri wide" data-setcur="${next}">다음 핸드북(${esc(BOOKS[next].name)})으로 넘기기</button>`:''}
   </section>
   <section class="p"><h2>달란트 <span class="muted">· 모두 ${talentSum(st)}</span></h2>
     ${talentsOf(st).slice(0,10).map(x => `<div class="row"><div class="grow">${esc(x.why)}<div class="small muted">${md(x.date)}</div></div><b>+${x.n}</b></div>`).join('') || '<p class="muted small">아직 받은 달란트가 없습니다.</p>'}
-    <p class="muted small">말씀 암송과 주간 1·2등 팀(출석한 주)으로 자동 계산합니다.</p></section>
+    <p class="muted small ex">말씀 암송과 주간 1·2등 팀(출석한 주)으로 자동 계산합니다.</p></section>
   <section class="p"><h2>상</h2>
     ${pend.length?`<div class="lab">지급 대상</div>${pend.map(t => awardRow(t)).join('')}`:'<p class="muted small">지금 지급할 상이 없습니다.</p>'}
     ${given.length?`<div class="lab">받은 상</div>${given.map(a => `<div class="row"><div class="grow">${esc(a.label)}<div class="small muted">${md(a.date)}${a.itemId?' · '+esc(itemName(a.itemId))+' '+a.qty+'개':''}</div></div></div>`).join('')}`:''}
@@ -1397,7 +1398,7 @@ function giveDialog(key){
     <label class="fld"><span>지급일</span><input type="date" id="gD" value="${today()}"></label>
     <div class="err" id="gE"></div>
     <label class="small chk"><input type="checkbox" id="gOk"> ${isTC(st)?'코치님에게':'아이에게'} 직접 건넸습니다</label>
-    <p class="muted small" style="margin:4px 0 0">그날 결석했거나 자리에 없어 못 줬다면 닫고 [미지급]을 누르세요.</p>
+    <p class="muted small ex" style="margin:4px 0 0">그날 결석했거나 자리에 없어 못 줬다면 닫고 [미지급]을 누르세요.</p>
     <div class="btns"><button class="btn" data-close>닫기</button><button class="btn pri" id="gS" disabled>지급 완료</button></div>`);
   d.querySelector('#gOk').onchange = () => d.querySelector('#gS').disabled = !d.querySelector('#gOk').checked;
   d.querySelector('#gS').onclick = async () => {
@@ -1414,7 +1415,7 @@ function giveDialog(key){
 function oldHolders(){ const wk = thisWeek(); return activeStudents().flatMap(pendingOf).filter(t => (t.type === 'wing' || t.type === 'board') && t.date && weekOf(t.date) < wk); }
 function hadDlg(){
   const l = oldHolders();
-  const d = dlg(`<h2>전에 받은 날개·수상대</h2><p class="muted small">지난주까지 첫 보석·성취씰을 달성한 아이들입니다. 이미 받은 아이만 체크한 채로 저장하세요. 재고는 줄지 않습니다.</p>
+  const d = dlg(`<h2>전에 받은 날개·수상대</h2><p class="muted small ex">지난주까지 첫 보석·성취씰을 달성한 아이들입니다. 이미 받은 아이만 체크한 채로 저장하세요. 재고는 줄지 않습니다.</p>
     ${l.map((t,i) => `<label class="row" style="gap:8px;align-items:center"><input type="checkbox" data-hd="${i}" checked style="width:22px;height:22px"><span class="grow">${esc(stu(t.sid).name)} <span class="small muted">${esc(t.detail)} · ${md(t.date)}</span></span></label>`).join('')}
     <div class="err" id="hdE"></div><div class="btns"><button class="btn" data-close>닫기</button><button class="btn pri" id="hdS">받은 것으로 저장</button></div>`);
   d.querySelector('#hdS').onclick = async () => {
@@ -1434,14 +1435,14 @@ function heat(n, of){ const f = of ? n/of : 0; return f===0?'h0':f<.34?'h1':f<.6
 /* 주간 최종 점수표 (현황판의 암송핀 도전 아래): 전체 취합에서 고른 모임의 주 */
 function finalSection(date){
   return `<section class="p"><h2>주간 최종 점수표 <span class="muted">· ${(t => { t.setDate(t.getDate()-6); return mdw(iso(t)); })(new Date(date+"T00:00"))}~${mdw(date)}</span></h2>
-    <p class="muted small" style="margin:0">핸드북 = 출석·단복·워크북 지참·핸드북 암송. 암송핀 = 도전 성공(예정된 도전 포함, 재도전은 제외)·학생 카드의 암송 말씀. 게임 = 경기·다섯 세기·응원·특별 점수.</p>
+    <p class="muted small ex" style="margin:0">핸드북 = 출석·단복·워크북 지참·핸드북 암송. 암송핀 = 도전 성공(예정된 도전 포함, 재도전은 제외)·학생 카드의 암송 말씀. 게임 = 경기·다섯 세기·응원·특별 점수.</p>
     <h3>${VEST}SPARKS</h3>${finalTable(date,'SP')}<h3>${POLO}T&amp;T</h3>${finalTable(date,'TT')}
     <div style="display:flex;justify-content:center;gap:8px;margin-top:8px"><button class="cbtn give" id="shFinal" aria-label="최종 점수표 카톡으로 보내기" title="카톡으로 보내기"><svg class="talkIc" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M12 2.800C6.300 2.800 1.700 6.400 1.700 10.900c0 2.900 1.900 5.400 4.800 6.800l-1.100 4c-.1.4.3.7.6.5l4.700-3.200c.4 0 .9.1 1.300.1 5.700 0 10.300-3.600 10.300-8.200S17.700 2.800 12 2.800zM7.5 9.500a1.350 1.350 0 1 0 0 2.700 1.350 1.350 0 0 0 0-2.700zM12 9.500a1.350 1.350 0 1 0 0 2.700 1.350 1.350 0 0 0 0-2.700zM16.5 9.500a1.350 1.350 0 1 0 0 2.700 1.350 1.350 0 0 0 0-2.700z"/></svg></button><button class="cbtn give" id="cpFinal" aria-label="최종 점수표 복사" title="복사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></div></section>`;
 }
 function viewBoard(){
   if (!U.bCls) U.bCls = U.cls;
   return rsvpTotal(totalDate()) + finalSection(weekOf(totalDate())) + talentSection(weekOf(totalDate())) + `<section class="p"><h2 class="awh"><span>시상 물품 <span class="muted">· ${mdw(weekOf(U.awWeek || thisWeek()))} 주간</span></span><label class="cbtn give awd" title="주일 날짜 고르기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" id="awWeek" aria-label="주일 날짜 고르기" value="${U.awWeek || thisWeek()}" onclick="try{this.showPicker()}catch(_){}"></label></h2>
-    <p class="muted small" style="margin:0">그 주에 출석·암송·핸드북 칸이 채워져 달성한 보석·뺏지·핀입니다. 이미 지급한 것은 흐리게 보입니다.</p>
+    <p class="muted small ex" style="margin:0">그 주에 출석·암송·핸드북 칸이 채워져 달성한 보석·뺏지·핀입니다. 이미 지급한 것은 흐리게 보입니다.</p>
     ${weekPeople()}</section>
   ${awardTable('SP')}${awardTable('TT')}
   <section class="p"><h2>준비할 물품 <span class="muted">· ${md(U.awWeek || thisWeek())} 주간</span></h2>${needSummary()}
@@ -1536,7 +1537,7 @@ function needSummary(){
   return `<div class="needg">${groups.map(([t, l]) => { const ch = []; for (let k = 0; k < l.length; k += 4) ch.push(stgTable(l.slice(k, k+4), 4, line));
       return (t ? `<div class="stgh">${t} <span class="muted small">${l.reduce((a,x) => a + x.n, 0)}개</span></div>` : '') + ch.join(''); }).join('')}
     ${[...none].map(([nm, n]) => `<p class="small" style="margin:6px 0 0"><b>${esc(nm)} ${n}개</b> <span class="muted">(물품 연결 안 됨)</span></p>`).join('')}</div>
-    <p class="muted small" style="margin:6px 0 0">필요 = 이 주에 달성했지만 아직 지급하지 않은 수. 재고는 물품 탭의 재고와 같습니다. 지급하면 재고에서 빠집니다.</p>`;
+    <p class="muted small ex" style="margin:6px 0 0">필요 = 이 주에 달성했지만 아직 지급하지 않은 수. 재고는 물품 탭의 재고와 같습니다. 지급하면 재고에서 빠집니다.</p>`;
 }
 /* 재고에 보일 물품 = 등록된 물품 + 주문 화면에서 고를 수 있지만 아직 등록하지 않은 것 (재고 0, 누르면 등록) */
 function stockItems(){
@@ -1676,11 +1677,11 @@ function stockGrid(all, pinOf, mode){   // mode = 단추 이름 (stockTabOf)
   const cell = (i, size) => { const n = stockOf(i.id), ad = weekAdj(i), lf = (left.get(i.id)||0) + ad; return Object.assign(itemCell(i, pinOf[i.id], size), {n, o: Math.max(0, (out.get(i.id)||0) + ad), short: n < lf || n <= 0}); };
   const tap = c => isAdmin() ? ` data-stock="${c.i.id}" role="button" aria-label="${esc(c.i.name)} 고치기"` : '';
   const tbl = (cs, per, size, add) => stgTable(cs, per, [['이번 주', 'out', c => c.o], ['재고', 'stk-r', c => c.n, c => c.short ? 'short' : '']], size, tap, add);
-  if (mode === 'tee') return `<p class="muted small" style="margin:0 0 4px">이번 주 = ${semLabel(ordLast())} 티 주문에서 고른 누계입니다. 재고가 모자라면 빨갛게 표시됩니다.${isAdmin()?' 칸을 누르면 재고를 고칩니다.':''}</p>`
+  if (mode === 'tee') return `<p class="muted small ex" style="margin:0 0 4px">이번 주 = ${semLabel(ordLast())} 티 주문에서 고른 누계입니다. 재고가 모자라면 빨갛게 표시됩니다.${isAdmin()?' 칸을 누르면 재고를 고칩니다.':''}</p>`
     + groups.map(([title, its, per, size]) => { const cs = its.map(i => cell(i, size)), chunks = [];
       for (let k = 0; k < cs.length; k += per) chunks.push(tbl(cs.slice(k, k+per), per, size, ''));
       return `<div class="stgh">${title === COACH_TEE ? COACH : clubIc(title)}${esc(title)}</div>${chunks.join('')}`; }).join('');
-  return `<p class="muted small" style="margin:0 0 4px">${mode === 'wb' ? `이번 주 = ${semLabel(ordLast())} 워크북 주문에서 고른 누계입니다.` : `이번 주 = ${md(wk)} 주에 달성해 나가는 수량 (현황판에서 주를 바꿀 수 있습니다).`} 재고가 모자라면 빨갛게 표시됩니다.${isAdmin()?' 칸을 누르면 고치고, 빈 칸을 누르면 새로운 품목을 넣습니다.':''}</p>`
+  return `<p class="muted small ex" style="margin:0 0 4px">${mode === 'wb' ? `이번 주 = ${semLabel(ordLast())} 워크북 주문에서 고른 누계입니다.` : `이번 주 = ${md(wk)} 주에 달성해 나가는 수량 (현황판에서 주를 바꿀 수 있습니다).`} 재고가 모자라면 빨갛게 표시됩니다.${isAdmin()?' 칸을 누르면 고치고, 빈 칸을 누르면 새로운 품목을 넣습니다.':''}</p>`
     + groups.map(([title, its, per, size]) => { const cs = its.map(i => cell(i, size)), chunks = [];
       for (let k = 0; k < cs.length; k += per) chunks.push(tbl(cs.slice(k, k+per), per, size, isAdmin() && !size && !title.startsWith('나누기 전') ? title : ''));
       return `<div class="stgh">${clubIc(title)}${esc(title)}</div>${chunks.join('')}`; }).join('');
@@ -1706,7 +1707,7 @@ function gemTables(club){
         return `<div class="hline">${holdPic(b)}<b>${club==='SP'?'날개':'수상대'}</b><span class="${st < n ? 'short' : ''}">필요 ${n}<span class="stk">/${st}</span></span>${l.map(t => `<button class="awc ${given.has(t.key)?'gv':''}" data-aw="${t.sid}|${ty}">${esc(stu(t.sid).name)}</button>`).join('')}</div>`; })()}`;
   }).join('');
   return `<section class="p"><h2>${clubIc(club)}${CLUBS[club]} <span class="muted">· ${club==='SP'?'보석':'성취씰'} (핸드북별)</span></h2>${out || `<p class="muted small">이 주에 달성한 ${club==='SP'?'보석이':'성취씰이'} 없습니다.</p>`}
-    <p class="muted small" style="margin:6px 0 0">${club==='SP'?'보석은 세 핸드북 모두 같은 빨강·초록입니다.':'성취씰은 핸드북마다 색이 다릅니다.'} 그림을 누르면 무엇인지 보입니다. ${club==='SP'?'날개':'수상대'}는 그 책의 첫 ${club==='SP'?'보석':'성취씰'}과 함께 한 번만 줍니다.</p></section>`;
+    <p class="muted small ex" style="margin:6px 0 0">${club==='SP'?'보석은 세 핸드북 모두 같은 빨강·초록입니다.':'성취씰은 핸드북마다 색이 다릅니다.'} 그림을 누르면 무엇인지 보입니다. ${club==='SP'?'날개':'수상대'}는 그 책의 첫 ${club==='SP'?'보석':'성취씰'}과 함께 한 번만 줍니다.</p></section>`;
 }
 const AW_CLR = {entry:'#5b6778', rank:'#2457a8', review:'#8a63c9', workbook:'#e08a1e', silver:'#8f9aa8', gold:'#c99400', seal:'#128a6b', complete:'#16202e'};
 const GEM_CLR = {gem_red:['#e8434a','#a51f26'], gem_green:['#35b463','#1c7a3f'], gem_tt:['#e5352b','#a81d16']};
@@ -1730,7 +1731,7 @@ function awardTable(club){
   return gemTables(club) + `<section class="p"><h2>${clubIc(club)}${CLUBS[club]} <span class="muted">· 뺏지·메달·암송핀</span></h2>
     ${body ? `<div class="scroll"><table class="tbl awt"><tr class="fhd"><th>이름</th>${cols.map(([c,n]) => `<th class="${c==='pin'?'pinh':''}">${n}</th>`).join('')}</tr>${body}
       <tr class="awtot"><td>필요<span class="stk">/재고</span></td>${cols.map(([c]) => ['pin','rank','complete','seal'].includes(c) ? `<td>${tot[c]}</td>` : needCell(c, tot[c])).join('')}</tr></table></div>
-      <p class="muted small" style="margin:6px 0 0">숫자 = 받을 개수. 칸을 누르면 무엇인지 보입니다. 이름을 누르면 학생 카드로 갑니다.</p>` : '<p class="muted small">이 주에 달성한 뺏지·메달·핀이 없습니다.</p>'}</section>`;
+      <p class="muted small ex" style="margin:6px 0 0">숫자 = 받을 개수. 칸을 누르면 무엇인지 보입니다. 이름을 누르면 학생 카드로 갑니다.</p>` : '<p class="muted small">이 주에 달성한 뺏지·메달·핀이 없습니다.</p>'}</section>`;
 }
 /* 현황판: 이 주에 물품을 받을 사람을 한 표로. 아직 지급하지 않은 것만, 사람마다 한 줄에 물품 그림·이름·개수 */
 const WP_TYPES = ['entry','rank','gem_red','gem_green','gem_tt','wing','board','silver','gold','seal','complete','review','workbook','pin'];
@@ -1753,7 +1754,7 @@ function weekPeople(){
   return head + `<table class="tbl wpt"><colgroup><col style="width:27%"><col><col style="width:13%"></colgroup><thead><tr class="fhd"><th>이름</th><th>받을 물품</th><th>개수</th></tr></thead><tbody>
     ${clubs.map(([c, l]) => `<tr class="wpg wpg-${c}"><td colspan="3">${clubIc(c)}<b>${CLUBS[c]}</b> ${l.length}명</td></tr>` + l.map(([s, t]) => `<tr><td class="wpn"><a class="nmk" href="#student/${s.id}">${clsDot(s)}${esc(s.name)}</a></td><td class="wpl">${t.map(line).join('')}</td><td class="wps">${sum(t)}</td></tr>`).join('')).join('')}
     <tr class="tot"><th colspan="2">합계 ${all.length}명</th><th>${sum(all.flatMap(x => x[1]))}</th></tr></tbody></table>
-    <p class="muted small" style="margin:6px 0 0">아직 지급하지 않은 물품만 나옵니다. 이름을 누르면 학생 카드로 갑니다.</p>
+    <p class="muted small ex" style="margin:6px 0 0">아직 지급하지 않은 물품만 나옵니다. 이름을 누르면 학생 카드로 갑니다.</p>
     <h3 style="margin:18px 0 6px">시상물품 준비 <span class="muted small">${goods.length}가지</span></h3>
     <table class="tbl wpt wpq"><colgroup><col><col style="width:20%"><col style="width:20%"></colgroup><thead><tr class="fhd"><th>물품</th><th>받을 사람</th><th>수량</th></tr></thead><tbody>
     ${goods.map(o => `<tr><td class="wpl"><div class="wpi">${pic(o)}<span class="wpt1">${esc(o.nm)}</span></div></td><td>${o.n}명</td><td class="wps">${o.q}</td></tr>`).join('')}
@@ -1773,7 +1774,7 @@ function coachAttStats(){
   const months = rng(1,12).filter(mm => all.some(t => [...S.att.keys()].some(k => k.startsWith(t.id+'|'+y+'-'+String(mm).padStart(2,'0')))));
   const cnt = (t, mm) => { let n = 0; S.att.forEach((v,k) => { if (v === '○' && k.startsWith(t.id+'|'+y+'-'+String(mm).padStart(2,'0'))) n++; }); return n; };
   const aw = all.map(t => [t, coachAwards(t, y)]).filter(([,a]) => a.length);
-  return `  <section class="p"><h2>${COACH}${y}년 코치 시상 대상</h2><p class="muted small" style="margin:0 0 6px">출석상 기준과 근속 년차는 출석 탭 오른쪽 위 [수정]에서 정합니다. 년차는 코치 시작일로 계산합니다.</p>
+  return `  <section class="p"><h2>${COACH}${y}년 코치 시상 대상</h2><p class="muted small ex" style="margin:0 0 6px">출석상 기준과 근속 년차는 출석 탭 오른쪽 위 [수정]에서 정합니다. 년차는 코치 시작일로 계산합니다.</p>
     ${aw.map(([t,a]) => `<div class="row"><div class="grow"><b>${esc(t.name)}</b> <span class="small muted">${t.cls?t.cls+'반':''}</span></div><span class="small"><b>${a.join(' · ')}</b></span></div>`).join('') || '<p class="muted small">아직 대상이 없습니다.</p>'}</section>
   ${all.length && months.length ? `<section class="p"><h2>${COACH}${y}년 코치 월별 출석 (○ 횟수)</h2><div class="scroll"><table class="tbl"><thead><tr><th>이름</th><th>반</th>${months.map(mm => `<th>${mm}월</th>`).join('')}</tr></thead><tbody>
     ${[...all].sort((a,b) => CLASSES.indexOf(a.cls) - CLASSES.indexOf(b.cls) || byName(a,b)).map(t => `<tr><td class="nm">${esc(t.name)}</td><td>${t.cls ? `<i class="cdot2" style="width:11px;height:11px;margin:0;background:${CLS_DOT[t.cls]||'#c3c9d3'}" role="img" aria-label="${esc(t.cls)}반" title="${esc(t.cls)}반"></i>` : '-'}</td>${months.map(mm => `<td>${cnt(t,mm)||''}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>` : ''}`;
@@ -1820,6 +1821,7 @@ function recFull(s){
 /* 기록 인쇄: A4 한 장씩 나눠 담음. 표는 쪽 사이에서 잘리지 않고, 긴 명단은 두 줄로 나눠 다음 장으로 이어짐
    units: {h} 큰 제목 / {pair:[왼쪽,오른쪽]} 나란히 놓는 표 / {head, rows, cls} 긴 명단 */
 function recUnits(root){
+  root.querySelectorAll('.exB').forEach(x => x.remove());   // 인쇄에는 ⓘ를 넣지 않음
   return [...root.querySelectorAll('.recSec,.recY')].flatMap(sec => {
     const h2 = sec.querySelector('h2').innerHTML, blocks = [], lists = [];
     sec.querySelectorAll('table').forEach(t => { const hd = t.previousElementSibling && t.previousElementSibling.matches('.semh') ? t.previousElementSibling : t.parentElement.previousElementSibling && t.parentElement.matches('.scroll') ? t.parentElement.previousElementSibling : null;
@@ -1912,11 +1914,11 @@ function recYear(){
   const rc = [...S.recite].map(([k,v]) => { const [d,sid] = k.split('|'); return {d, s:byId.get(sid), v}; }).filter(r => r.s && P.inPer(r.d)).sort((a,b) => b.d.localeCompare(a.d) || byName(a.s,b.s));
   const people2 = new Set(rc.map(r => r.s.id)).size; recYear.rc = rc;
   const chips = [['Y','올해 전체'],['1','1학기'],['2','2학기']].map(([k,n]) => `<button class="chip${(U.recPer||'Y')===k?' on':''}" type="button" data-recper="${k}" aria-pressed="${(U.recPer||'Y')===k}">${n}</button>`).join('');
-  return `<section class="p"><h2 class="recTop"><span>기록 <span class="muted">· ${P.label}</span></span><button type="button" class="cbtn give${U.recInf ? ' on' : ''}" id="recInf" aria-expanded="${!!U.recInf}" aria-label="기록 설명 ${U.recInf ? '가리기' : '보기'}" title="기록 설명 ${U.recInf ? '가리기' : '보기'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.010"/></svg></button><button type="button" class="cbtn give" id="recYPr" aria-label="기록 출력" title="기록 출력"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></button></h2>
-    ${U.recInf ? `<p class="muted small" style="margin:0 0 6px">연말 시상에 쓰는 누계입니다. 기간을 고르면 그 기간 기록만 셉니다. (1학기 2~7월, 2학기 8월~다음 해 1월)<br>지금 세는 기록: <b>${P.span}</b></p>` : ''}
+  return `<section class="p"><h2 class="recTop"><span>기록 <span class="muted">· ${P.label}</span></span><button type="button" class="cbtn give" id="recYPr" aria-label="기록 출력" title="기록 출력"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></button></h2>
+    <p class="muted small ex" style="margin:0 0 6px">연말 시상에 쓰는 누계입니다. 기간을 고르면 그 기간 기록만 셉니다. (1학기 2~7월, 2학기 8월~다음 해 1월)<br>지금 세는 기록: <b>${P.span}</b></p>
     <div class="chips" style="justify-content:center">${chips}</div></section>
-  <section class="p recY"><h2>개인별 출석 · 달란트</h2><p class="muted small" style="margin:0 0 6px">반마다 출석이 많은 순서입니다. 이름을 누르면 카드가 열립니다. 코치는 달란트가 없어 출석만 셉니다.</p>${ind || '<p class="muted small">학생이 없습니다.</p>'}${coachInd}</section>
-  <section class="p recY"><h2>반별 점수 <span class="muted">· ${mdw(wk)} 주</span></h2><p class="muted small" style="margin:0 0 6px">고른 날짜가 든 주(월~일)의 점수만 나옵니다. 경기 = 현황판 게임 점수, 워크북 = 출석·단복·지참·핸드북·말씀 점수입니다. 아래 주간 기록도 같은 주로 바뀝니다.</p>
+  <section class="p recY"><h2>개인별 출석 · 달란트</h2><p class="muted small ex" style="margin:0 0 6px">반마다 출석이 많은 순서입니다. 이름을 누르면 카드가 열립니다. 코치는 달란트가 없어 출석만 셉니다.</p>${ind || '<p class="muted small">학생이 없습니다.</p>'}${coachInd}</section>
+  <section class="p recY"><h2>반별 점수 <span class="muted">· ${mdw(wk)} 주</span></h2><p class="muted small ex" style="margin:0 0 6px">고른 날짜가 든 주(월~일)의 점수만 나옵니다. 경기 = 현황판 게임 점수, 워크북 = 출석·단복·지참·핸드북·말씀 점수입니다. 아래 주간 기록도 같은 주로 바뀝니다.</p>
     <label class="fld" style="margin-top:0"><span>모임 날짜</span><input type="date" id="recDate2" value="${rd}"></label>${cls}</section>
   <section class="p recY"><h2>암송핀 도전자 <span class="muted">${rc.length}건 · ${people2}명</span></h2>${rc.map(r => `<div class="row"><div class="grow"><b>${dot(r.s)}${esc(r.s.name)}</b> <span class="small muted">${clsLabel(clsKey(r.s))}</span><div class="small">${esc(r.v)}</div></div><span class="small muted">${md(r.d)}</span></div>`).join('') || '<p class="muted small">이 기간 도전자가 없습니다.</p>'}</section>`;
 }
@@ -1925,11 +1927,11 @@ function viewRecords(){
   const date = U.recDate || thisWeek(), w = weekOf(date), sv = S.settings[REC_KEY(w)];
   const saved = Object.keys(S.settings).filter(k => k.startsWith('weekRec:')).map(k => k.slice(8)).sort().reverse();
   return recYear() + `<section class="p"><h2>주간 기록</h2>
-    <p class="muted small" style="margin:0 0 6px">출석·단복·워크북 지참·핸드북 암송·말씀 암송·주간 점수를 반별로 모은 표입니다. 고른 날짜가 들어 있는 주(월~일)로 셉니다.</p>
+    <p class="muted small ex" style="margin:0 0 6px">출석·단복·워크북 지참·핸드북 암송·말씀 암송·주간 점수를 반별로 모은 표입니다. 고른 날짜가 들어 있는 주(월~일)로 셉니다.</p>
     <label class="fld" style="margin-top:0"><span>모임 날짜</span><input type="date" id="recDate" value="${date}"></label></section>
   <section class="p"><h2>${mdw(w)} 주 <span class="muted">${sv ? '· '+recStamp(sv.savedAt)+' 자동 저장됨' : recSigs().has(w) ? '· 곧 자동 저장됩니다' : '· 기록 없음'}</span></h2>
     ${recTable(recSnap(w))}
-    <p class="muted small" style="margin:6px 0 0;text-align:center">${isAdmin() ? '출석·점수·암송이 바뀌면 자동으로 저장됩니다.' : '바뀐 내용은 관리자가 앱을 열 때 자동으로 저장됩니다.'}</p></section>
+    <p class="muted small ex" style="margin:6px 0 0;text-align:center">${isAdmin() ? '출석·점수·암송이 바뀌면 자동으로 저장됩니다.' : '바뀐 내용은 관리자가 앱을 열 때 자동으로 저장됩니다.'}</p></section>
   <section class="p"><h2>저장된 기록 <span class="muted">${saved.length}주</span></h2>
     ${saved.map(k => { const s = S.settings[REC_KEY(k)] || {}; const tot = (s.rows||[]).reduce((n,r) => n + (+r.att||0), 0);
       return `<button class="row recRow" type="button" data-recview="${k}" style="width:100%;background:none;border:0;border-bottom:1px solid #e8ebf0;text-align:left;color:inherit"><div class="grow"><b>${mdw(k)} 주</b><div class="small muted">어린이 출석 ${tot}명 · 코치 ${(s.coach||{}).att||0}명 · ${recStamp(s.savedAt)} 저장</div></div><span aria-hidden="true">›</span></button>`; }).join('') || '<p class="muted small">아직 저장한 주가 없습니다.</p>'}</section>`;
@@ -1988,7 +1990,7 @@ function viewItems(tab){
   const pinOf = Object.fromEntries(Object.entries(S.settings.pinItems||{}).map(([c, id]) => [id, c.slice(1)]));
   return edTop('items') + stockTabs('items') + `<section class="p"><h2>실물 전달 확인</h2><p class="small" style="margin:0 0 6px">앱에 지급 기록은 했지만 아이가 받았는지 아직 확인하지 않은 핀 <b style="color:${hw?'var(--red)':'var(--green)'}">${hw}개</b></p>
     <div class="btns"><a class="btn pri" href="#hand" style="text-decoration:none;display:flex;align-items:center;justify-content:center">전달 확인하러 가기</a></div></section>
-  <section class="p"><h2>물품 재고 <span class="muted">· 공통</span></h2><p class="muted small" style="margin:0 0 6px">클럽별 물품, 암송핀, 교사·기타, 단복, 워크북 재고는 위의 각 단추에 있습니다.</p>
+  <section class="p"><h2>물품 재고 <span class="muted">· 공통</span></h2><p class="muted small ex" style="margin:0 0 6px">클럽별 물품, 암송핀, 교사·기타, 단복, 워크북 재고는 위의 각 단추에 있습니다.</p>
     ${stockGrid(stockItems(), pinOf, 'common')}
     ${items.length?'':'<div class="empty">등록된 물품이 없습니다.</div>'}
     ${isAdmin()?`<div style="display:flex;justify-content:center;gap:8px;margin-top:12px"><button class="cbtn give on" id="seed" aria-label="기본 물품 고르기" title="기본 물품 고르기" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg></button><button class="cbtn give" id="addItem" aria-label="물품 직접 추가" title="물품 직접 추가" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button></div>`:''}
@@ -2005,7 +2007,7 @@ function itemForm(pre){
     <label class="fld"><span>이름</span><input id="iN" maxlength="30" placeholder="빨강 보석" value="${esc(pre ? pre.name : '')}" ${pre?'readonly':''}></label>
     <label class="fld"><span>분류</span><select id="iC" ${pre?'disabled':''}>${ITEM_CATS.map(c => `<option ${pre&&pre.cat===c?'selected':''}>${c}</option>`).join('')}</select></label>
     <label class="fld"><span>지금 재고</span><input type="number" id="iQ" value="0" inputmode="numeric"></label>
-    <p class="muted small">단복 티셔츠는 클럽과 사이즈를 함께 적으세요. (예: 스팍스 단복 티셔츠 M, 티엔티 단복 티셔츠 XL)</p><div class="err" id="iE"></div>
+    <p class="muted small ex">단복 티셔츠는 클럽과 사이즈를 함께 적으세요. (예: 스팍스 단복 티셔츠 M, 티엔티 단복 티셔츠 XL)</p><div class="err" id="iE"></div>
     <div class="btns"><button class="btn" data-close>닫기</button><button class="btn pri" id="iS">추가</button></div>`);
   d.querySelector('#iS').onclick = async () => {
     const it = {name:d.querySelector('#iN').value.trim(), cat:d.querySelector('#iC').value, active:'1'}, q = +d.querySelector('#iQ').value||0;
@@ -2114,7 +2116,7 @@ const BASE_ITEMS = [...allKinds().map(([n,c]) => [n,c,'',0]),['Silver 메달','�
   ...['SP','TT'].flatMap(c => UNI_SIZES[c].map(z => [UNI_NAME[c]+' '+z,'의류','',5]))];
 function seedItems(){
   const have = new Set(S.items.filter(i => i.active !== '0').map(i => i.name));
-  const d = dlg(`<h2>기본 물품 고르기</h2><p class="muted small">추가할 물품에 체크하고 처음 재고를 넣으세요. 상과 자동으로 연결됩니다.</p>
+  const d = dlg(`<h2>기본 물품 고르기</h2><p class="muted small ex">추가할 물품에 체크하고 처음 재고를 넣으세요. 상과 자동으로 연결됩니다.</p>
     ${BASE_ITEMS.map(([n,c,t,q],i) => `<div class="row"><label class="grow" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-bi="${i}" ${have.has(n)?'disabled':'checked'} style="width:22px;height:22px">${esc(n)} <span class="tag">${c}</span>${have.has(n)?'<span class="small muted">이미 있음</span>':''}</label><input type="number" data-bq="${i}" value="${q}" style="width:70px;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:4px" aria-label="${esc(n)} 수량"></div>`).join('')}
     <div class="lab">목록에 없는 물품 (직접 입력)</div>
     ${[0,1,2].map(i => `<div class="row" style="gap:6px"><input data-cn="${i}" placeholder="물품 이름" style="flex:1;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:4px 8px"><select data-cc="${i}" style="min-height:40px">${ITEM_CATS.map(c => `<option>${c}</option>`).join('')}</select><input type="number" data-cq="${i}" value="0" style="width:64px;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:4px" aria-label="수량"></div>`).join('')}
@@ -2145,6 +2147,24 @@ const kakaoText = t => String(t).replace(/\p{Extended_Pictographic}(?:\uFE0F|\u2
 /* 글 중간에 이모티콘 넣기: 글 쓰는 칸마다 단추를 달고, 고른 그림을 커서 자리에 넣음. 목록은 카톡에서 컬러로 나오는 것만 */
 const EP_LIST = KKO_OUT.map(([k, l]) => [k, [...l][0] + ('☀❤✌☺☔☕❄☁🕯⚽⚾⭐'.includes([...l][0]) ? '\uFE0F' : '')]);
 const EP_FOR = 'textarea[data-ne],input[data-ne][type=text],#mA,#mI,#mO,#mP,#mT,input[data-nf],input[data-tf]:not([data-tf=title]),textarea[data-du],textarea[data-nf],textarea[data-tf],textarea[data-pf],input[data-tf=title],input[data-pf=title]';
+/* 설명 글(class ex)은 숨기고, 그 칸 제목 옆의 ⓘ를 누를 때만 보임. 화면·창이 새로 그려질 때마다 저절로 붙음. 다른 화면으로 가면 다시 숨김 */
+const exOn = new Set();
+function exAdd(){
+  document.querySelectorAll('p.ex:not([data-ex]):not([hidden])').forEach(p => {
+    const k = p.dataset.ex = p.textContent.slice(0, 24), box = p.closest('section,.dlg') || p.parentElement, pre = p.previousElementSibling;
+    const before = x => x.compareDocumentPosition(p) & 4, hs = [...box.querySelectorAll('h2,h3')].filter(before);
+    let h = pre && pre.matches('h2,h3') ? pre : hs.filter(x => x.tagName === 'H2').pop() || hs.filter(x => !x.matches('.semh')).pop();
+    if (h && h.closest('[hidden]')) h = null;
+    if (h && h.matches('.recTop')) h = h.firstElementChild;
+    let b = h && h.querySelector('.exB');
+    if (!b){ b = document.createElement('button'); b.type = 'button'; b.className = 'exB'; b.exs = [];
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.010"/></svg>';
+      if (h) h.append(b); else { const w = document.createElement('div'); w.className = 'exW'; w.append(b); p.before(w); }
+      b.onclick = e => { e.preventDefault(); e.stopPropagation(); const on = !b.exs.some(x => exOn.has(x.dataset.ex)); b.exs.forEach(x => on ? exOn.add(x.dataset.ex) : exOn.delete(x.dataset.ex)); exShow(b); }; }
+    b.exs.push(p); exShow(b); });
+}
+function exShow(b){ const on = b.exs.some(x => exOn.has(x.dataset.ex)); b.exs.forEach(x => x.classList.toggle('exo', on)); b.classList.toggle('on', on); b.setAttribute('aria-expanded', on); b.setAttribute('aria-label', '설명 '+(on ? '가리기' : '보기')); b.title = b.getAttribute('aria-label'); }
+new MutationObserver(exAdd).observe(document.documentElement, {childList:true, subtree:true});
 function epAdd(root){ root.querySelectorAll(EP_FOR).forEach(t => { if (t.epOn) return; t.epOn = true;
   t.insertAdjacentHTML('beforebegin', '<button type="button" class="epBtn" aria-expanded="false" aria-label="이모티콘 넣기" title="이모티콘 넣기">😊<b>＋</b></button>'); }); }
 document.addEventListener('focusin', e => { if (e.target.epOn){ e.target.epSeen = true; epLast = e.target; } });
@@ -2241,7 +2261,7 @@ function emoEdit(k){
   const now = make(); emoRaw = true; let raw; try { raw = make(); } finally { emoRaw = false; }
   if (!now) return toast('완납한 사람이 있어야 보낼 글이 나옵니다');
   const bare = t => t.replace(EMO_G, '').replace(/[ \uFE0F]/g, ''), urls = t => (t.match(/https?:\/\/\S+/g) || []).join(' ');
-  dlg(`<h3>이모티콘 넣기</h3><p class="muted small" style="margin:0 0 6px">글에서 넣을 자리를 누르고 이모티콘을 고르세요.</p>
+  dlg(`<h3>이모티콘 넣기</h3><p class="muted small ex" style="margin:0 0 6px">글에서 넣을 자리를 누르고 이모티콘을 고르세요.</p>
     <div class="epPal emoTxPal" role="group" aria-label="이모티콘 고르기">${EP_LIST.map(([n, x]) => `<button type="button" data-ep="${x}" aria-label="${n}" title="${n}">${x}</button>`).join('')}</div>
     <textarea id="emoTx" inputmode="none" autocomplete="off" spellcheck="false" aria-label="보낼 글"></textarea>
     <div class="btns"><button class="btn" type="button" id="emoDel" title="커서 앞 이모티콘 지우기">지우기</button><button class="btn" type="button" data-close>닫기</button><button class="btn pri" type="button" id="emoOk">저장</button></div>`, d => {
@@ -2417,7 +2437,7 @@ function viewMeet(){
   return `<section class="p"><div class="ntHd"><h2>주모임 공지</h2>${ntFoldBtn('다른 날짜')}${add}</div>
     ${ntFold(`<div class="chips">${ms.slice(-8).map(x => chip(md(x.date)+' '+x.no, x.id===U.mid, `data-mid="${x.id}"`,'sm')).join('')}</div>`)}
     <pre class="ntext">${esc(noticeText(m))}</pre>${ntIcons()}
-    <p class="muted small">글 끝의 주소는 비밀번호 없이 열립니다. 그 화면에는 공지와 참석 인원 수만 나오고 아이 이름은 나오지 않습니다.</p></section>
+    <p class="muted small ex">글 끝의 주소는 비밀번호 없이 열립니다. 그 화면에는 공지와 참석 인원 수만 나오고 아이 이름은 나오지 않습니다.</p></section>
   <section class="p"><h2>참석 회신</h2><p class="small" style="margin:0 0 6px">전체 참석 ${all['참석']} · 불참 ${all['불참']} · 미회신 ${all.none}</p>
     <div class="btns"><a class="btn pri" href="#olympic/entry" style="text-decoration:none;display:flex;align-items:center;justify-content:center">올림픽 출전 신청 열기</a></div></section>`;
 }
@@ -2483,7 +2503,7 @@ function reciteForm(){
     <label class="fld"><span>이름</span><select id="cS">${list.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label>
     <div style="display:flex;align-items:center;margin:10px 0 6px"><span class="lab" style="margin:0;flex:1">암송 구절</span><div class="ltog" role="group" aria-label="암송 언어">${[['K','한글'],['E','EN']].map(([l,n]) => `<button class="${l==='K'?'on':''}" data-rl="${l}" aria-pressed="${l==='K'}">${n}</button>`).join('')}</div></div>
     <div class="vpick" id="cV" style="max-height:42vh">${['K','E'].map(L => memList(L).map((t,i) => `<button data-rv="${esc(t)}" data-lang="${L}" ${L==='E'?'hidden':''}><b>${i+1}</b><span>${esc(t)}</span></button>`).join('')).join('')}</div>
-    <p class="muted small">도전할 구절을 고르세요. 통과하면 학생 카드의 [암송 말씀]에서 칸을 누릅니다.</p><div class="err" id="cE"></div>
+    <p class="muted small ex">도전할 구절을 고르세요. 통과하면 학생 카드의 [암송 말씀]에서 칸을 누릅니다.</p><div class="err" id="cE"></div>
     <div class="btns"><button class="btn" data-close>닫기</button><button class="btn pri" id="cA">추가</button></div>`);
   let verse = '';
   d.querySelectorAll('[data-rl]').forEach(b => b.onclick = () => { d.querySelectorAll('[data-rl]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); d.querySelectorAll('[data-rv]').forEach(x => x.hidden = x.dataset.lang !== b.dataset.rl); });
@@ -2699,7 +2719,7 @@ function talentTable(w, club){
   return `<table class="tbl tlt"><colgroup><col style="width:30%"><col style="width:15%"><col style="width:21%"><col style="width:17%"><col></colgroup><tr class="fhd"><th>이름</th><th>등수</th><th>반 달란트</th><th>암송핀</th><th>합계</th></tr>${body}<tr class="tot"><td>합계 ${tl.length}명</td><td></td><td>${num(sum('a'))}</td><td>${num(sum('p'))}</td><td>${num(sum('n'))}</td></tr></table>`;
 }
 const talentSection = w => { const cfg = gameCfg(); return `<section class="p"><h2>달란트 지급 <span class="muted">· ${mdw(w)} 주간</span></h2>
-    <p class="muted small" style="margin:0">1등 반 출석 어린이 ${cfg.talFirst}, 2등 반 ${cfg.talSecond}, 암송핀 1편 ${cfg.talMem}달란트. 아래 숫자는 받을 달란트 개수입니다.</p>
+    <p class="muted small ex" style="margin:0">1등 반 출석 어린이 ${cfg.talFirst}, 2등 반 ${cfg.talSecond}, 암송핀 1편 ${cfg.talMem}달란트. 아래 숫자는 받을 달란트 개수입니다.</p>
     <h3>${VEST}SPARKS</h3>${talentTable(w,'SP')}<h3>${POLO}T&amp;T</h3>${talentTable(w,'TT')}</section>`; };
 function ranked(obj){ return CLASSES.map(t => [t, obj[t]]).sort((a,b) => b[1]-a[1]); }
 function gameText(date, club){
@@ -2728,7 +2748,7 @@ function gameDetail(gi){
       <tr><th>${n}경기 합계</th>${CLASSES.map(t => `<th>${gamePts(date,club,t,only).toLocaleString()}</th>`).join('')}</tr></table></div></section>`; }).join('');
   return `<section class="p"><a href="#game" class="small" style="color:var(--sub)">‹ 경기 점수표</a>
     <h2 style="margin-top:4px">${clubIc(club)}${esc(label)} <span class="muted">· ${CLUBS[club]} · ${mdw(date)}</span></h2>
-    <p class="muted small" style="margin:0">경기를 할 때마다 [경기 추가]를 누르고 결과를 넣습니다. 응원·다섯 세기·특별 점수도 경기마다 줄 수 있고, 경기 점수표의 '응원 전체' 등에 함께 더해집니다.</p>
+    <p class="muted small ex" style="margin:0">경기를 할 때마다 [경기 추가]를 누르고 결과를 넣습니다. 응원·다섯 세기·특별 점수도 경기마다 줄 수 있고, 경기 점수표의 '응원 전체' 등에 함께 더해집니다.</p>
     <div class="scroll" style="margin-top:8px"><table class="tbl eq"><tr class="fhd tmh"><th style="width:30%">이 종목 합계 <span class="small">(응원 등 포함)</span></th>${CLASSES.map(t => `<th><span class="tag tg-${t}">${t}</span></th>`).join('')}</tr><tr><td class="nm">${rn}경기</td>${CLASSES.map(t => `<td><b>${gamePts(date,club,t,ofGame(base)).toLocaleString()}</b></td>`).join('')}</tr></table></div></section>
   ${rounds}
   <section class="p"><div class="btns"><button class="btn pri" id="addRound">+ 경기 추가 (${rn+1}경기)</button></div></section>`;
@@ -2783,11 +2803,11 @@ function viewGame(arg){
   <section class="p"><h2>경기 점수표</h2>
     <label class="fld" style="margin-top:0"><span>주일 날짜</span><input type="date" id="gDate" value="${date}"></label>
     <div class="chips">${['SP','TT'].map(c => chip(CLUBS[c], c===club, `data-gclub="${c}"`)).join('')}</div>
-    <p class="muted small" style="margin:0">단체전: ${pp(cfg.team)}점. 개인전: ${pp(cfg.indiv)}점을 이긴 아이가 나올 때마다 더합니다. 다섯 세기는 잘 듣는 팀에 ${cfg.five.join(' 또는 ')}점을 더합니다. 응원·특별 점수는 숫자로 넣습니다. 출석·단복·워크북 지참·핸드북 암송·암송핀은 그 주의 기록으로 자동 계산됩니다. 암송핀은 현황판의 암송핀 도전에서 성공이면 들어가고 재도전이면 빠집니다.</p></section>
+    <p class="muted small ex" style="margin:0">단체전: ${pp(cfg.team)}점. 개인전: ${pp(cfg.indiv)}점을 이긴 아이가 나올 때마다 더합니다. 다섯 세기는 잘 듣는 팀에 ${cfg.five.join(' 또는 ')}점을 더합니다. 응원·특별 점수는 숫자로 넣습니다. 출석·단복·워크북 지참·핸드북 암송·암송핀은 그 주의 기록으로 자동 계산됩니다. 암송핀은 현황판의 암송핀 도전에서 성공이면 들어가고 재도전이면 빠집니다.</p></section>
   <section class="p"><h2>${clubIc(club)}${mdw(date)} · ${CLUBS[club]}</h2><div class="scroll"><table class="tbl eq gdt">${th}${body}${sub('게임 소계', t => gamePts(date,club,t))}${sec('핸드북 점수')}${auto}${sub('핸드북 소계', t => bookPts(date,club,t) - pinPts(date,club,t))}${sec('암송핀 점수')}${pinTr}${tot}</table></div>
     <div style="display:flex;justify-content:center;gap:8px;margin-top:8px"><button class="cbtn give" id="shGame" aria-label="결과 카톡으로 보내기" title="카톡으로 보내기"><svg class="talkIc" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M12 2.800C6.300 2.800 1.700 6.400 1.700 10.900c0 2.900 1.900 5.400 4.800 6.800l-1.100 4c-.1.4.3.7.6.5l4.700-3.200c.4 0 .9.1 1.300.1 5.700 0 10.300-3.600 10.300-8.200S17.700 2.800 12 2.800zM7.5 9.500a1.350 1.350 0 1 0 0 2.700 1.350 1.350 0 0 0 0-2.700zM12 9.500a1.350 1.350 0 1 0 0 2.700 1.350 1.350 0 0 0 0-2.700zM16.5 9.500a1.350 1.350 0 1 0 0 2.700 1.350 1.350 0 0 0 0-2.700z"/></svg></button><button class="cbtn give" id="cpGame" aria-label="결과 복사" title="복사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></div></section>
   <section class="p"><h2>${clubIc(club)}이번 주 달란트 · ${CLUBS[club]}</h2>
-    <p class="muted small" style="margin:0 0 4px">1등 반 출석 어린이 ${cfg.talFirst}, 2등 반 ${cfg.talSecond}, 암송핀 1편 ${cfg.talMem}달란트</p>
+    <p class="muted small ex" style="margin:0 0 4px">1등 반 출석 어린이 ${cfg.talFirst}, 2등 반 ${cfg.talSecond}, 암송핀 1편 ${cfg.talMem}달란트</p>
     ${(() => { const tl = weekTalents(date, club); return tl.length ? tl.map(x => `<div class="row tlr"><div class="grow"><b>${esc(x.s.name)}</b> <span class="tag tg-${x.s.cls}">${x.s.cls}</span><div class="tlw">${esc(x.why.join(', '))}</div></div><b>${x.n}</b></div>`).join('') + `<p class="small muted">모두 ${tl.reduce((n,x) => n + x.n, 0)}달란트</p>` : '<p class="muted small">이번 주 받을 어린이가 없습니다.</p>'; })()}</section>
   ${weekSection(club, date)}`;
 }
@@ -2811,7 +2831,7 @@ function scoreTap(row, team, type){
     const list = rankList(cur);
     const d = dlg(`<h2>${esc(label)} · ${team}팀 <span class="tag">개인전</span></h2>
       <p class="muted" style="margin:0">지금: ${list.length ? rankLabel(cur)+' = '+pts(cur,'indiv')+'점' : '없음'}</p>
-      <p class="small muted">이 팀에서 등수에 든 아이가 나올 때마다 누르세요. 점수가 더해집니다.</p>
+      <p class="small muted ex">이 팀에서 등수에 든 아이가 나올 때마다 누르세요. 점수가 더해집니다.</p>
       <div class="g" style="grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0">${[1,2,3,4].filter(r => +cfg.indiv[r-1]).map(r => `<button class="btn pri" data-r="${r}">+ ${r}등 (${cfg.indiv[r-1]}점)</button>`).join('')}</div>
       <div class="btns"><button class="btn" id="rU">하나 빼기</button><button class="btn danger" id="rX">모두 지우기</button></div>
       <div class="btns"><button class="btn" data-close>닫기</button></div>`);
@@ -2913,7 +2933,7 @@ async function importMem(text){
 function viewRules(){
   const c = U.rClub || 'SP', h = (globalThis.OLY_RULES || {})[c] || '';
   return `<section class="p"><h2>경기 규칙</h2><div class="seg">${[['SP','스팍스'],['TT','티앤티']].map(([k,n]) => `<button data-rclub="${k}" class="${k===c?'on':''}" aria-pressed="${k===c}">${n}</button>`).join('')}</div>
-    <p class="muted small" style="margin:0 0 8px">제공된 자료 기준입니다. 실제 대회 전 해당 연도 본부 규정을 확인하세요.</p><div class="rules">${h}</div></section>`;
+    <p class="muted small ex" style="margin:0 0 8px">제공된 자료 기준입니다. 실제 대회 전 해당 연도 본부 규정을 확인하세요.</p><div class="rules">${h}</div></section>`;
 }
 /* ===== 15-6b. 자료실: 파일은 구글 드라이브에 두고, 앱에는 분류된 목록과 책별 폴더 링크만 둡니다 ===== */
 const DOCS = {"A1":[["필기",[["2016-17 어드벤처 1 필기","PDF","17vh5NPstVHIOoTFNEi5jQaR592kKLQM5"],["어드벤처 1권 필기시험 예상문제 1","HWP","1duf8_um2wSIF0CPLdHi08LIEpdjdvbOD"],["어드벤처 1권 필기시험 예상문제 2","HWP","1dLuZFf3uz9nBhk4kvJh716WzS9LUWsPl"],["T&T어드벤처1권 필기","PDF","12YXXQPHBwuJG37EYzRlPWJzwzcPokGUF"],["어드벤처 1 필기","PDF","1Fssz497EUDuG87YzD90LP06Fv1kmTGUi"],["어드벤처1권 필기1","HWP","1UEGw2d7_K85_HT4XSip1ZmRtgqUNtYMj"],["티앤티 1권 필기문제(A4용지에 맞춘 것)","HWP","1Dc61IJWcsF3k5x8NG_M8nhEb4cL3Nf39"],["티앤티 1권 필기예상문제","HWP","1CX48yUaai7Or9gNgyU9BwMZ0HmQ5BJLE"],["티앤티 어드벤처 1 필기시험 - 네번째 주제 질문관련","HWP","1Z8_LZTpUzd14GJjTORhvNMM2dvUK-3m9"],["티앤티 어드벤처 1 필기시험 - 두번째 주제 질문관련","HWP","1YglOTGm0u3wFZGeqS-bqnQfL9nj403iB"],["티앤티 어드벤처 1 필기시험 - 세번째 주제 질문관련","HWP","1eFyADu7obKowRi6WSLnCaR4b_n03lpij"],["티앤티 어드벤처 1 필기시험 - 첫번째 주제 질문관련","HWP","1MbkdH_oEAw4d7P6J4oB-I9V4DSl7gxfi"],["티앤티1권필기시험문제","PDF","1MsdM2-8vBDECKtw-UTzc5lGAOcr8HI7c"]]],["객관식",[["2016-17 어드벤처 1 객관식","PDF","1AmBPwj7RK01435ztUBHCDGlYFk0lJgfc"],["2016 어드벤처 1권 객관식 2","PDF","1nzI7i7zQAx8d5IuAGou_BLzVRfbL7xrl"],["T&T어드밴처1권 객관식","PDF","1uLSgkqn9DdMpQFwMkuhKBc21eRlXtlDM"],["어드벤처 1 객관식","PDF","1J6PoogSvN0v9bU_3FmnF4jswW99SpCgv"],["티앤티 어드벤처 1 객관식 예상문제","HWP","1L7ts0WjpUCJ83VURtbHiShJqRxdE88YM"]]],["스피드",[["2016 어드벤처 1권 스피드 1","HWP","1RYQbmm0A27EYcq49NZcQeQ9fkxSEQPiq"],["어드벤처 1권 스피드 예상문제","PDF","1Zp4yndTsp8m3gAJ6cE-zmCWAvkTqZwHi"],["어드벤처 1권 스피드 객관식 예상 문제","HWP","1MOnlAlYRWEO0jKCA9xHnzNkcMLbXO_Rm"],["티앤티 1권 스피드예상문제-1","HWP","1Oszs9vCIHn1hZF0u49eMXjpvVBTDHSPp"],["티앤티 1권 스피드예상문제-2-1","HWP","1ccseQJ4Pf_5Hu7arXRg_x45BcrlQdYhH"],["티앤티 1권 스피드예상문제-2","HWP","1fwHJ1I0jayT-drJJ6sC_b4HvYTH-0bvx"],["티앤티 1권 스피드예상문제-3","HWP","1mJb1qKugg0SFYToOautyyNnaDzNzDKOc"]]],["암송·괄호",[["어드벤처 1권 단계별 괄호 1단계","HWP","1ZA1qxOajOzawbckTgwjwU0266l8FbEXw"],["어드벤처 1권 단계별 괄호 2단계","HWP","1ekCJw7CIeRfXMwotV5HAF3CtG2PXIca8"],["어드벤처 1권 단계별 괄호 3단계","HWP","10_qsp_o-ey5bzEV50jC6rEjUQRoyARWg"],["어드벤처 1권 단계별 괄호 2단계","HWP","1p8ecSkmSTx4QCWbaul1w7TOc6VCNrWAN"],["어드벤처 1권 단계별 괄호 3단계","HWP","1EcJ98NfGhlKykhJxDSPnq64zR63o0boO"],["티앤티 어드벤처 1권 암송 확인 문제(괄호넣기-총체적으로)","HWP","1ufpV5RpDFo_KHG30gDVrd6dKhX1b7ssL"],["티앤티 어드벤처 1권 암송확인문제","HWP","1OkGFMZzz0Vx1YAYJ5im7b0n_hTpLUBuh"]]],["Search Site",[["어드벤처 1권 Search Site 문제","DOC","1huzYT6SR_mvl1pLTxmbFc5FOiInbVQrB"],["어드벤처 1권 search site 정리","HWP","18VcKJInQ8DlrbfpDP5_wGiG1EhlmMSdg"],["티앤티 어드벤처 1 Search Site - 요약 및 질문 정리","HWP","1SJY30dWbAH4AUyNeMk-2CUwjto2j7ufQ"]]],["기타",[["어드벤처1권","HWP","1wBB6w-FlgnLcpPSYXWjax9sADUHwWztT"],["티앤티 1권 예상문제 -2(1)","HWP","1VulwCYXkx4hUktlBEQBR6K7X-UfYrSOu"]]]],"A2":[["필기",[["2015-16 T&T 어드밴처 2권 필기시험 기출문제","HWP","1m1SMrSRT2GKog31y--j9XU8H0fgwYv9F"],["T&T어드벤처2권필기 기출문제 답지","HWP","1m5mBumRZN_vUcL6Y7tOEXD8OBHM7l8fL"],["T&T어드벤처2권필기 기출문제(1)","HWP","1jCDHpdgI6beeYHzhSsZnhHhCExsprZIS"]]],["객관식",[["2016-17 어드벤처 2 객관식","PDF","1rMlicGe63m9w96sAER1BiXnHzlXtMSGb"],["어드벤처2객관식","PDF","1lwqL_rs6pf8PG1vmYj59KxDoKPXX3Qgc"],["어와나 어드벤처2 성경퀴즈 T","DOCX","1wb8L9sdS0rU6s5SqEz14RDYCB94qDH9g"]]],["스피드",[["티앤티 2권 스피드 연습문제(1)","HWP","1mrhYqkDSAmt36L1tJShe_0EI2TzZ-WPU"],["티앤티 2권 스피트 예상문제 -4(1)","HWP","16fVP2o-XXWKH8TxlWCcDB4wsqktn1NZ7"],["티앤티 어드벤처2 스피드 예상문제1","HWP","1su5HyJhVlaWeLoyW_dvDul8x72FJhyq4"],["티앤티 어드벤처2 스피드 예상문제2","HWP","1-crhj8xET26WW-_amMHDcv8fyHzvu3NT"]]]],"C1":[["객관식",[["T&T3 (챌린지1권) 객관식문제(1)","PDF","1ebw6XrUZJaUIQ1KQnQcOTp5t6Td1ixDa"],["T&T3 (챌린지1권) 객관식문제(2)","PDF","1DKxjaXn4P6pyM_TIQWFNHNDkdmdiSPUk"],["T&T3 (챌린지1권) 객관식문제(3)","PDF","1M3nRcuJKXr0Vl_n5rwoLK79A55JZM_6E"]]],["스피드",[["T&T3 (챌린지1권)스피드 기출문제(1)","PDF","1wDhJfbx2dQW2pN6IbQGdk2fKRLK4G3jl"],["T&T3 (챌린지1권)스피드 기출문제(2)","PDF","1Wj666fNTLJoNGknZQEMM-HKJxDDSlPAp"],["T&T3권 (챌린지1권)스피드기출문제(3)","PDF","1EQ1a5piQeFcG-Uc4rRQZ1zh26QpTQFGD"]]],["기타",[["T&T3(챌린지1권)-01_정답포함","HWP","19yi8l7CKB6DPS2WTtupxVOca7-TlJp-k"]]]],"C2":[["필기",[["T&T 챌린지 2권 필기예상문제(1)","HWP","1TUThywON-PysSE6jMyawMlbcrjTG1Y1f"],["T&T 챌린지 2권 필기예상문제(2)","HWP","13b6VRHUHp_0ucX9DvotnbQ5yHVKUhSHZ"],["T&T 챌린지 2권 필기예상문제(3)","HWP","1v9OKnVsA3okT9NUh-dr1Zv7ENIQcloO3"],["T&T 챌린지 2권 필기예상문제(4)","HWP","1A06vVFzQnoGwZOX7B7oL5RWEHF8tfVqz"],["T&T챌린지 2권 필기","PDF","1lJ_0PF_f30eKqlKehJgZoJ7zRjVISQiG"],["챌린지2권 필기시험 문제(혼합)","DOCX","17oft5_WPswhrCdgnrgFdZ4CCUDsP7thZ"]]],["객관식",[["2016-17 챌린지 2 객관식","PDF","143OyXacAw0otpm3UHkq2tCIaq8uLP148"],["T&T 챌린지 2권 객관식 예상문제","HWP","1PVi_KmIXSXU9v76R87rgY-Cro2PFDgOv"],["T&T 챌린지 2권 객관식","PDF","1at5e1UAs1Gda1Ci00Z_7HT3fMrmRB1nz"]]],["스피드",[["T&T챌린지 2권 스피드","PDF","1ZxUSZuXJiS-gaBrDqJI-s7R_UTYK1BVh"]]]]};
@@ -2928,13 +2948,13 @@ function viewDocs(){
     ${u ? `<a class="btn pri wide" href="${esc(u)}" target="_blank" rel="noopener" style="margin-top:12px">구글 드라이브에서 열기 (${n}개)</a>`
         : ''}
     ${isAdmin() ? `<button class="btn wide" id="docLinkBtn" style="margin-top:8px">링크 넣기</button>` : ''}
-    <p class="muted small" style="margin:10px 0 0">줄을 누르면 파일을 내려받습니다. 한글(HWP) 파일은 휴대폰에서 '한컴오피스 Viewer' 앱으로 열 수 있습니다.</p></section>
+    <p class="muted small ex" style="margin:10px 0 0">줄을 누르면 파일을 내려받습니다. 한글(HWP) 파일은 휴대폰에서 '한컴오피스 Viewer' 앱으로 열 수 있습니다.</p></section>
   ${DOCS[b].map(([c,l]) => `<section class="p"><h3 style="margin:0 0 4px">${c} <span class="muted">${l.length}개</span></h3>
     ${l.map(([t,e,id]) => { const h = id ? 'https://drive.google.com/uc?export=download&id='+encodeURIComponent(id) : u;
       return `${h ? `<a class="docr" href="${esc(h)}" target="_blank" rel="noopener">` : '<div class="docr">'}<span>${esc(t)}</span><em>${e}</em>${h ? `<i class="docDl" aria-hidden="true">⬇</i></a>` : '</div>'}`; }).join('')}</section>`).join('')}`;
 }
 function docLinkForm(){
-  const d = dlg(`<h2>자료실 드라이브 링크</h2><p class="muted small">구글 드라이브에서 책 폴더의 [공유] → [링크 복사]로 얻은 주소를 붙여 넣으세요.</p>
+  const d = dlg(`<h2>자료실 드라이브 링크</h2><p class="muted small ex">구글 드라이브에서 책 폴더의 [공유] → [링크 복사]로 얻은 주소를 붙여 넣으세요.</p>
     ${DOC_BOOKS.map(([k,t]) => `<label class="fld"><span>${t}</span><input type="url" data-dlk="${k}" value="${esc(S.settings['docs:'+k]||'')}" placeholder="https://drive.google.com/..."></label>`).join('')}
     <div class="btns"><button class="btn" data-close>닫기</button><button class="btn pri" id="dlSave">저장</button></div>`);
   d.querySelector('#dlSave').onclick = async () => {
@@ -2954,7 +2974,7 @@ function viewPhotos(){
     <label class="fld"><span>날짜</span><input type="date" id="phD" value="${U.phDate || lastSunday()}"></label>
     <label class="fld"><span>설명 (선택)</span><input id="phC" maxlength="60" placeholder="체육 시간 단체 사진"></label>
     <label class="btn pri wide" style="display:flex;align-items:center;justify-content:center;cursor:pointer">사진 올리기 (여러 장 가능)<input type="file" id="phF" accept="image/*" multiple hidden></label>
-    <p class="muted small">사진은 줄여서 구글 드라이브에 비공개로 저장되고, 이 앱에서만 보입니다.</p></section>
+    <p class="muted small ex">사진은 줄여서 구글 드라이브에 비공개로 저장되고, 이 앱에서만 보입니다.</p></section>
   ${days.map(d => `<section class="p"><h3 style="margin-top:0">${mdw(d)}</h3><div class="pgrid">${by[d].map(p => `<button data-photo="${p.id}" aria-label="${esc(p.caption||'사진')} 크게 보기"><img data-th="${p.thumb}" alt="${esc(p.caption||'')}"></button>`).join('')}</div>
     ${[...new Set(by[d].map(p => p.caption).filter(Boolean))].map(c => `<p class="small muted" style="margin:6px 0 0">${esc(c)}</p>`).join('')}</section>`).join('') || '<section class="p"><div class="empty">아직 사진이 없습니다.</div></section>'}`;
 }
@@ -3000,7 +3020,7 @@ function viewSettings(){
     <div class="btns"><button class="btn" id="saveName">이름 저장</button><button class="btn danger" id="logout">로그아웃</button></div>
     <p class="muted small">지금 권한: ${isAdmin()?'관리자':'일반 코치'}</p></section>
   ${isAdmin()?`
-  <section class="p"><h2>다른 설정은 각 탭에서</h2><p class="muted small">각 화면 위쪽의 [수정] 단추를 누르면 그 화면의 설정이 열립니다.</p>
+  <section class="p"><h2>다른 설정은 각 탭에서</h2><p class="muted small ex">각 화면 위쪽의 [수정] 단추를 누르면 그 화면의 설정이 열립니다.</p>
     <div class="row"><div class="grow">일정</div><a class="btn" href="#cal">달력</a></div>
     <div class="row"><div class="grow">경기·점수·달란트</div><a class="btn" href="#game">경기</a></div>
     <div class="row"><div class="grow">암송 본문 불러오기·암송 목록</div><a class="btn" href="#verse">말씀 암송</a></div>
@@ -3060,11 +3080,11 @@ function viewCal(){
   const mOnly = evs.filter(e => e.date === ym);
   const prev = iso(new Date(y, m-2, 1)).slice(0,7), next = iso(new Date(y, m, 1)).slice(0,7);
   const up = evs.filter(e => evEnd(e).slice(0,7) >= now.slice(0,7)), past = evs.filter(e => evEnd(e).slice(0,7) < now.slice(0,7));
-  return `${edit?`<section class="p edp"><h2>일정 수정</h2><p class="muted small">일정을 누르면 고치거나 지울 수 있습니다. 다 했으면 위의 [완료]를 누르세요.</p>
+  return `${edit?`<section class="p edp"><h2>일정 수정</h2><p class="muted small ex">일정을 누르면 고치거나 지울 수 있습니다. 다 했으면 위의 [완료]를 누르세요.</p>
       <div class="btns"><button class="btn pri" id="addEv">일정 추가</button></div>${evs.map(e => evRow(e,true)).join('')}</section>`:''}
     <section class="p"><div class="calh"><button class="btn" data-calgo="${prev}" aria-label="이전 달">‹</button><h2>${y}년 ${m}월</h2><button class="btn" data-calgo="${next}" aria-label="다음 달">›</button></div>
     ${mOnly.length?`<p class="small" style="margin:0 0 6px">이달 일정(날짜 미정): <b>${mOnly.map(e => esc(e.title)).join(', ')}</b></p>`:''}
-    <div style="display:flex;align-items:center;margin:0 0 6px"><p class="small" style="margin:0;flex:1"><span class="lg hol"></span>공휴일 <span class="lg sun"></span>일요일 <span class="lg sat"></span>토요일 <span class="lg ev"></span>일정 <span class="lg mul"></span>여러 날</p>${isAdmin() ? `<button class="cbtn give on" data-evnew="${ym===now.slice(0,7) ? now : ym+'-01'}" aria-label="일정 추가" title="일정 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>` : ''}</div>${isAdmin() ? '<p class="muted small" style="margin:0 0 6px">날짜를 누르면 일정을 넣거나 고칩니다.</p>' : ''}
+    <div style="display:flex;align-items:center;margin:0 0 6px"><p class="small" style="margin:0;flex:1"><span class="lg hol"></span>공휴일 <span class="lg sun"></span>일요일 <span class="lg sat"></span>토요일 <span class="lg ev"></span>일정 <span class="lg mul"></span>여러 날</p>${isAdmin() ? `<button class="cbtn give on" data-evnew="${ym===now.slice(0,7) ? now : ym+'-01'}" aria-label="일정 추가" title="일정 추가"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>` : ''}</div>${isAdmin() ? '<p class="muted small ex" style="margin:0 0 6px">날짜를 누르면 일정을 넣거나 고칩니다.</p>' : ''}
     <div class="calg">${['일','월','화','수','목','금','토'].map((w,i) => `<div class="cw${i===0?' sun':i===6?' sat':''}">${w}</div>`).join('')}${cells.join('')}</div>
     ${ym!==now.slice(0,7)?`<div class="btns"><button class="btn" data-calgo="${now.slice(0,7)}">이번 달로</button></div>`:''}</section>
     <section class="p"><h2>어와나 주요 일정 <span class="muted">${up.length}개</span></h2>${up.map(e => evRow(e)).join('') || '<p class="muted small">다가오는 일정이 없습니다.</p>'}
@@ -3075,7 +3095,7 @@ function viewCal(){
 function evDay(ds){
   const l = events().filter(e => e.date.length === 10 && e.date <= ds && evEnd(e) >= ds);
   if (!l.length) return evForm(null, ds);
-  const d = dlg(`<h2>${md(ds)}(${evDow(ds)}) 일정</h2><p class="muted small" style="margin:0">고칠 일정을 누르세요.</p>
+  const d = dlg(`<h2>${md(ds)}(${evDow(ds)}) 일정</h2><p class="muted small ex" style="margin:0">고칠 일정을 누르세요.</p>
     ${l.map(e => `<button class="btn wide" data-e="${e.id}" style="height:auto;min-height:48px;padding:8px 12px;text-align:left;margin-top:8px;display:block"><b>${esc(e.title)}</b><br><span class="small muted">${esc(evDate(e))}</span></button>`).join('')}
     <div class="btns"><button class="btn" data-close>닫기</button><button class="btn pri" id="eNew">새 일정 추가</button></div>`);
   d.querySelectorAll('[data-e]').forEach(x => x.onclick = () => { closeDlg(); evForm(l.find(e => e.id === x.dataset.e)); });
@@ -3147,9 +3167,9 @@ function viewRsvp(){
     ${clsChips(k,'data-cls')}
     <p class="small" style="margin:0"><b>${clsLabel(k)}</b> 참석 ${c['참석']} · 불참 ${c['불참']} · 미회신 ${c.none}</p></section>
   <section class="p"><h2>${clsHead(k)} 코치 <span class="muted">· ${coaches.filter(t => coachHere(t, date)).length}/${coaches.length}명 출석</span></h2>
-    ${coaches.length && date >= COACH_FROM ? '<p class="muted small" style="margin:0 0 6px">코치는 기본이 참석입니다. 못 오는 코치만 ✕를 누르세요. 다시 누르면 참석으로 돌아갑니다.</p>' : ''}${cRows || '<p class="small muted" style="margin:0">이 반 코치가 없습니다. 코치 정보에서 클럽과 반을 정하면 여기에 나옵니다.</p>'}</section>
+    ${coaches.length && date >= COACH_FROM ? '<p class="muted small ex" style="margin:0 0 6px">코치는 기본이 참석입니다. 못 오는 코치만 ✕를 누르세요. 다시 누르면 참석으로 돌아갑니다.</p>' : ''}${cRows || '<p class="small muted" style="margin:0">이 반 코치가 없습니다. 코치 정보에서 클럽과 반을 정하면 여기에 나옵니다.</p>'}</section>
   <section class="p"><h2>${clsHead(k)} 어린이 <span class="muted">· ${mdw(date)}</span></h2>
-    <p class="muted small" style="margin:0 0 6px">[불참]을 누르면 사유(감기, 여행 등)를 고를 수 있습니다. 같은 단추를 다시 누르면 지워집니다.</p>
+    <p class="muted small ex" style="margin:0 0 6px">[불참]을 누르면 사유(감기, 여행 등)를 고를 수 있습니다. 같은 단추를 다시 누르면 지워집니다.</p>
     ${rows || '<div class="empty">이 반에 등록된 학생이 없습니다.</div>'}
     <h3 style="display:flex;align-items:center;gap:8px">암송핀 도전${list.length ? `<button class="cbtn give" id="addRecite" aria-label="암송핀 도전 추가" title="암송핀 도전 추가" style="margin:0 0 0 auto;width:26px;height:26px;min-height:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" width="12" height="12"><path d="M12 5v14M5 12h14"/></svg></button>` : ''}</h3>
     ${rc.map(s => `<div class="row rr"><div class="grow"><b>${esc(s.name)}</b> / ${esc(S.recite.get(date+'|'+s.id))}${isRetry(date, s.id) ? ' <span class="retry">재도전</span>' : ''}</div><button class="rs del" data-unrecite="${s.id}" aria-label="${esc(s.name)} 도전 빼기" title="빼기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 12h12"/></svg></button></div>`).join('') || '<p class="muted small">아직 도전자가 없습니다.</p>'}
@@ -3187,9 +3207,9 @@ function rsvpTotal(date){
     const vs = v => memCodeOf(v) ? `<a href="#verse/${memCodeOf(v)}" aria-label="${esc(v)} 말씀 보기"><span class="rvT">${esc(v)}</span><i aria-hidden="true">›</i></a>` : `<span class="rvT">${esc(v)}</span>`;
     return `<tr class="rcg rcg-${c}"><td colspan="4"><b>${CLUBS[c]}</b> <span>${kids.length}명${kids.length ? ` · 성공 ${kids.length - bad} · 재도전 ${bad}` : ''}</span></td></tr>` + (Object.entries(by).sort((a,b) => b[1].length - a[1].length).map(([v,l]) => l.map((s,i) => `<tr><td class="rk"><span class="rcn">${clsDot(s)}${esc(s.name)}</span></td>${i ? '' : `<td class="rv" rowspan="${l.length}">${vs(v)}</td>`}${cell(s,false)}${cell(s,true)}</tr>`).join('')).join('') || '<tr><td colspan="4" class="muted">도전자가 없습니다</td></tr>'); }).join('');
   const anyAtt = tr.some(r => r.a);
-  return `<section class="p"><h2 style="display:flex;align-items:center;gap:6px"><span>전체 취합 <span class="muted">· ${mdw(date)}</span></span><button class="tinfo" data-thelp="1" aria-expanded="${!!U.tHelp}" aria-label="표 설명 보기" title="표 설명 보기"><i>i</i></button></h2>
+  return `<section class="p"><h2 style="display:flex;align-items:center;gap:6px"><span>전체 취합 <span class="muted">· ${mdw(date)}</span></span></h2>
     ${totalPick(date)}
-    <p class="muted small" id="tHelp" style="margin:0 0 6px" ${U.tHelp ? '' : 'hidden'}>모든 반의 회신과 암송핀 도전을 모은 표입니다. 참석 회신이나 핸드북 기록(출석·단복·워크북 지참·통과한 칸) 중 하나라도 있으면 참석으로 셉니다(한 아이는 한 번만). 한 주는 월요일부터 일요일까지라, 평일에 넣은 기록은 다가오는 주일 모임에 들어갑니다. 간식과 핀을 준비할 때 보세요.</p>
+    <p class="muted small ex" style="margin:0 0 6px">모든 반의 회신과 암송핀 도전을 모은 표입니다. 참석 회신이나 핸드북 기록(출석·단복·워크북 지참·통과한 칸) 중 하나라도 있으면 참석으로 셉니다(한 아이는 한 번만). 한 주는 월요일부터 일요일까지라, 평일에 넣은 기록은 다가오는 주일 모임에 들어갑니다. 간식과 핀을 준비할 때 보세요.</p>
     <div class="scroll"><table class="tbl sum sumc"><thead><tr class="fhd"><th>반</th><th>클럽</th><th>코치</th><th>재적</th><th>참석</th><th>불참</th><th>미회신</th><th>핀 도전</th>${anyAtt?'<th>실제 출석</th>':''}</tr></thead><tbody>
     ${CLASSES.map(x => ['SP','TT'].map((c,ci) => { const r = tr.find(o => o.k === c+'-'+x), ct = coachOf(c+'-'+x);
       return `<tr class="${ci?'c2':'c1'}">${ci?'':`<td class="nm" rowspan="2"><span class="cdot d-${x}"></span>${x}</td>`}<td class="cb">${c==='SP'?'SP':'T&amp;T'}</td><td class="co">${ct.p}</td><td>${r.n}</td><td>${r['참석']}</td><td>${r['불참']}</td><td>${r.none}</td><td>${r.p}</td>${anyAtt?`<td>${r.a}</td>`:''}</tr>`; }).join('')).join('')}
@@ -3200,7 +3220,7 @@ function rsvpTotal(date){
     <table class="tbl rct"><colgroup><col style="width:23%"><col><col style="width:14%"><col style="width:16%"></colgroup><thead><tr class="fhd"><th>이름</th><th>구절</th><th>성공</th><th>재도전</th></tr></thead><tbody>${pinBody}</tbody></table></section>`;
 }
 function reasonDlg(sid){
-  const d = dlg(`<h2>${esc(stu(sid).name)} 불참</h2><p class="muted small">사유를 고르거나 직접 쓰세요. 없으면 비워 두세요.</p>
+  const d = dlg(`<h2>${esc(stu(sid).name)} 불참</h2><p class="muted small ex">사유를 고르거나 직접 쓰세요. 없으면 비워 두세요.</p>
     <div class="chips">${REASONS.map(r => `<button class="chip" data-rr="${r}">${r}</button>`).join('')}</div>
     <label class="fld"><span>사유</span><input id="rR" maxlength="30" placeholder="여행"></label>
     <div class="btns"><button class="btn" data-close>닫기</button><button class="btn pri" id="rS">불참 저장</button></div>`);
@@ -3315,7 +3335,7 @@ function teePay(sem){
       <div class="olyPayBtns capBtns"><button type="button" class="cbtn give${done?' on':''}" data-cap="완납" data-tpdone="${s.id}" aria-pressed="${done}" aria-label="완납" title="완납 (다시 누르면 미납)"><svg class="paidIc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.4 11.300A8 8 0 1 0 11.300 18.400"/><path d="M6.200 7.500l1.900 5.500 2.300-5 2.300 5 1.900-5.500M5.800 10.200h9.200"/><path d="M14 18.300l2.800 2.800 5.200-5.800" stroke-width="2.6"/></svg></button><button type="button" class="cbtn give" data-cap="전달" data-tptalk="${s.id}" aria-label="카톡으로 보내기" title="카톡으로 보내기">${TP_TALK}</button></div>`;
     return `<div class="tpRow${on?' on':''}" data-tpid="${s.id}"><button type="button" class="tpHd" data-tpopen="${s.id}" aria-expanded="${on}">${clsDot(s)}<b>${esc(s.name)}</b><em>${v ? esc(v) : '사이즈 미선택'}</em><span class="${done?'ok':'no'}">${r.paid ? `${r.date ? md(r.date)+' ' : ''}입금 ${tpWon(r.paid)} · ` : ''}${st}</span></button>${open}</div>`; };
   return `<section class="p" id="teePay"><h2>티 주문 입금현황 <span class="muted">· ${semLabel(sem)}</span></h2>
-    <p class="muted small" style="margin:0">위 표에서 사이즈를 고르고 이름을 누르면 그 사람 칸이 열립니다. 입금되면 완납을 누르세요.</p>
+    <p class="muted small ex" style="margin:0">위 표에서 사이즈를 고르고 이름을 누르면 그 사람 칸이 열립니다. 입금되면 완납을 누르세요.</p>
     <div class="tpFee">${TP_FEE.map(([k,n]) => `<label class="olyFeeField"><span>${n}</span><input type="text" class="won" inputmode="numeric" autocomplete="off" data-tpfee="${k}" value="${wonFmt(f[k])}" placeholder="가격"></label>`).join('')}</div>
     <div class="chips" style="margin:6px 0">${[['SP','스팍스'],['TT','티엔티'],['TC','코치'],['ALL','전체']].map(([k,n]) => chip(n, (U.tpClub||'ALL') === k, `type="button" data-tpclub="${k}"`, 'sm')).join('')}</div>
     <p style="margin:6px 0;font-size:14px">주문 ${all.length}명 · 완납 ${cnt['완납']||0}명 · 미납 ${cnt['미납']||0}명${cnt['일부 납부'] ? ` · 일부 납부 ${cnt['일부 납부']}명` : ''}${cnt['초과 확인'] ? ` · 초과 확인 ${cnt['초과 확인']}명` : ''} · 입금 <b>${tpWon(sum)}</b></p>
@@ -3372,13 +3392,13 @@ function viewOrder(kind){
     const sums = kind === 'tee'
       ? ['SP','TT'].map(x => ordSum(kind, x, teeSizes(UNI_NAME[x], UNI_SIZES[x]), sem, UNI_NAME[x], rows(x))).join('') + ordSum(kind, 'TC', teeSizes(COACH_TEE, COACH_SIZES), sem, COACH_TEE, [['스팍스', tc.filter(t => !noCls(t) && t.grade==='SP')], ['티엔티', tc.filter(t => !noCls(t) && t.grade==='TT')], ['반 미배정', free]])
       : ['SP','TT'].map(x => ordSum(kind, x, WB_LIST[x], sem, CLUBS[x]+' 워크북', [...rows(x), ['코치', tc.filter(t => !noCls(t) && t.grade===x)], ['미배정', free]])).join('');
-    body = `<section class="p">${sums}<p class="muted small" style="margin:8px 0 0">${sem === ordLast() ? `이 누계가 아래 워크북 재고의 '이번 주' 칸에 합쳐집니다.` : `워크북 재고에는 가장 최근에 주문한 학기(${semLabel(ordLast())})의 누계가 나옵니다.`}</p></section>
+    body = `<section class="p">${sums}<p class="muted small ex" style="margin:8px 0 0">${sem === ordLast() ? `이 누계가 아래 워크북 재고의 '이번 주' 칸에 합쳐집니다.` : `워크북 재고에는 가장 최근에 주문한 학기(${semLabel(ordLast())})의 누계가 나옵니다.`}</p></section>
       ${noneSec()}`;
   }
   return stockTabs(kind === 'tee' ? 'tee' : 'workbook') + `<section class="p"><div style="display:flex;align-items:center;gap:4px"><h2 style="margin:0;flex:1">${cf.title}</h2>${kind === 'tee' ? `<button class="cbtn give" id="shTee" aria-label="사이즈 고르기 카톡으로 보내기" title="사이즈 고르기 카톡으로 보내기"><svg class="talkIc" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M12 2.800C6.300 2.800 1.700 6.400 1.700 10.900c0 2.900 1.900 5.400 4.800 6.800l-1.100 4c-.1.4.3.7.6.5l4.700-3.200c.4 0 .9.1 1.300.1 5.700 0 10.300-3.600 10.300-8.200S17.700 2.800 12 2.800zM7.5 9.500a1.350 1.350 0 1 0 0 2.700 1.350 1.350 0 0 0 0-2.700zM12 9.500a1.350 1.350 0 1 0 0 2.700 1.350 1.350 0 0 0 0-2.700zM16.5 9.500a1.350 1.350 0 1 0 0 2.700 1.350 1.350 0 0 0 0-2.700z"/></svg></button><button class="cbtn give" id="cpTee" aria-label="사이즈 고르기 글 복사" title="사이즈 고르기 글 복사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button>` : ''}</div>${S.ordersOk ? '' : '<p class="note">아직 저장할 수 없습니다. 구글 Apps Script에 새 Code.gs를 배포한 뒤 새로고침하세요.</p>'}
     <label class="fld" style="margin-top:0"><span>학기</span><select id="ordSem">${sems.map(x => `<option value="${x}" ${x===sem?'selected':''}>${semLabel(x)}</option>`).join('')}</select></label>
     <div class="atts" style="margin:4px 0 8px">${[['cls','반별','<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.500c2.200.800 3.500 2.800 3.500 5.500"/>'],['all','전체','<rect x="3" y="3" width="7" height="7" rx="1.500"/><rect x="14" y="3" width="7" height="7" rx="1.500"/><rect x="3" y="14" width="7" height="7" rx="1.500"/><rect x="14" y="14" width="7" height="7" rx="1.500"/>'],['free','반 미배정 코치','<circle cx="10" cy="8" r="3.500"/><path d="M3.500 20c0-3.600 2.900-6 6.500-6 1.300 0 2.500.300 3.500.900M16 15.500l5 5M21 15.500l-5 5"/>'],['sum','전체 집계','<path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/>']].filter(([t]) => !(kind === 'tee' && t === 'sum')).map(([t,n,p]) => `<button class="ab t ${t===tab?'on':''}" data-otab="${t}" aria-pressed="${t===tab}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg></i>${n}</button>`).join('')}</div>
-    <p class="muted small" style="margin:0">${cf.pick} 칸을 누르면 선택되고, 다시 누르면 취소됩니다.</p></section>${body}${kind === 'tee' ? teePay(sem) + `<section class="p"><h2>단복·코치복 재고</h2>${stockGrid(stockItems(), {}, 'tee')}</section>${noneSec()}` : `<section class="p"><h2>워크북 재고</h2>${stockGrid(stockItems(), {}, 'wb')}</section>`}`;
+    <p class="muted small ex" style="margin:0">${cf.pick} 칸을 누르면 선택되고, 다시 누르면 취소됩니다.</p></section>${body}${kind === 'tee' ? teePay(sem) + `<section class="p"><h2>단복·코치복 재고</h2>${stockGrid(stockItems(), {}, 'tee')}</section>${noneSec()}` : `<section class="p"><h2>워크북 재고</h2>${stockGrid(stockItems(), {}, 'wb')}</section>`}`;
 }
 function setOrder(kind, sid, v){
   const st = stu(sid), sem = U.ordSem || ordLast(), k = [sem, kind, sid].join('|'), value = ordVal(kind, st, sem) === v ? '' : v;
@@ -3490,7 +3510,7 @@ function viewDuesPay(){
       <div class="olyPayBtns capBtns"><button type="button" class="cbtn give${done?' on':''}" data-cap="완납" data-dpdone="${s.id}" aria-pressed="${done}" aria-label="완납" title="완납 (다시 누르면 미납)"><svg class="paidIc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.4 11.300A8 8 0 1 0 11.300 18.400"/><path d="M6.200 7.500l1.900 5.500 2.300-5 2.300 5 1.900-5.500M5.800 10.200h9.200"/><path d="M14 18.300l2.800 2.800 5.200-5.800" stroke-width="2.6"/></svg></button><button type="button" class="cbtn give" data-cap="전달" data-dptalk="${s.id}" aria-label="납부 현황 카톡으로 보내기" title="납부 현황 카톡으로 보내기">${TP_TALK}</button></div>`;
     return `<div class="tpRow${on?' on':''}" data-dpid="${s.id}"><button type="button" class="tpHd" data-dpopen="${s.id}" aria-expanded="${on}">${clsDot(s)}<b>${esc(s.name)}</b><span class="${done?'ok':'no'}">${r.paid ? `${r.date ? md(r.date)+' ' : ''}입금 ${tpWon(r.paid)} · ` : ''}${st}</span></button>${open}</div>`; };
   return `<section class="p" id="duesPay"><div class="ntHd"><h2>회비 납부 확인 <span class="muted">· ${semLabel(sem)}</span></h2>${ntFoldBtn('다른 학기')}</div>
-    ${ntFold(duSemChips())}<p class="muted small" style="margin:0">이름을 누르고 완납을 누르면 저장됩니다. 카톡으로 보낸 주소도 이 명단으로 열립니다.</p>
+    ${ntFold(duSemChips())}<p class="muted small ex" style="margin:0">이름을 누르고 완납을 누르면 저장됩니다. 카톡으로 보낸 주소도 이 명단으로 열립니다.</p>
     <div class="dpSum"><div class="chips">${[['SP','스팍스'],['TT','티엔티'],['ALL','전체']].map(([k,n]) => chip(n, (U.dpClub||'ALL') === k, `type="button" data-dpclub="${k}"`, 'sm').replace('>', '>'+clubIc(k))).join('')}</div><label><input type="checkbox" id="dpPaid" ${U.dpPaid?'checked':''}> 납부자만 보기</label></div>
     <p style="margin:6px 0;font-size:14px">어린이 ${all.length}명 · 완납 ${cnt['완납']||0}명 · 미납 ${cnt['미납']||0}명${cnt['일부 납부'] ? ` · 일부 납부 ${cnt['일부 납부']}명` : ''}${cnt['초과 확인'] ? ` · 초과 확인 ${cnt['초과 확인']}명` : ''} · 입금 <b>${tpWon(sum)}</b></p>
     ${['SP','TT'].map(k => { const a = all.filter(s => s.club === k), l = list.filter(s => s.club === k), n = a.filter(s => dpState(sem, s.id) === '완납').length;
@@ -3549,7 +3569,7 @@ function attStats(){
         ${o.x.length?`<div class="tiny" style="color:var(--red)">결석: ${nameList(o.x)}</div>`:''}${o.none.length && o.p.length?`<div class="tiny muted">미기록: ${nameList(o.none)}</div>`:''}${o.h.length?`<div class="tiny muted">휴강 ${o.h.length}명</div>`:''}</div>
         <div style="width:30%"><div class="bar"><b style="width:${r||0}%"></b></div></div><b style="width:46px;text-align:right">${r===null?'-':r+'%'}</b></div>`; }).join('')}
     <div class="totl">전체 <b>${all.n}명</b> 중 출석 <b>${all.p.length}명</b> · 결석 <b style="color:var(--red)">${all.x.length}명</b>${all.none.length?` · 미기록 ${all.none.length}명`:''}${all.h.length?` · 휴강 ${all.h.length}명`:''}</div>
-    <p class="muted small">출석률 = ○ ÷ (○ + X + △). 휴강과 미기록은 빼고 셉니다.</p></section>
+    <p class="muted small ex">출석률 = ○ ÷ (○ + X + △). 휴강과 미기록은 빼고 셉니다.</p></section>
   <section class="p"><h2>출석 그래프 <span class="muted">· ${y}년</span></h2>
     <div class="gschips"><button class="chip ${gk==='ALL'?'on':''}" data-gstat="ALL" aria-pressed="${gk==='ALL'}">전체</button>${ALL_CLS.map(k => { const [c, x] = k.split('-'); return `<button class="chip k-${x} ${gk===k?'on':''}" data-gstat="${k}" aria-pressed="${gk===k}" aria-label="${esc(clsName(k))}"><small>${c}</small>${x}</button>`; }).join('')}</div>
     <h3 class="gsub2">주별 출석률 (최근 ${weekly.length}주, 막대 안 숫자는 출석 인원)</h3>${weekly.length ? bars(weekly) : '<p class="muted small">출석 기록이 없습니다.</p>'}
@@ -3559,7 +3579,7 @@ function attStats(){
 /* ===== 15-12. 탭별 수정 화면 (예전 설정 화면에서 옮김) ===== */
 function edAward(){
   const aw = S.settings.awards || {}, items = S.items.filter(i => i.active !== '0');
-  return `<section class="p edp"><h2>상과 물품 연결</h2><p class="muted small">상 이름을 바꾸고, [지급 완료]를 누를 때 재고에서 뺄 물품과 수량을 고릅니다.</p>
+  return `<section class="p edp"><h2>상과 물품 연결</h2><p class="muted small ex">상 이름을 바꾸고, [지급 완료]를 누를 때 재고에서 뺄 물품과 수량을 고릅니다.</p>
     ${AWARD_TYPES.map(([t,n]) => { const c = awardCfg(t);
       return `<div class="row" style="flex-wrap:wrap" data-aw="${t}"><input aria-label="${n} 이름" class="awN" value="${esc(c.name)}" style="flex:1 1 140px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:6px 8px">
         ${autoType(t) ? `<input type="hidden" class="awI" value="${esc(c.itemId)}"><span class="small muted" style="flex:1 1 140px;align-self:center">${t === 'gem_tt' ? '책별 성취씰' : t === 'wing' ? '책별 날개' : t === 'board' ? '책별 수상대' : t === 'rank' ? '책별 승급표식' : t === 'complete' ? '스팍스 완성 메달·티엔티 완성표식' : t === 'seal' ? '책별 실버·골드 완성씰' : n} 재고에서 빠짐</span>` : `<select aria-label="${n} 물품" class="awI" style="flex:1 1 140px;min-height:44px;border:1px solid var(--line);border-radius:8px"><option value="">물품 없음</option>${items.map(i => `<option value="${i.id}"  ${i.id===c.itemId?'selected':''}>${esc(i.name)}</option>`).join('')}</select>`}
@@ -3568,16 +3588,16 @@ function edAward(){
 }
 function edAttTh(){
   const a = S.settings.att || {};
-  return `<section class="p edp"><h2>출석상 기준</h2><p class="muted small">한 해 동안 ○(출석)가 몇 번이면 각 단계를 받는지 입력합니다. 비워 두면 그 단계는 계산하지 않습니다.</p>
+  return `<section class="p edp"><h2>출석상 기준</h2><p class="muted small ex">한 해 동안 ○(출석)가 몇 번이면 각 단계를 받는지 입력합니다. 비워 두면 그 단계는 계산하지 않습니다.</p>
     <div class="lab">클럽 출석상 (4단계)</div><div class="g" style="grid-template-columns:repeat(4,1fr);gap:6px">${rng(0,3).map(i => `<input aria-label="클럽 출석상 ${i+1}단계" class="thC" type="number" min="0" placeholder="${i+1}단계" value="${(a.club||[])[i]||''}" style="min-height:44px;border:1px solid var(--line);border-radius:8px;padding:6px">`).join('')}</div>
     <div class="lab">주일학교 출석상 (2단계)</div><div class="g" style="grid-template-columns:repeat(4,1fr);gap:6px">${rng(0,1).map(i => `<input aria-label="주일학교 출석상 ${i+1}단계" class="thS" type="number" min="0" placeholder="${i+1}단계" value="${(a.ss||[])[i]||''}" style="min-height:44px;border:1px solid var(--line);border-radius:8px;padding:6px">`).join('')}</div>
     <div class="btns"><button class="btn pri" id="saveAtt">출석상 기준 저장</button></div></section>`;
 }
 function edVerse(){
-  return `<section class="p edp"><h2>암송 본문 불러오기</h2><p class="muted small">암송 말씀 파일(PDF, 워드 docx, 한글 hwpx, txt, md)을 고르면 구절 본문을 구글 시트에 저장합니다. 본문은 공개 GitHub 파일에 넣지 않습니다.</p>
+  return `<section class="p edp"><h2>암송 본문 불러오기</h2><p class="muted small ex">암송 말씀 파일(PDF, 워드 docx, 한글 hwpx, txt, md)을 고르면 구절 본문을 구글 시트에 저장합니다. 본문은 공개 GitHub 파일에 넣지 않습니다.</p>
     <p class="small">지금 저장된 본문: 한글 ${memList('K').filter((_,i) => S.settings['mt:K'+(i+1)]).length}편 · 영어 ${memList('E').filter((_,i) => S.settings['mt:E'+(i+1)]).length}편</p>
     <label class="btn wide pri" style="display:flex;align-items:center;justify-content:center;cursor:pointer">파일 선택<input type="file" id="mdFile" accept=".pdf,.docx,.hwpx,.hwp,.txt,.md,.markdown,text/plain,text/markdown,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden></label>
-    <p class="muted small">한글(hwp) 파일은 바로 읽지 못합니다. 한글 프로그램에서 [파일 → 다른 이름으로 저장]으로 PDF나 HWPX로 저장해 올려 주세요.</p></section>
+    <p class="muted small ex">한글(hwp) 파일은 바로 읽지 못합니다. 한글 프로그램에서 [파일 → 다른 이름으로 저장]으로 PDF나 HWPX로 저장해 올려 주세요.</p></section>
   <section class="p edp"><h2>암송 말씀 목록</h2><p class="muted small">한 줄에 구절 하나, 순서대로 1번, 2번… 입니다. 해마다 새 카드가 나오면 여기서 바꾸세요. 중간에 순서를 바꾸면 지난 기록의 번호가 어긋납니다.</p>
     <label class="fld"><span>한글 암송 (${memList('K').length}개)</span><textarea id="mmK" style="min-height:160px">${esc(memList('K').join('\n'))}</textarea></label>
     <label class="fld"><span>영어 암송 (${memList('E').length}개)</span><textarea id="mmE" style="min-height:160px">${esc(memList('E').join('\n'))}</textarea></label>
@@ -3587,7 +3607,7 @@ const inp = 'min-height:44px;border:1px solid var(--line);border-radius:8px;padd
 function edGame(){
   const g = gameCfg();
   return `<section class="p edp"><h2>체육 점수 설정</h2>
-    <p class="muted small" style="margin:0">한 줄에 경기 하나. 개인전은 이름 뒤에 (개인)을 붙이세요. 예: 단거리 달리기 (개인)</p>
+    <p class="muted small ex" style="margin:0">한 줄에 경기 하나. 개인전은 이름 뒤에 (개인)을 붙이세요. 예: 단거리 달리기 (개인)</p>
     <label class="fld"><span>스팍스 경기</span><textarea id="gSP">${esc(gamesOf('SP').join('\n'))}</textarea></label>
     <label class="fld"><span>티엔티 경기</span><textarea id="gTT">${esc(gamesOf('TT').join('\n'))}</textarea></label>
     <div class="lab">단체전 점수 (1등~4등)</div><div class="g" style="grid-template-columns:repeat(4,1fr);gap:6px">${g.team.map((v,i) => `<input aria-label="단체전 ${i+1}등 점수" class="gT" type="number" value="${v}" style="${inp}">`).join('')}</div>
@@ -3772,7 +3792,7 @@ function viewAbout(){
   const ab = U.ab || 'ab1';
   const awd = (n, title, body) => `<div class="awd">${AIMG(n, title || '사이테이션상')}<div>${title?`<h4>${title}</h4>`:''}<p>${body}</p></div></div>`;
   return `<section class="p about"><div class="seg">${[['ab1','어와나'],['ab2','스팍스'],['ab3','티앤티']].map(([id,n]) => `<button data-ab="${id}" class="${ab===id?'on':''}" aria-pressed="${ab===id}">${n}</button>`).join('')}</div>
-    <p class="muted small" style="margin:8px 0 0"${ab==='ab1'?' hidden':''}>그림을 누르면 크게 볼 수 있습니다.</p>
+    <p class="muted small ex" style="margin:8px 0 0"${ab==='ab1'?' hidden':''}>그림을 누르면 크게 볼 수 있습니다.</p>
     ${U.ed==='about'&&isAdmin()?'<p class="note" style="margin-top:8px">그림 수정 중입니다. 그림 아래 [교체]는 새 그림을 골라 자른 뒤 바꾸고, [자르기]는 지금 그림을 자릅니다. [원래대로]는 처음 그림으로 돌립니다. 다 했으면 위의 [완료]를 누르세요.</p>':''}</section>
 
   ${ab==='ab1' ? `<section class="p about" id="ab1"><h2>어와나 개요</h2>
@@ -3802,7 +3822,7 @@ function viewAbout(){
     ${fold('행글라이더','핸드북 40과(21구절) · 워크북 20과(17구절)',spCourse('HG'))}
     ${fold('윙러너','핸드북 40과(21구절) · 워크북 20과(17구절)',spCourse('WR'))}
     <div class="fold"><div style="padding:8px 14px"><b style="font-size:15px;color:#1d2a44">스카이스토머</b><small style="display:block;font-size:13px;color:var(--sub)">핸드북 40과(27구절) · 워크북 20과(19구절)</small></div></div>
-    <p class="muted small">구절 수는 복습을 뺀 암송 구절입니다.</p>
+    <p class="muted small ex">구절 수는 복습을 뺀 암송 구절입니다.</p>
     <h3>핸드북 샘플보기 I Handbook Sample</h3>${AIMG(28,'스팍스 핸드북 샘플','wide')}
     <p class="acap" style="text-align:left">단복 및 시상</p>
     <h3>단복</h3>
@@ -3891,7 +3911,7 @@ function cropDlg(src, title){
     const d = dlg(`<h2>${esc(title||'그림 자르기')}</h2>
       <div class="chips" id="crR">${R.map(([v,n],i) => `<button class="chip sm ${i===0?'on':''}" data-r="${v}">${n}</button>`).join('')}</div>
       <div class="crop" id="crW"><img id="crI" alt="자를 그림"><div class="crbox" id="crB"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div>
-      <p class="muted small">파란 네모 안을 끌면 옮겨지고, 네 모서리를 끌면 크기가 바뀝니다. 네모 안쪽만 남습니다.</p>
+      <p class="muted small ex">파란 네모 안을 끌면 옮겨지고, 네 모서리를 끌면 크기가 바뀝니다. 네모 안쪽만 남습니다.</p>
       <div class="btns"><button class="btn" data-close>취소</button><button class="btn" id="crAll">전체 선택</button><button class="btn pri" id="crOk">저장</button></div>`);
     const img = d.querySelector('#crI'), box = d.querySelector('#crB'), MIN = 24;
     let r = null, ratio = 0, drag = null;
@@ -4006,7 +4026,7 @@ function viewHand(){
     .sort((a,b) => (!!handedOf(a.id) - !!handedOf(b.id)) || (b.date||'').localeCompare(a.date||''));
   const wait = list.filter(a => !handedOf(a.id));
   return `<section class="p"><a href="#items" class="small" style="color:var(--sub)">‹ 물품 재고</a><h2 style="margin-top:6px">실물 전달 확인</h2>
-    <p class="muted small" style="margin:0 0 6px">앱에서 [지급 완료]를 누른 상과 핀을 아이가 실제로 받았는지, 반 코치가 한 번 더 확인합니다. 기록한 사람과 다른 사람이 확인하면 가장 좋습니다.</p>
+    <p class="muted small ex" style="margin:0 0 6px">앱에서 [지급 완료]를 누른 상과 핀을 아이가 실제로 받았는지, 반 코치가 한 번 더 확인합니다. 기록한 사람과 다른 사람이 확인하면 가장 좋습니다.</p>
     <div class="chips"><button class="chip sm ${pinOnly?'on':''}" data-hpin="1">핀만</button><button class="chip sm ${pinOnly?'':'on'}" data-hpin="0">모든 상</button></div>
     <div class="chips"><button class="chip sm ${k==='ALL'?'on':''}" data-hcls="ALL">전체</button>${ALL_CLS.map(x => `<button class="chip sm k-${x.split('-')[1]} ${k===x?'on':''}" data-hcls="${x}">${esc(clsName(x).replace('스팍스','SP').replace('티엔티','TT'))}</button>`).join('')}<button class="chip sm ${k==='TC'?'on':''}" data-hcls="TC">코치</button></div>
     <p class="small" style="margin:4px 0 0">확인 대기 <b style="color:var(--red)">${wait.length}건</b> · 확인 완료 ${list.length - wait.length}건</p></section>
@@ -4024,7 +4044,7 @@ function coachAwards(t, y){
 }
 function edCoach(){
   const c = coachCfg();
-  return `<section class="p edp"><h2>코치 출석상·근속 기준</h2><p class="muted small">한 해 출석(○) 횟수가 기준 이상이면 시상 대상으로 표시합니다. 위에서부터 먼저 맞는 상 하나만 나옵니다. 비우면 계산하지 않습니다.</p>
+  return `<section class="p edp"><h2>코치 출석상·근속 기준</h2><p class="muted small ex">한 해 출석(○) 횟수가 기준 이상이면 시상 대상으로 표시합니다. 위에서부터 먼저 맞는 상 하나만 나옵니다. 비우면 계산하지 않습니다.</p>
     ${c.tiers.map(([nm,th],i) => `<div class="row"><input class="ctN" aria-label="상 이름 ${i+1}" value="${esc(nm)}" style="flex:1;${inp}"><input class="ctT" aria-label="출석 횟수 ${i+1}" type="number" min="0" value="${th}" placeholder="회" style="width:80px;${inp}"></div>`).join('')}
     <label class="fld"><span>근속 시상 년차 (쉼표로 구분)</span><input id="ctY" value="${esc(c.years)}"></label>
     <div class="btns"><button class="btn pri" id="saveCoach">저장</button></div></section>`;
@@ -4035,7 +4055,7 @@ function viewCoachAtt(){
   const groups = [...CLASSES.map(c => [c, all.filter(t => hasCls(t) && t.cls === c).sort((a,b) => a.grade.localeCompare(b.grade) || byName(a,b))]), ['', all.filter(t => !hasCls(t))]].filter(([,l]) => l.length);
   const row = t => coachRow(t, date);
   return `<section class="p"><h2>${COACH}코치 출석표 <span class="muted">· ${mdw(date)}</span></h2>
-    <p class="muted small" style="margin:0 0 6px">위 모임 날짜 기준입니다. 반별 코치 출석과 같은 기록이라 어느 쪽에서 눌러도 함께 바뀝니다.</p>
+    <p class="muted small ex" style="margin:0 0 6px">위 모임 날짜 기준입니다. 반별 코치 출석과 같은 기록이라 어느 쪽에서 눌러도 함께 바뀝니다.</p>
     <p class="small" style="margin:0;text-align:center">코치 ${all.length}명 중 <b>${all.filter(t => coachHere(t, date)).length}명</b> ${date > today() ? '참석 예정' : '출석'}</p>
     ${all.length?`<div class="btns caBtns">${date < COACH_FROM ? '<button class="btn" id="cAllO">빈 칸 모두 ○</button><button class="btn" id="cAllX">빈 칸 모두 X</button>' : ''}${isAdmin()?'<button class="btn" id="bulkTc">코치 일괄 등록</button>':''}</div>`:''}</section>
   ${groups.map(([c,l]) => `<section class="p"><h2>${c?`<span class="t-${c}">${c}반</span>`:'반 미배정 코치'} <span class="muted">· ${mdw(date)} · ${l.filter(t => coachHere(t, date)).length}/${l.length}명</span></h2>${l.map(row).join('')}</section>`).join('') || '<section class="p"><div class="empty">등록된 코치가 없습니다. 메뉴 → 코치 암송에서 코치를 등록하세요.</div></section>'}
@@ -4115,7 +4135,7 @@ function bulkCheck(o, kind){
 function bulkDlg(kind){
   const b = BULK[kind];
   const d = dlg(`<h2>${b.title}</h2>
-    <p class="muted small">① 양식을 받아 엑셀에서 채웁니다. ② [파일 선택]으로 올리면 미리보기가 나옵니다. ③ 확인하고 [등록]을 누릅니다.<br>엑셀(xlsx·xls)과 CSV가 가장 정확합니다. PDF·워드·txt는 '${b.head.join(' / ')}' 순서로 한 줄에 한 명씩 쓴 글만 읽을 수 있습니다.</p>
+    <p class="muted small ex">① 양식을 받아 엑셀에서 채웁니다. ② [파일 선택]으로 올리면 미리보기가 나옵니다. ③ 확인하고 [등록]을 누릅니다.<br>엑셀(xlsx·xls)과 CSV가 가장 정확합니다. PDF·워드·txt는 '${b.head.join(' / ')}' 순서로 한 줄에 한 명씩 쓴 글만 읽을 수 있습니다.</p>
     <div class="btns"><button class="btn" id="bTpl">양식 받기 (엑셀)</button><label class="btn pri" style="display:flex;align-items:center;justify-content:center;cursor:pointer">파일 선택<input type="file" id="bF" accept=".xlsx,.xls,.csv,.pdf,.docx,.hwpx,.txt" hidden></label></div>
     <div id="bP"></div><div class="err" id="bE"></div>
     <div class="btns"><button class="btn" data-close>닫기</button><button class="btn pri" id="bS" disabled>등록</button></div>`);
@@ -4188,7 +4208,7 @@ function weekSection(club, date){
   const sem = semOf(date), rows = weekScores(club, sem);
   return `<section class="p"><h2>${clubIc(club)}${sem.replace('-','년 ')}학기 주간 점수 · ${CLUBS[club]}</h2>
     <div class="chips" role="group" aria-label="클럽 고르기">${['SP','TT'].map(c => `<button class="chip sm ${c===club?'on':''}" data-bcls="${c}-${CLASSES[0]}" aria-pressed="${c===club}">${CLUBS[c]}</button>`).join('')}</div>
-    <p class="muted small" style="margin:0 0 6px">주마다 핸드북 + 게임 총합계입니다. 선은 팀 색깔이고, 점을 누르면 점수가 보입니다.</p>
+    <p class="muted small ex" style="margin:0 0 6px">주마다 핸드북 + 게임 총합계입니다. 선은 팀 색깔이고, 점을 누르면 점수가 보입니다.</p>
     ${lineChart(rows)}
     <div class="scroll"><table class="tbl wk eq"><thead><tr class="fhd tmh"><th style="width:20%" aria-label="주일"></th>${CLASSES.map(t => `<th><span class="tag tg-${t}">${t}</span></th>`).join('')}</tr></thead><tbody>
     ${[...rows].reverse().map(r => `<tr${r.w===date?' class="cur"':''}><td class="nm">${md(r.w)}</td>${CLASSES.map(t => { const k = r.rk[t]; return `<td>${rkMark(k)}<br><span class="rkv">${r.v[t].toLocaleString()}</span></td>`; }).join('')}</tr>`).join('') || `<tr><td colspan="5" class="muted">기록이 없습니다.</td></tr>`}</tbody></table></div></section>`;
@@ -4216,7 +4236,7 @@ function holdDlg(key){
   const d = dlg(`<h2>${esc(st.name)} · 미지급</h2><p class="muted">${esc(awardCfg(t.type).name)} · ${esc(t.detail)}</p>
     <div class="chips">${R.map(r => `<button class="chip" data-hr="${r}">${r}</button>`).join('')}</div>
     <label class="fld"><span>이유</span><input id="hR" maxlength="30" placeholder="결석"></label>
-    <p class="muted small">지급 대상 목록에 '미지급'으로 남아 다음에 잊지 않고 줄 수 있습니다.</p>
+    <p class="muted small ex">지급 대상 목록에 '미지급'으로 남아 다음에 잊지 않고 줄 수 있습니다.</p>
     <div class="btns">${holdOf(key)?'<button class="btn danger" id="hC">미지급 취소</button>':''}<button class="btn" data-close>닫기</button><button class="btn hold" id="hS">미지급 저장</button></div>`);
   if (holdOf(key)){ d.querySelector('#hR').value = holdOf(key).reason;
     d.querySelector('#hC').onclick = async () => { try { await setHold(key, null); closeDlg(); toast('미지급 표시를 지웠습니다'); render(true); } catch(_){} }; }
@@ -4533,7 +4553,7 @@ function viewPrint(){
   const groups = [...new Set(Object.values(EXPORTS).map(d => d.group))], per = perNow(), meet = pMeet(), pl = perList();
   const opt = (v, n, cur) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${n}</option>`;
   return `<section class="p"><h2>출력 (엑셀)</h2>
-    <p class="muted small" style="margin:0 0 8px">받을 항목을 고르면 한 엑셀 파일에 항목마다 시트(탭)로 들어갑니다. 제목·머리줄 색·줄무늬·테두리·필터가 자동으로 들어가 바로 인쇄할 수 있습니다.</p>
+    <p class="muted small ex" style="margin:0 0 8px">받을 항목을 고르면 한 엑셀 파일에 항목마다 시트(탭)로 들어갑니다. 제목·머리줄 색·줄무늬·테두리·필터가 자동으로 들어가 바로 인쇄할 수 있습니다.</p>
     <label class="fld"><span>기간 (출석·경기 표)</span><select id="pPer">${(pl.includes(per) ? pl : [per, ...pl]).map(p => opt(p, perName(p), per)).join('')}</select></label>
     <label class="fld"><span>모임 날짜 (전체 취합·회신·암송핀 표)</span><select id="pMeet">${meetDays().map(d => opt(d, d.slice(0,4)+'년 '+mdw(d), meet)).join('')}${opt('ALL', '기간 안의 모임 모두', meet)}</select></label>
     <div class="btns" style="margin:0 0 6px"><button class="btn" id="pAll">모두 고르기</button><button class="btn" id="pNone">모두 빼기</button></div>
@@ -4619,11 +4639,11 @@ function backOf(p, arg, tc){
 $('#btnBack').onclick = () => { location.hash = $('#btnBack').dataset.go || '#menu'; };
 $('#btnXls').onclick = () => { const p = (location.hash.slice(1) || 'about').split('/')[0], ks = TAB_EXPORTS[p]; if (!ks) return;
   if (ks.length === 1) return runExport(ks);
-  const d = dlg(`<h2>엑셀로 받기</h2><p class="muted small">이 화면에서 받을 수 있는 항목입니다.</p>${ks.map(k => `<label class="chk prow"><input type="checkbox" data-xk="${k}" checked> ${EXPORTS[k].name}</label>`).join('')}
+  const d = dlg(`<h2>엑셀로 받기</h2><p class="muted small ex">이 화면에서 받을 수 있는 항목입니다.</p>${ks.map(k => `<label class="chk prow"><input type="checkbox" data-xk="${k}" checked> ${EXPORTS[k].name}</label>`).join('')}
     <div class="btns"><button class="btn" data-close>닫기</button><button class="btn pri" id="xGo">엑셀로 받기</button></div>`);
   d.querySelector('#xGo').onclick = () => { const sel = [...d.querySelectorAll('[data-xk]:checked')].map(i => i.dataset.xk); closeDlg(); runExport(sel, sel.length === 1 ? '' : (titles0[p] || p)); }; };
 const titles0 = {board:'현황판', game:'경기', coachatt:'코치출석', items:'물품', students:'등록', student:'학생', today:'핸드북'};
-window.addEventListener('hashchange', e => { U.ed = ''; U.ntOpen = U.recInf = false;
+window.addEventListener('hashchange', e => { U.ed = ''; U.ntOpen = false; exOn.clear();
   /* 학생 카드를 연 화면을 기억해 ‹ 뒤로가기로 그곳에 돌아갑니다 (예: 핸드북 탭) */
   const prev = (e.oldURL.split('#')[1] || '').split('/')[0];
   /* 경기 점수표 → 종목 화면으로 갈 때 보던 위치를 기억, 돌아오면 그 위치로 */
@@ -4706,7 +4726,6 @@ $('#view').addEventListener('click', async e => {
     save('uniform', {items:[{sid:d.uni, date, on}]}).catch(()=>{});
     U.tDate = clubDayOf(date); syncAtt(d.uni, date, on); render(true); return;
   }
-  if (d.thelp){ U.tHelp = !U.tHelp; return render(true); }
   if (d.tdate){ U.tDate = d.tdate; return render(true); }
   if (d.nt){ if (duDirty()) duSave().catch(() => {}); U.ntOpen = U.dEd = false; history.replaceState(null, '', '#meet/'+d.nt); return render(true); }
   if (d.mid){ U.mid = d.mid; U.ntOpen = false; return render(true); }
@@ -4780,7 +4799,6 @@ $('#view').addEventListener('click', async e => {
     case 'duBankBt': return bankPick();
     case 'ntEd': return ntEdit();
     case 'ntSh': return ntSend();
-    case 'recInf': U.recInf = !U.recInf; return render(true);
     case 'ntFo': U.ntOpen = !U.ntOpen; return render(true);
     case 'duClose': { if (duDirty()) duSave().catch(() => {}); U.dEd = false; return render(); }
     case 'duSend': return duSendNow();
@@ -5013,7 +5031,7 @@ function view(opts){
  ctx=Object.assign({},opts,{data:Object.assign({},defaults,opts.data||{}),records:opts.records||{},people:opts.people||[]});
  const d=ctx.data;
  const edit=ctx.admin?'<details class="olyFeeCard" data-fee-editor><summary>회비 안내 수정</summary><div class="olyFeeGrid">'+fields.map(([k,n,t])=>editField(k,n,t,d)).join('')+'</div><p>현재 위치에서 바로 길찾기하려면 네이버 지도 장소의 위도와 경도를 입력하세요.</p><button type="button" class="btn pri" data-fee-save>안내 저장</button><p data-fee-feedback aria-live="polite"></p></details>':'';
- const pay=ctx.admin?'<section class="p" id="olyPaymentManagement"><h2>회비 납부</h2><p class="muted small">위에서 출전(✓)을 고른 어린이만 나옵니다. 이름을 눌러 함께 오는 가족 수를 넣고 완납을 누르세요.</p><div class="chips" style="margin:6px 0">'+[['SP','스팍스'],['TT','티엔티'],['ALL','전체']].map(([k,n])=>chip(n,payClub===k,'type="button" data-pay-club="'+k+'"','sm')).join('')+'</div><p data-pay-summary>'+summary()+'</p>'+
+ const pay=ctx.admin?'<section class="p" id="olyPaymentManagement"><h2>회비 납부</h2><p class="muted small ex">위에서 출전(✓)을 고른 어린이만 나옵니다. 이름을 눌러 함께 오는 가족 수를 넣고 완납을 누르세요.</p><div class="chips" style="margin:6px 0">'+[['SP','스팍스'],['TT','티엔티'],['ALL','전체']].map(([k,n])=>chip(n,payClub===k,'type="button" data-pay-club="'+k+'"','sm')).join('')+'</div><p data-pay-summary>'+summary()+'</p>'+
  (ctx.people.map(payRow).join('')||'<p>출전 신청자가 없습니다.</p>')+
  '<label><input type="checkbox" data-paid-only '+(ctx.paidOnly?'checked':'')+'> 납부자만 보기</label> '+
  '<div class="olyPayBtns capBtns"><button type="button" class="cbtn give" data-cap="납부" data-fee-report title="납부 명단 카톡으로 보내기" aria-label="납부 명단 카톡으로 보내기"><svg class="talkIc" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M12 2.800C6.300 2.800 1.700 6.400 1.700 10.900c0 2.900 1.900 5.400 4.800 6.800l-1.100 4c-.1.4.3.7.6.5l4.700-3.200c.4 0 .9.1 1.300.1 5.700 0 10.300-3.600 10.300-8.200S17.700 2.800 12 2.800zM7.5 9.500a1.350 1.350 0 1 0 0 2.700 1.350 1.350 0 0 0 0-2.700zM12 9.500a1.350 1.350 0 1 0 0 2.700 1.350 1.350 0 0 0 0-2.700zM16.5 9.500a1.350 1.350 0 1 0 0 2.700 1.350 1.350 0 0 0 0-2.700z"/></svg></button></div><p data-fee-feedback aria-live="polite"></p></section>':'';
@@ -5333,9 +5351,9 @@ async function runQ(){opRun=true;
  }
  opRun=false;}
 const pick=(p,val,label,cur)=>'<button type="button" class="rs '+(val==='출전'?'y':'n')+(cur===val?' on':'')+'" '+attr('response',val)+' '+attr('id',p.id)+' aria-pressed="'+(cur===val)+'" aria-label="'+esc(p.name)+' '+label+'" title="'+label+'">'+(val==='출전'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>')+'</button>';
-function entry(){const eligible=roster().filter(entryEligible),classes=ALL_CLS.filter(k=>eligible.some(p=>p.cls===k));if(!classes.includes(cls))cls=classes[0]||'';const list=eligible.filter(p=>p.cls===cls),s=state();const c={y:0,n:0,none:0};list.forEach(p=>{const v=s.responses[p.id];v==='출전'?c.y++:v==='미출전'?c.n++:c.none++;});const rows=list.map(p=>{const v=s.responses[p.id]||'';const nm=esc(p.name)+' <span class="small muted">'+esc(p.gradeLabel)+'</span>';return '<div class="row rr"><div class="grow">'+(isAdmin()?'<button type="button" class="name olyGoPay" '+attr('go-pay',p.id)+' title="회비 납부 칸 열기">'+nm+'<i aria-hidden="true">›</i></button>':'<div class="name">'+nm+'</div>')+'</div>'+pick(p,'출전','출전',v)+pick(p,'미출전','불참',v)+'</div>';}).join('');return '<section class="p"><h2>출전 신청</h2>'+clsPick(classes,cls)+'<p class="small" style="margin:0"><b>'+(cls?clsLabel(cls):'')+'</b> 출전 '+c.y+' · 불참 '+c.n+' · 미회신 '+c.none+'</p></section>'+'<section class="p"><h2>'+(cls?clsHead(cls):'')+' 어린이</h2><p class="muted small" style="margin:0 0 6px">✓는 출전, ✕는 불참입니다. 같은 단추를 다시 누르면 지워집니다. 출전을 고른 어린이는 현황 표와 팀 편성에 들어갑니다.'+(isAdmin()?' 이름을 누르면 회비 납부 칸이 열립니다.':'')+'</p>'+(rows||'<div class="empty">출전할 수 있는 어린이가 없습니다.</div>')+'<div style="display:flex;justify-content:center;gap:8px;margin-top:12px"><button class="cbtn give" type="button" '+attr('entry-share','1')+' aria-label="반 출전 명단 카톡으로 보내기" title="카톡으로 보내기" style="margin:0"><svg class="talkIc" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M12 2.800C6.300 2.800 1.700 6.400 1.700 10.900c0 2.900 1.900 5.400 4.800 6.800l-1.100 4c-.1.4.3.7.6.5l4.700-3.200c.4 0 .9.1 1.300.1 5.700 0 10.300-3.600 10.300-8.200S17.700 2.800 12 2.800zM7.5 9.500a1.350 1.350 0 1 0 0 2.700 1.350 1.350 0 0 0 0-2.700zM12 9.500a1.350 1.350 0 1 0 0 2.700 1.350 1.350 0 0 0 0-2.700zM16.5 9.500a1.350 1.350 0 1 0 0 2.700 1.350 1.350 0 0 0 0-2.700z"/></svg></button><button class="cbtn give" type="button" '+attr('entry-copy','1')+' aria-label="명단 복사" title="명단 복사" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></div></section>'+(isAdmin()?feeView('payments'):'')+statusSummary();}
+function entry(){const eligible=roster().filter(entryEligible),classes=ALL_CLS.filter(k=>eligible.some(p=>p.cls===k));if(!classes.includes(cls))cls=classes[0]||'';const list=eligible.filter(p=>p.cls===cls),s=state();const c={y:0,n:0,none:0};list.forEach(p=>{const v=s.responses[p.id];v==='출전'?c.y++:v==='미출전'?c.n++:c.none++;});const rows=list.map(p=>{const v=s.responses[p.id]||'';const nm=esc(p.name)+' <span class="small muted">'+esc(p.gradeLabel)+'</span>';return '<div class="row rr"><div class="grow">'+(isAdmin()?'<button type="button" class="name olyGoPay" '+attr('go-pay',p.id)+' title="회비 납부 칸 열기">'+nm+'<i aria-hidden="true">›</i></button>':'<div class="name">'+nm+'</div>')+'</div>'+pick(p,'출전','출전',v)+pick(p,'미출전','불참',v)+'</div>';}).join('');return '<section class="p"><h2>출전 신청</h2>'+clsPick(classes,cls)+'<p class="small" style="margin:0"><b>'+(cls?clsLabel(cls):'')+'</b> 출전 '+c.y+' · 불참 '+c.n+' · 미회신 '+c.none+'</p></section>'+'<section class="p"><h2>'+(cls?clsHead(cls):'')+' 어린이</h2><p class="muted small ex" style="margin:0 0 6px">✓는 출전, ✕는 불참입니다. 같은 단추를 다시 누르면 지워집니다. 출전을 고른 어린이는 현황 표와 팀 편성에 들어갑니다.'+(isAdmin()?' 이름을 누르면 회비 납부 칸이 열립니다.':'')+'</p>'+(rows||'<div class="empty">출전할 수 있는 어린이가 없습니다.</div>')+'<div style="display:flex;justify-content:center;gap:8px;margin-top:12px"><button class="cbtn give" type="button" '+attr('entry-share','1')+' aria-label="반 출전 명단 카톡으로 보내기" title="카톡으로 보내기" style="margin:0"><svg class="talkIc" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M12 2.800C6.300 2.800 1.700 6.400 1.700 10.900c0 2.900 1.900 5.400 4.800 6.800l-1.100 4c-.1.4.3.7.6.5l4.700-3.200c.4 0 .9.1 1.300.1 5.700 0 10.300-3.600 10.300-8.200S17.700 2.800 12 2.800zM7.5 9.500a1.350 1.350 0 1 0 0 2.700 1.350 1.350 0 0 0 0-2.700zM12 9.500a1.350 1.350 0 1 0 0 2.700 1.350 1.350 0 0 0 0-2.700zM16.5 9.500a1.350 1.350 0 1 0 0 2.700 1.350 1.350 0 0 0 0-2.700z"/></svg></button><button class="cbtn give" type="button" '+attr('entry-copy','1')+' aria-label="명단 복사" title="명단 복사" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></div></section>'+(isAdmin()?feeView('payments'):'')+statusSummary();}
 function entryText(){const ev=olyEvent(),s=state(),list=roster().filter(entryEligible).filter(p=>p.cls===cls);const L=['어와나 올림픽'+(ev?'('+md(ev.date)+')':'')+' 출전 신청~ '+clsName(cls)+' 명단입니다 ^^'];list.forEach((p,i)=>L.push((i+1)+'. '+p.name+' - '+({'출전':'출전','미출전':'불참'}[s.responses[p.id]]||'')));L.push((list.length+1)+'.','','출전 신청 입력: '+location.href.split('#')[0]+'#olympic');return L.join('\n');}
-function ratingView(){const eligible=selected(),classes=ALL_CLS.filter(k=>eligible.some(p=>p.cls===k));if(!classes.includes(cls))cls=classes[0]||'';return card('반별 경기력','<p class="muted small">반을 고르고 잘하는 선수에 \'우수\'를 눌러 주세요. 누르지 않은 선수는 보통으로 계산합니다.</p>'+(classes.length?clsPick(classes,cls)+byClub(eligible.filter(p=>p.cls===cls),p=>row(p,'<button type="button" class="olyPick best'+(ratings()[p.id]==='우수'?' on':'')+'" '+attr('rating','우수')+' '+attr('id',p.id)+' aria-pressed="'+(ratings()[p.id]==='우수')+'">우수</button>')):'<div class="empty">출전으로 고른 어린이가 없습니다. 신청 탭에서 먼저 출전을 눌러 주세요.</div>'));}
+function ratingView(){const eligible=selected(),classes=ALL_CLS.filter(k=>eligible.some(p=>p.cls===k));if(!classes.includes(cls))cls=classes[0]||'';return card('반별 경기력','<p class="muted small ex">반을 고르고 잘하는 선수에 \'우수\'를 눌러 주세요. 누르지 않은 선수는 보통으로 계산합니다.</p>'+(classes.length?clsPick(classes,cls)+byClub(eligible.filter(p=>p.cls===cls),p=>row(p,'<button type="button" class="olyPick best'+(ratings()[p.id]==='우수'?' on':'')+'" '+attr('rating','우수')+' '+attr('id',p.id)+' aria-pressed="'+(ratings()[p.id]==='우수')+'">우수</button>')):'<div class="empty">출전으로 고른 어린이가 없습니다. 신청 탭에서 먼저 출전을 눌러 주세요.</div>'));}
 function pool(){return selected().filter(p=>!p.age7&&(config.scope==='ALL'||p.club===config.scope)&&(config.mode==='male'?p.sex==='남':config.mode==='female'?p.sex==='여':true));}
 function typeOf(i){return config.mode==='custom'?config.types[i]:config.mode;}
 function allowed(p,i){const t=typeOf(i);return t==='male'?p.sex==='남':t==='female'?p.sex==='여':true;}
@@ -5538,7 +5556,7 @@ function lineupView(){
  const g=luGet();if(!g)return card('경기 출전표','<p class="muted">위에서 팀 편성을 저장하면 팀마다 출전표를 만들 수 있습니다.</p>');
  const {P}=g,edit=isAdmin(),cs=luClubs(),sv=luSv(),M0=12,ic=luClub==='SP'?VEST:POLO;
  const day=sv.savedAt?' <small class="muted">'+esc(String(sv.savedAt).slice(5,10).replace('-','/'))+' 저장</small>':'';
- let h='<p class="muted small">경기 규칙의 번호로 미리 채워 두었습니다. '+(edit?'칸을 눌러 바꾸고 아래 [저장]을 누르세요.':'관리자가 정한 출전표입니다.')+'</p>';
+ let h='<p class="muted small ex">경기 규칙의 번호로 미리 채워 두었습니다. '+(edit?'칸을 눌러 바꾸고 아래 [저장]을 누르세요.':'관리자가 정한 출전표입니다.')+'</p>';
  h+='<div class="chips luChips">'+cs.map(c=>chip(luName(c),c===luClub,attr('lu-club',c),'sm')).join('')+'</div>';
  h+=luDraft.teams.map((t,ti)=>{
   const nos=Object.values(t.nums),dup=nos.some((n,i)=>nos.indexOf(n)!==i),M=Math.max(M0,t.ids.length),fin=luFinal(ti,P,sv);
@@ -5546,7 +5564,7 @@ function lineupView(){
    '<div class="luNums">'+[...t.ids].sort((a,b)=>t.nums[a]-t.nums[b]).map(id=>{const p=P.get(id)||{};return '<div class="luNum">'+(edit?'<select '+attr('lu-num',ti+'|'+id)+' aria-label="'+esc(p.name||'')+' 번호">'+Array.from({length:M},(_,i)=>'<option'+(t.nums[id]===i+1?' selected':'')+'>'+(i+1)+'</option>').join('')+'</select>':'<b>'+t.nums[id]+'</b>')+'<span>'+esc(p.name||'(명단 없음)')+(p.gradeLabel?' <small>'+esc(p.gradeLabel)+'</small>':'')+'</span></div>';}).join('')+'</div>'+
    (dup?'<p class="note">같은 번호를 가진 선수가 있습니다.</p>':'')+luTable(t,P,edit,ti)+
    '<h4 class="luFinH">최종 확정 · '+(ti+1)+'팀</h4>'+(fin||'<p class="muted small">저장하면 여기에 확정된 출전 명단이 나옵니다.</p>')+'</div>';}).join('');
- h+='<p class="muted small">필요 숫자가 초록이면 고른 인원이 맞고, 빨강이면 다르거나 선수가 없는 번호가 있다는 뜻입니다.</p>';
+ h+='<p class="muted small ex">필요 숫자가 초록이면 고른 인원이 맞고, 빨강이면 다르거나 선수가 없는 번호가 있다는 뜻입니다.</p>';
  const ovN=luDraft.teams.reduce((s,t)=>s+luRows(luClub).filter(r=>(t.picks[r.k]||[]).length>luNeed(r)).length,0);if(ovN)h+='<p class="note luOvNote">⚠ 필요 인원을 넘게 고른 경기가 '+ovN+'개 있습니다. 빨간 줄을 확인해 주세요.</p>';
  if(luDraft.dirty&&sv.savedAt)h+='<p class="note">저장하지 않은 변경이 있습니다. 최종 확정 명단은 저장해야 바뀝니다.</p>';
  if(luMsg)h+='<p class="note">'+esc(luMsg)+'</p>';
@@ -5582,9 +5600,9 @@ function teamsView(){
  const modes=[['mixed','혼성팀'],['male','남자팀'],['female','여자팀'],['any','성별 제한 없음'],['custom','팀마다 지정']];
  const sel=(k,items,v)=>'<select '+attr(k,'')+'>'+options(items,v)+'</select>';
  const setRow=(l,k,items)=>'<div class="cg"><span class="cgl">'+l+'</span><div class="chips">'+items.map(([v,n])=>chip(n,String(config[k])===String(v),attr('set',k)+' '+attr('val',v),'sm')).join('')+'</div></div>';
- let h=(state().teamsStale?'<p class="note">명단이나 평가가 바뀌었습니다. 이전 편성은 보관 중입니다. 다시 편성해 저장하세요.</p>':'')+'<p class="muted small">7세는 팀 편성에서 빠집니다. 팀당 선수 최대 12명, 팀코치 2명입니다.</p><div class="olySet">'+setRow('클럽','scope',[['SP','스팍스'],['TT','티앤티'],['ALL','전체']])+setRow('구성','mode',modes)+setRow('팀 수','count',[[1,'1팀'],[2,'2팀'],[3,'3팀'],[4,'4팀']])+'<div class="cg"><span class="cgl">팀당</span><input class="olyNum" type="number" min="1" max="12" placeholder="자동" '+attr('size','')+' value="'+esc(config.size??'')+'"><span class="small muted">명 · 비우면 균등 편성</span></div></div>';
+ let h=(state().teamsStale?'<p class="note">명단이나 평가가 바뀌었습니다. 이전 편성은 보관 중입니다. 다시 편성해 저장하세요.</p>':'')+'<p class="muted small ex">7세는 팀 편성에서 빠집니다. 팀당 선수 최대 12명, 팀코치 2명입니다.</p><div class="olySet">'+setRow('클럽','scope',[['SP','스팍스'],['TT','티앤티'],['ALL','전체']])+setRow('구성','mode',modes)+setRow('팀 수','count',[[1,'1팀'],[2,'2팀'],[3,'3팀'],[4,'4팀']])+'<div class="cg"><span class="cgl">팀당</span><input class="olyNum" type="number" min="1" max="12" placeholder="자동" '+attr('size','')+' value="'+esc(config.size??'')+'"><span class="small muted">명 · 비우면 균등 편성</span></div></div>';
  if(config.mode==='custom')h+='<div class="olyWrap">'+Array.from({length:config.count},(_,i)=>'<label>'+(i+1)+'팀 <select '+attr('type',i)+'>'+options(modes.slice(0,4),config.types[i])+'</select></label>').join('')+'</div>';
- h+='<h3>학년별 팀당 인원</h3><table class="tbl olyQt"><thead><tr><th>학년</th><th>최소</th><th>최대</th></tr></thead><tbody>'+gradeRules.map((r,i)=>'<tr><td>'+(i+1)+'학년</td><td><input class="olyNum" type="number" min="0" max="99" '+attr('min',i)+' value="'+r.min+'"></td><td><input class="olyNum" type="number" min="0" max="99" '+attr('max',i)+' value="'+(r.max??'')+'" placeholder="없음"></td></tr>').join('')+'</tbody></table><div class="olyTools">'+tool('자동 편성',attr('generate','auto'),'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>',true)+tool('경기력 위주',attr('generate','skill'),'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>')+tool('코치 명부',attr('refresh-coaches','1'),'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>')+'</div><p class="muted small" style="text-align:center">두 방식 모두 학년 인원 규칙을 지키고, 팀마다 코치 2명을 함께 배정합니다. 같은 클럽 코치를 먼저, 담당 반 어린이가 많은 팀에 넣습니다. 코치 명부는 회원 명부에서 코치 '+activeTeachers().length+'명을 다시 불러옵니다.</p>';
+ h+='<h3>학년별 팀당 인원</h3><table class="tbl olyQt"><thead><tr><th>학년</th><th>최소</th><th>최대</th></tr></thead><tbody>'+gradeRules.map((r,i)=>'<tr><td>'+(i+1)+'학년</td><td><input class="olyNum" type="number" min="0" max="99" '+attr('min',i)+' value="'+r.min+'"></td><td><input class="olyNum" type="number" min="0" max="99" '+attr('max',i)+' value="'+(r.max??'')+'" placeholder="없음"></td></tr>').join('')+'</tbody></table><div class="olyTools">'+tool('자동 편성',attr('generate','auto'),'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>',true)+tool('경기력 위주',attr('generate','skill'),'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>')+tool('코치 명부',attr('refresh-coaches','1'),'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>')+'</div><p class="muted small ex" style="text-align:center">두 방식 모두 학년 인원 규칙을 지키고, 팀마다 코치 2명을 함께 배정합니다. 같은 클럽 코치를 먼저, 담당 반 어린이가 많은 팀에 넣습니다. 코치 명부는 회원 명부에서 코치 '+activeTeachers().length+'명을 다시 불러옵니다.</p>';
  if(message)h+='<p class="note">'+esc(message)+'</p>';
  if(!plan&&state().coachDraft?.length){coachPlan=JSON.parse(JSON.stringify(state().coachDraft));h+='<p class="muted">저장된 팀코치 선택</p>'+coachPlan.map((_,i)=>'<section class="olyTeam"><h3>'+(i+1)+'팀</h3>'+coachSlots(i)+'</section>').join('');}
  if(plan){h+=plan.map((g,i)=>'<section class="olyTeam"><h3>'+(i+1)+'팀 · '+g.length+'명</h3><p class="muted">'+[1,2,3,4,5,6].map(n=>n+'학년 '+gradeCount(g,n)+'명').join(' / ')+'</p>'+byClub(g,p=>row(p,plan.length>1?'<select '+attr('move',p.id)+' '+attr('from',i)+'><option value="">팀 이동</option>'+plan.map((_,j)=>i===j?'':'<option value="'+j+'">'+(j+1)+'팀</option>').join('')+'</select>':''))+coachSlots(i)+'</section>').join('');
@@ -5609,7 +5627,7 @@ globalThis.olyNoticeShareText=()=>olyNoticeText();
 globalThis.olyEmoText=k=>k==='prayer'?prayerText():k.startsWith('training')?trainingText():olyNoticeText();
 const NOTICE_F=[['meeting','모임 시간·장소','text','예: 오전 7시 교회 앞'],['address','주소','text',''],['items','준비물 (한 줄에 하나)','area',''],['conditions','참가 조건 (한 줄에 하나, 앞에 *)','area',''],['parking','주차 안내','area',''],['extra','기타 안내','area','']];
 const FEE_F=[['playerFee','출전선수 회비'],['adultFee','참관 어른 식대'],['childFee','참관 어린이 식대'],['pinFee','추가 핀 가격'],['teamFee','팀 참가비'],['maxPlayers','팀 선수 최대'],['maxCoaches','팀 코치 수']];
-function noticeForm(){const n=state().notice||{},f=Object.assign({},OlyFee.defaults,S.settings['olympicFee:'+yr]||{}),ev=olyEvent();const lv={v:styleOf('notice')};const d=dlg('<h2>올림픽 공지 고치기</h2><p class="muted small">날짜·장소·시간은 달력의 \''+esc(ev?ev.title:'올림픽')+'\' 일정에서 고칩니다.</p>'+emoBar(lv.v,'notice')+NOTICE_F.map(([k,l,t,ph])=>'<label class="fld"><span>'+l+'</span>'+(t==='area'?'<textarea data-nf="'+k+'">'+esc(n[k]||'')+'</textarea>':'<input data-nf="'+k+'" value="'+esc(n[k]||'')+'" placeholder="'+esc(ph)+'">')+'</label>').join('')+'<div class="lab">회비</div>'+FEE_F.map(([k,l])=>'<label class="fld"><span>'+l+'</span><input type="number" min="0" data-ff="'+k+'" value="'+esc(f[k])+'"></label>').join('')+'<label class="fld"><span>입금 기한</span><input type="date" data-ff="deadline" value="'+esc(f.deadline||'')+'"></label><div class="err" id="onE"></div><div class="btns"><button class="btn" data-close>닫기</button><button class="btn pri" id="onS">저장하고 전달</button></div>');const readN=()=>{const o=Object.assign({},n);d.querySelectorAll('[data-nf]').forEach(x=>o[x.dataset.nf]=x.value);return o;},readF=()=>{const o=Object.assign({},f);d.querySelectorAll('[data-ff]').forEach(x=>o[x.dataset.ff]=x.type==='number'?Math.max(0,Math.floor(Number(x.value)||0)):x.value);return o;};emoForm(d,lv,()=>{d.querySelector('[data-pv]').textContent=olyNoticeText({n:readN(),f:readF(),lv:lv.v}).replace(/\n+공지 보기: .*$/,'');});undoDlg(d);d.querySelector('#onS').onclick=()=>{const notice=Object.assign({},n);d.querySelectorAll('[data-nf]').forEach(x=>notice[x.dataset.nf]=x.value);const fee=Object.assign({},f);d.querySelectorAll('[data-ff]').forEach(x=>fee[x.dataset.ff]=x.type==='number'?Math.max(0,Math.floor(Number(x.value)||0)):x.value);if(ev){fee.date=ev.date;fee.time=ev.time||fee.time;fee.venue=ev.place||fee.venue;}fee.address=notice.address||fee.address;sendSave(d,d.querySelector('#onS'),'#onE',olyNoticeText({n:notice,f:fee,lv:lv.v}),async()=>{if(serverReady!==true){serverReady=null;await checkServer();}if(!await update('notice',{notice}))throw new Error('서버 업데이트를 확인해 주세요.');await saveSet('olympicFee:'+yr,fee);await saveStyle('notice',lv.v);});};}
+function noticeForm(){const n=state().notice||{},f=Object.assign({},OlyFee.defaults,S.settings['olympicFee:'+yr]||{}),ev=olyEvent();const lv={v:styleOf('notice')};const d=dlg('<h2>올림픽 공지 고치기</h2><p class="muted small ex">날짜·장소·시간은 달력의 \''+esc(ev?ev.title:'올림픽')+'\' 일정에서 고칩니다.</p>'+emoBar(lv.v,'notice')+NOTICE_F.map(([k,l,t,ph])=>'<label class="fld"><span>'+l+'</span>'+(t==='area'?'<textarea data-nf="'+k+'">'+esc(n[k]||'')+'</textarea>':'<input data-nf="'+k+'" value="'+esc(n[k]||'')+'" placeholder="'+esc(ph)+'">')+'</label>').join('')+'<div class="lab">회비</div>'+FEE_F.map(([k,l])=>'<label class="fld"><span>'+l+'</span><input type="number" min="0" data-ff="'+k+'" value="'+esc(f[k])+'"></label>').join('')+'<label class="fld"><span>입금 기한</span><input type="date" data-ff="deadline" value="'+esc(f.deadline||'')+'"></label><div class="err" id="onE"></div><div class="btns"><button class="btn" data-close>닫기</button><button class="btn pri" id="onS">저장하고 전달</button></div>');const readN=()=>{const o=Object.assign({},n);d.querySelectorAll('[data-nf]').forEach(x=>o[x.dataset.nf]=x.value);return o;},readF=()=>{const o=Object.assign({},f);d.querySelectorAll('[data-ff]').forEach(x=>o[x.dataset.ff]=x.type==='number'?Math.max(0,Math.floor(Number(x.value)||0)):x.value);return o;};emoForm(d,lv,()=>{d.querySelector('[data-pv]').textContent=olyNoticeText({n:readN(),f:readF(),lv:lv.v}).replace(/\n+공지 보기: .*$/,'');});undoDlg(d);d.querySelector('#onS').onclick=()=>{const notice=Object.assign({},n);d.querySelectorAll('[data-nf]').forEach(x=>notice[x.dataset.nf]=x.value);const fee=Object.assign({},f);d.querySelectorAll('[data-ff]').forEach(x=>fee[x.dataset.ff]=x.type==='number'?Math.max(0,Math.floor(Number(x.value)||0)):x.value);if(ev){fee.date=ev.date;fee.time=ev.time||fee.time;fee.venue=ev.place||fee.venue;}fee.address=notice.address||fee.address;sendSave(d,d.querySelector('#onS'),'#onE',olyNoticeText({n:notice,f:fee,lv:lv.v}),async()=>{if(serverReady!==true){serverReady=null;await checkServer();}if(!await update('notice',{notice}))throw new Error('서버 업데이트를 확인해 주세요.');await saveSet('olympicFee:'+yr,fee);await saveStyle('notice',lv.v);});};}
 const TR_F=[['target','대상','👥'],['period','접수기간','📅'],['pre','사전등록','💰'],['late','이후·현장등록','💳'],['mark','입금 시 표기','✍️'],['how','접수방법','🔗']];
 const TR_DEF={title:'2026년 Awana 올림픽 설명회 및 심판 교육 안내',target:'게임디렉터, 올림픽 코치 등',period:'2026년 2월 20일~3월 10일',pre:'10,000원 · 3월 10일까지 입금한 교회 대상 · 환불 없음 · 교재 제공',late:'20,000원 · 3월 11일부터',mark:'교회명/클럽명',how:'Awana 홈페이지 설명회 배너 또는 밴드 공지의 온라인 접수 링크',notes:'설명회 참석 교회에 출전 자격이 주어지며 Awana 유니폼을 착용합니다. 참석 인원에 따라 선착순으로 조정될 수 있습니다.\n3월 14일 오후 1~6시 서울 시내 교회(당시 미정), 올림픽 설명회 조현능. 3월 21일 오후 1~6시 파주 한소망교회, 선심 교육 박원중, 올림픽 설명회 장현기·주미연으로 안내되었습니다.'};
 const trData=()=>Object.assign({},TR_DEF,S.settings['olympicTraining:'+yr]||{});
