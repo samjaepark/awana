@@ -1415,7 +1415,7 @@ function heat(n, of){ const f = of ? n/of : 0; return f===0?'h0':f<.34?'h1':f<.6
 /* 주간 최종 점수표 (현황판의 암송핀 도전 아래): 전체 취합에서 고른 모임의 주 */
 function finalSection(date){
   return `<section class="p"><h2>주간 최종 점수표 <span class="muted">· ${(t => { t.setDate(t.getDate()-6); return mdw(iso(t)); })(new Date(date+"T00:00"))}~${mdw(date)}</span></h2>
-    <p class="muted small" style="margin:0">핸드북 = 출석·단복·워크북 지참·핸드북 암송. 암송핀 = 도전 성공(재도전은 제외)·학생 카드의 암송 말씀. 게임 = 경기·다섯 세기·응원·특별 점수.</p>
+    <p class="muted small" style="margin:0">핸드북 = 출석·단복·워크북 지참·핸드북 암송. 암송핀 = 도전 성공(예정된 도전 포함, 재도전은 제외)·학생 카드의 암송 말씀. 게임 = 경기·다섯 세기·응원·특별 점수.</p>
     <h3>${VEST}SPARKS</h3>${finalTable(date,'SP')}<h3>${POLO}T&amp;T</h3>${finalTable(date,'TT')}
     <div style="display:flex;justify-content:center;gap:8px;margin-top:8px"><button class="cbtn give on" id="shFinal" aria-label="최종 점수표 카톡으로 보내기" title="카톡으로 보내기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4C7 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9L6.5 20l3.6-2.2c.6.1 1.2.2 1.9.2 5 0 9-3.1 9-7s-4-7-9-7z"/></svg></button><button class="cbtn give" id="cpFinal" aria-label="최종 점수표 복사" title="복사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></div></section>`;
 }
@@ -2429,10 +2429,10 @@ function weekIdx(){
   S.att.forEach((m,k) => { const [sid,d] = k.split('|'); if (m === '○' && weekOf(d) < PIN_FROM) bump(sid, d, 'att'); });
   activeStudents().forEach(s => marksOf(s.id).forEach((m,d) => { if (m === '○' && d >= PIN_FROM) bump(s.id, d, 'att'); }));
   S.rec.forEach((d,k) => { const [sid,b,c] = k.split('|'); if (b !== 'MEM' && SEC_RE.test(c)) bump(sid, d, 'sec'); });
-  /* 암송핀: 도전에 성공(O)한 주에 바로 셉니다. 학생 카드의 암송 말씀도 세지만, 도전 성공으로 이미 센 구절을 그 주나 나중에 카드에 적은 것은 다시 세지 않고, 재도전(X)인 주에도 세지 않음 */
+  /* 암송핀: 도전한 주에 바로 셉니다(예정된 도전도 재도전(X)이 아니면 성공으로 봄). 학생 카드의 암송 말씀도 세지만, 도전 성공으로 이미 센 구절을 그 주나 나중에 카드에 적은 것은 다시 세지 않고, 재도전(X)인 주에도 세지 않음 */
   const won = new Map(), bad = new Set(); W.pins = new Map();
   const pin = (sid, w) => { bump(sid, w, 'mem'); W.pins.set(sid+'|'+w, (W.pins.get(sid+'|'+w)||0) + 1); };
-  S.recite.forEach((v,k) => { const [d,sid] = k.split('|'); if (!v || d < PIN_FROM || d > today()) return; const id = sid+'|'+(memCodeOf(v) || v), w = weekOf(d);
+  S.recite.forEach((v,k) => { const [d,sid] = k.split('|'); if (!v || d < PIN_FROM) return; const id = sid+'|'+(memCodeOf(v) || v), w = weekOf(d);
     if (S.reFail.has(k)) bad.add(id+'|'+w); else (won.get(id) || won.set(id, new Set()).get(id)).add(w); });
   won.forEach((ws,id) => ws.forEach(w => pin(id.split('|')[0], w)));
   S.rec.forEach((d,k) => { const [sid,b,c] = k.split('|'); if (b !== 'MEM' || !d) return; const id = sid+'|'+c, w = weekOf(d); if (!bad.has(id+'|'+w) && ![...(won.get(id) || [])].some(x => x <= w)) pin(sid, w); });
@@ -2472,7 +2472,7 @@ function semOf(d){ const y = +d.slice(0,4), m = +d.slice(5,7); return m === 1 ? 
 function gameDates(club){
   const ds = new Set();
   S.scores.forEach((v,k) => { const [d,c] = k.split('|'); if (c === club) ds.add(weekOf(d)); });
-  weekIdx().forEach((v,k) => { const [w,c] = k.split('|'); if (c === club) ds.add(w); });
+  weekIdx().forEach((v,k) => { const [w,c] = k.split('|'); if (c === club && w <= thisWeek()) ds.add(w); });   // 그래프·누계에는 이번 주까지만
   return [...ds].sort();
 }
 function weekRank(w, club){
