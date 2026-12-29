@@ -3307,7 +3307,8 @@ function duBase(sem){
     day:'', time:'오후 3시 20분 (간식을 먹고 진행하니 늦지 않게 와주세요)', place:'선교관 옥상 (이후 청소년센터 1층으로 이동)', fee:70000, use:'간식대', due:'',
     info: n === 2 ? `2학기는 기존 클럽원으로만 진행되며 신규 클럽원은 받지 않습니다. (${y+1}년 1학기에 신청을 부탁드립니다.)` : '신규 클럽원은 1학기에만 신청을 받습니다.', body:DU_BODY, pray:DU_PRAY, move:DU_MOVE, bodyOn:true, prayOn:true, moveOn:false, emo:1};
 }
-const duSem = () => U.dSem || semOf(today()), duKey = sem => 'dues:'+sem;
+/* 처음 열면 1학기 (지금이 2학기면 다가오는 1학기). 단추로 고른 뒤에는 고른 학기 */
+const duSem = () => U.dSem || [semOf(today()), nextSem(semOf(today()))].find(k => k.endsWith('-1')), duKey = sem => 'dues:'+sem;
 const duConf = sem => Object.assign(duBase(sem), S.settings[duKey(sem)] || {});
 const duNow = () => U.dDraft || duConf(duSem()), duDirty = () => !!U.dDraft;
 /* 입금 계좌: 처음에는 임의 값. 고친 값은 설정(duesBank)에 저장해 모든 기기에 똑같이 보임 */
