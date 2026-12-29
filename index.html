@@ -3354,6 +3354,13 @@ const dpDue = (sem, sid) => { const r = dpRec(sem, sid); return r.due === null |
 const dpState = (sem, sid) => { const p = dpRec(sem, sid).paid, n = dpDue(sem, sid); return !p ? '미납' : p === n ? '완납' : p < n ? '일부 납부' : '초과 확인'; };
 const dpKids = () => ALL_CLS.flatMap(clsStudents).filter(s => (U.dpClub || 'ALL') === 'ALL' || s.club === U.dpClub);
 const DU_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
+/* 납부 현황 글의 주소(#dues/pay/학기): 그 학기의 '회비 납부 확인' 명단으로 바로 감 */
+function openDues(){
+  const [, k, sem] = location.hash.slice(1).split('/'); history.replaceState(null, '', '#dues'); if (k !== 'pay') return;
+  if (/^\d{4}-[12]$/.test(sem||'') && sem !== duSem()){ if (duDirty()) duSave().catch(() => {}); U.dDraft = null; U.dSem = sem; }
+  U.dpClub = 'ALL'; U.dpPaid = false; U.dpOpen = '';
+  setTimeout(() => { const p = $('#duesPay'); if (p) p.scrollIntoView({block:'start'}); }, 150);
+}
 function viewDues(){
   if (!isAdmin()) return '<section class="p"><h2>회비공지</h2><p class="muted">관리자만 볼 수 있습니다.</p></section>';
   const sem = duSem(), c = duNow(), now = semOf(today()), sems = [...new Set([nextSem(now), now, sem, ...Object.keys(S.settings).filter(k => /^dues:\d{4}-[12]$/.test(k)).map(k => k.slice(5))])].sort((a, b) => a.slice(5).localeCompare(b.slice(5)) || a.localeCompare(b));   // 1학기 왼쪽, 2학기 오른쪽
@@ -3402,7 +3409,7 @@ function duListText(sem, ok, lv = emo012(duConf(sem).emo)){
   if (!ok.length) return '';
   const L = [payHead(lv, `${semLabel(sem)} 어와나 회비 납부 현황`)];
   ['SP','TT'].forEach(c => { const l = ok.filter(s => s.club === c); if (l.length) L.push('', payGrp(lv, c), ...l.map((s,i) => `${i+1}. ${s.name} - 완납${payMk(lv)}`)); });
-  return [...L, '', payEnd(lv, ok.length), '', '입금 체크하기: '+duLink(sem)].join('\n');
+  return [...L, '', payEnd(lv, ok.length), '', '입금 체크하기: '+location.href.split('#')[0]+'#dues/pay/'+sem].join('\n');
 }
 const dpListText = () => { const sem = duSem(); return emoPut(EMO_PAY+'dues:'+sem, duListText(sem, dpKids().filter(s => dpState(sem, s.id) === '완납'))); };
 /* ----- 학부모 화면 (#pay/학기, #pay/학기/어린이): 로그인 없이 열리고 앱 메뉴는 숨김. 다른 어린이의 납부 여부는 보여 주지 않음 -----
@@ -4486,7 +4493,7 @@ function render(keepScroll){
     case 'rsvp': if (arg){ const [ak, ad] = decodeURIComponent(location.hash.slice(1)).split('/').slice(1); if (ALL_CLS.includes(ak)) U.cls = ak; if (/^\d{4}-\d{2}-\d{2}$/.test(ad||'')) U.rDate = ad; history.replaceState(null, '', '#rsvp'); } html = viewRsvp(); break;
     case 'tee': if (arg) openTee(); html = viewOrder('tee'); break;
     case 'workbook': html = viewOrder('wb'); break;
-    case 'dues': html = viewDues(); break;
+    case 'dues': if (arg) openDues(); html = viewDues(); break;
     case 'docs': html = viewDocs(); break;
     case 'rules': html = viewRules(); break;
     case 'qa': html = window.olyQaView ? window.olyQaView() : ''; break;
