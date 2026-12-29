@@ -860,7 +860,7 @@ async function api(action, body){
 }
 let saveSeq = 0, savePending = 0;   // 불러오는 중에 저장한 것이 있으면 저장이 끝난 뒤 다시 불러오기 위해
 async function save(action, body){
-  if (action === 'setting') body = Object.assign({},body,{base:S.settings[body.key] ?? null});
+  if (action === 'setting') body = Object.assign({base:S.settings[body.key] ?? null},body);
   if (action === 'settings') body = Object.assign({},body,{items:(body.items||[]).map(it=>Object.assign({},it,{base:S.settings[it.key] ?? null}))});
   busy(1); saveSeq++; savePending++;
   try { const r = await api(action, body); savePending--; recSoon(); return r; }
@@ -3120,7 +3120,10 @@ document.addEventListener('input', e => { const el = e.target; if (!el.classList
   const back = el.value.slice(el.selectionStart).replace(/\D/g,'').length; el.value = wonFmt(wonNum(el.value));
   let i = el.value.length; for (let n = back; n > 0 && i > 0; ) if (/\d/.test(el.value[--i])) n--; el.setSelectionRange(i, i); });
 const tpFees = sem => Object.fromEntries(TP_FEE.map(([f]) => { const k = Object.keys(S.settings).filter(x => x.startsWith(`teeFee:${f}:`) && x.slice(8 + f.length) <= sem).sort().pop(); return [f, k ? +S.settings[k]||0 : 0]; }));
-const tpPut = (key, value) => { const job = save('setting', {key, value}); S.settings[key] = value; return job; };   // 저장을 먼저 보내야 서버가 '그 전 값'을 비교할 수 있음
+const softRender = () => setTimeout(() => { if (!isTyping()) render(true); }, 300);   // 다른 칸을 쓰는 중이면 다시 그리지 않음
+const tpQ = new Map();   // 같은 칸을 잇달아 고치면 차례대로 저장 (서버가 '그 전 값'과 비교하기 때문)
+const tpPut = (key, value) => { const base = S.settings[key] ?? null, go = () => save('setting', {key, value, base}); S.settings[key] = value;
+  const job = tpQ.has(key) ? tpQ.get(key).catch(() => {}).then(go) : go(); tpQ.set(key, job); const end = () => { if (tpQ.get(key) === job) tpQ.delete(key); }; job.then(end, end); return job; };
 const tpRec = (sem, sid) => Object.assign({paid:0, date:'', due:null}, S.settings[tpKey(sem, sid)] || {});
 const tpBase = (sem, s) => { const f = tpFees(sem), c = tpClub(s); return +f[c] ? +f[c] + (c === 'TC' ? +f.TIE||0 : 0) : 0; };
 const tpDue = (sem, s) => { const r = tpRec(sem, s.id); return r.due === null || r.due === '' ? tpBase(sem, s) : +r.due||0; };
@@ -3137,7 +3140,7 @@ function teePay(sem){
     const open = !on ? '' : `<div class="tpIn"><label class="olyFeeField"><span>받을 금액</span><input id="tpDue" type="text" class="won" inputmode="numeric" autocomplete="off" value="${wonFmt(tpDue(sem, s))}" placeholder="금액"></label>
       <label class="olyFeeField"><span>입금일</span><div class="olyDateBox"><b>${r.date ? md(r.date) : '-'}</b><input id="tpDate" type="date" value="${r.date}" aria-label="입금일" onclick="try{this.showPicker()}catch(_){}"></div></label></div>
       <p class="muted small" style="margin:6px 0 0;text-align:center">${base ? (isTC(s) ? `코치복 ${tpWon(f.TC)} + 넥타이 ${tpWon(f.TIE)}` : `${UNI_NAME[s.club]} ${tpWon(base)}`) : '위에 가격을 넣으면 받을 금액이 저절로 채워집니다.'}</p>
-      <div class="olyPayBtns"><button type="button" class="cbtn give${done?' on':''}" data-tpdone="${s.id}" aria-pressed="${done}" aria-label="완납으로 저장" title="완납으로 저장 (다시 누르면 취소)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></button><button type="button" class="cbtn give" data-tpsave="${s.id}" aria-label="금액·입금일 저장" title="금액·입금일 저장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg></button><button type="button" class="cbtn give on" data-tptalk="${s.id}" aria-label="카톡으로 보내기" title="카톡으로 보내기">${TP_TALK}</button></div><p class="olyPayHint muted">완납 · 저장 · 카톡 &nbsp;|&nbsp; 완납은 다시 누르면 취소됩니다</p>`;
+      <div class="olyPayBtns"><button type="button" class="cbtn give${done?' on':''}" data-tpdone="${s.id}" aria-pressed="${done}" aria-label="완납" title="완납 (다시 누르면 미납)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></button><button type="button" class="cbtn give on" data-tptalk="${s.id}" aria-label="카톡으로 보내기" title="카톡으로 보내기">${TP_TALK}</button></div><p class="olyPayHint muted">완납 · 카톡 &nbsp;|&nbsp; 완납은 다시 누르면 미납이 됩니다</p>`;
     return `<div class="tpRow${on?' on':''}" data-tpid="${s.id}"><button type="button" class="tpHd" data-tpopen="${s.id}" aria-expanded="${on}">${clsDot(s)}<b>${esc(s.name)}</b><em>${v ? esc(v) : '사이즈 미선택'}</em><span class="${done?'ok':'no'}">${r.paid ? `${r.date ? md(r.date)+' ' : ''}입금 ${tpWon(r.paid)} · ` : ''}${st}</span></button>${open}</div>`; };
   return `<section class="p" id="teePay"><h2>티 주문 입금현황 <span class="muted">· ${semLabel(sem)}</span></h2>
     <p class="muted small" style="margin:0">위 표에서 사이즈를 고르고 이름을 누르면 그 사람 칸이 열립니다. 입금되면 완납을 누르세요.</p>
@@ -3165,8 +3168,8 @@ function tpSave(sid, done){
     if (was && r.paid === n){ v.paid = 0; v.date = ''; }
     else { if (!n) return toast('받을 금액을 먼저 넣으세요'); v.paid = n; if (!v.date) v.date = today(); }
   }
-  const key = tpKey(sem, sid); U.ordSem = sem; const job = tpPut(key, v); render(true);
-  job.then(() => toast(!done ? '저장했습니다' : v.paid ? `${s.name} 완납으로 저장했습니다` : '완납을 취소했습니다')).catch(() => {});
+  const key = tpKey(sem, sid); U.ordSem = sem; const job = tpPut(key, v); if (done) render(true); else softRender();
+  job.then(() => toast(!done ? '저장했습니다' : v.paid ? `${s.name} 완납으로 저장했습니다` : '미납으로 바꿨습니다')).catch(() => {});
 }
 function tpGo(sid){
   const sem = U.ordSem || ordLast(); if (!tpPeople(sem).some(s => s.id === sid)) return toast('사이즈를 먼저 골라 주세요');
@@ -3248,13 +3251,13 @@ function duInput(el){
     if (el.type === 'date') el.previousElementSibling.textContent = el.value ? mdw(el.value) : '날짜 고르기'; }
   const p = $('#duPrev'); if (p) p.textContent = duText();
 }
-async function duSave(){ const sem = duSem(), v = duNow(); await tpPut(duKey(sem), v); U.dDraft = null; render(true); }
+function duSave(){ const v = duNow(); U.dDraft = null; return tpPut(duKey(duSem()), v); }
 const dpKey = (sem, sid) => `olympicPayments:dues:${sem}:${sid}`;
 const dpRec = (sem, sid) => Object.assign({paid:0, date:'', due:null, by:''}, S.settings[dpKey(sem, sid)] || {});
 const dpDue = (sem, sid) => { const r = dpRec(sem, sid); return r.due === null || r.due === '' ? +duConf(sem).fee||0 : +r.due||0; };
 const dpState = (sem, sid) => { const p = dpRec(sem, sid).paid, n = dpDue(sem, sid); return !p ? '미납' : p === n ? '완납' : p < n ? '일부 납부' : '초과 확인'; };
 const dpKids = () => ALL_CLS.flatMap(clsStudents).filter(s => (U.dpClub || 'ALL') === 'ALL' || s.club === U.dpClub);
-const DU_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>', DU_DISK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg>';
+const DU_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
 function viewDues(){
   if (!isAdmin()) return '<section class="p"><h2>회비공지</h2><p class="muted">관리자만 볼 수 있습니다.</p></section>';
   const sem = duSem(), c = duNow(), now = semOf(today()), sems = [...new Set([nextSem(now), now, sem, ...Object.keys(S.settings).filter(k => /^dues:\d{4}-[12]$/.test(k)).map(k => k.slice(5))])].sort().reverse();
@@ -3267,7 +3270,7 @@ function viewDues(){
   const list = U.dpPaid ? all.filter(s => dpRec(sem, s.id).paid) : all, sum = all.reduce((n,s) => n + dpRec(sem, s.id).paid, 0);
   const row = s => { const r = dpRec(sem, s.id), st = dpState(sem, s.id), on = U.dpOpen === s.id, done = st === '완납';
     const open = !on ? '' : `<div class="tpIn"><label class="olyFeeField"><span>받을 금액</span><input id="dpDue" type="text" class="won" inputmode="numeric" autocomplete="off" value="${wonFmt(dpDue(sem, s.id))}"></label><label class="olyFeeField"><span>입금일</span><div class="olyDateBox"><b>${r.date ? md(r.date) : '-'}</b><input id="dpDate" type="date" value="${esc(r.date)}" aria-label="입금일" onclick="try{this.showPicker()}catch(_){}"></div></label></div>
-      <div class="olyPayBtns"><button type="button" class="cbtn give${done?' on':''}" data-dpdone="${s.id}" aria-pressed="${done}" aria-label="완납으로 저장" title="완납으로 저장 (다시 누르면 취소)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></button><button type="button" class="cbtn give" data-dpsave="${s.id}" aria-label="금액·입금일 저장" title="금액·입금일 저장">${DU_DISK}</button></div><p class="olyPayHint muted">완납 · 저장 &nbsp;|&nbsp; 완납은 다시 누르면 취소됩니다</p>`;
+      <div class="olyPayBtns"><button type="button" class="cbtn give${done?' on':''}" data-dpdone="${s.id}" aria-pressed="${done}" aria-label="완납" title="완납 (다시 누르면 미납)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></button><button type="button" class="cbtn give on" data-dptalk="${s.id}" aria-label="납부 현황 카톡으로 보내기" title="납부 현황 카톡으로 보내기">${TP_TALK}</button></div><p class="olyPayHint muted">완납 · 카톡 &nbsp;|&nbsp; 완납은 다시 누르면 미납이 됩니다</p>`;
     return `<div class="tpRow${on?' on':''}" data-dpid="${s.id}"><button type="button" class="tpHd" data-dpopen="${s.id}" aria-expanded="${on}">${clsDot(s)}<b>${esc(s.name)}</b><span class="${done?'ok':'no'}">${r.paid ? `${r.date ? md(r.date)+' ' : ''}입금 ${tpWon(r.paid)} · ` : ''}${st}${r.paid && r.by === '학부모' ? '<br>학부모 체크' : ''}</span></button>${open}</div>`; };
   return `<section class="p duF"><h2>회비 안내문 <span class="muted">· ${semLabel(sem)}</span></h2>
     <label class="fld" style="margin-top:0"><span>학기</span><select id="duSem">${sems.map(x => `<option value="${x}" ${x===sem?'selected':''}>${semLabel(x)}</option>`).join('')}</select></label>
@@ -3275,7 +3278,7 @@ function viewDues(){
     <label class="olyFeeField" style="grid-column:1/-1"><span>입금 계좌 (저장하지 않음)</span><input id="duAcct" type="text" autocomplete="off" value="${esc(U.dAcct||'')}" placeholder="보낼 때 넣어 주세요"></label></div>
     ${F('info')}${F('move')}${F('body')}${F('pray')}</section>
   <section class="p"><h2>보낼 글</h2><pre class="ntext" id="duPrev">${esc(duText())}</pre>
-    <div class="olyPayBtns" style="margin-top:10px"><button type="button" class="cbtn give" id="duSave" aria-label="안내문 저장" title="안내문 저장">${DU_DISK}</button><button type="button" class="cbtn give on" id="duSend" aria-label="안내문 카톡으로 보내기" title="안내문 카톡으로 보내기">${TP_TALK}</button><button type="button" class="cbtn give" id="duCopy" aria-label="안내문 복사" title="안내문 복사">${DU_COPY}</button></div><p class="olyPayHint muted">저장 · 카톡 · 복사</p></section>
+    <div class="olyPayBtns" style="margin-top:10px"><button type="button" class="cbtn give on" id="duSend" aria-label="안내문 카톡으로 보내기" title="안내문 카톡으로 보내기">${TP_TALK}</button><button type="button" class="cbtn give" id="duCopy" aria-label="안내문 복사" title="안내문 복사">${DU_COPY}</button></div><p class="olyPayHint muted">카톡 · 복사 &nbsp;|&nbsp; 고친 내용은 저절로 저장됩니다</p></section>
   <section class="p" id="duesPay"><h2>회비 납부 확인 <span class="muted">· ${semLabel(sem)}</span></h2>
     <p class="muted small" style="margin:0">학부모가 카톡 주소에서 체크하면 여기에 바로 나옵니다. 이름을 누르면 고칠 수 있습니다.</p>
     <div class="chips" style="margin:6px 0">${[['SP','스팍스'],['TT','티엔티'],['ALL','전체']].map(([k,n]) => chip(n, (U.dpClub||'ALL') === k, `type="button" data-dpclub="${k}"`, 'sm')).join('')}</div>
@@ -3291,8 +3294,8 @@ function dpSave(sid, done){
     if (was && r.paid === n){ v.paid = 0; v.date = ''; v.by = ''; }
     else { if (!n) return toast('받을 금액을 먼저 넣으세요'); v.paid = n; v.by = '관리자'; if (!v.date) v.date = today(); }
   }
-  const job = tpPut(dpKey(sem, sid), v); render(true);
-  job.then(() => toast(!done ? '저장했습니다' : v.paid ? `${s.name} 완납으로 저장했습니다` : '완납을 취소했습니다')).catch(() => {});
+  const job = tpPut(dpKey(sem, sid), v); if (done) render(true); else softRender();   // 바로 다시 그리면 이어서 누른 완납이 먹히지 않음
+  job.then(() => toast(!done ? '저장했습니다' : v.paid ? `${s.name} 완납으로 저장했습니다` : '미납으로 바꿨습니다')).catch(() => {});
 }
 /* 단체방 공지: 완납한 어린이 명단 (관리자 화면과 학부모 화면이 같은 글을 씀) */
 function duListText(sem, ok){
@@ -4558,13 +4561,12 @@ $('#view').addEventListener('click', async e => {
   if (d.dpopen){ U.dpOpen = U.dpOpen === d.dpopen ? '' : d.dpopen; return render(true); }
   if (d.dpclub){ U.dpClub = d.dpclub; return render(true); }
   if (d.dpdone) return dpSave(d.dpdone, true);
-  if (d.dpsave) return dpSave(d.dpsave, false);
+  if (d.dptalk){ if (dpState(duSem(), d.dptalk) !== '완납') return toast('완납을 먼저 눌러 주세요'); const x = dpListText(); return x && shareText(x); }
   if (d.tpgo) return tpGo(d.tpgo);
   if (d.tpopen){ U.tpOpen = U.tpOpen === d.tpopen ? '' : d.tpopen; return render(true); }
   if (d.tpclub){ U.tpClub = d.tpclub; return render(true); }
   if (d.tpdone) return tpSave(d.tpdone, true);
-  if (d.tpsave) return tpSave(d.tpsave, false);
-  if (d.tptalk){ const x = teePayText(d.tptalk); return x ? shareText(x) : toast('완납으로 저장한 뒤 보낼 수 있습니다'); }
+  if (d.tptalk){ const x = teePayText(d.tptalk); return x ? shareText(x) : toast('완납을 먼저 눌러 주세요'); }
   if (d.otab){ U.ordTab = d.otab; return render(true); }
   if (d.ord){ const [sid, v] = d.ord.split('|'); return setOrder(location.hash.startsWith('#tee') ? 'tee' : 'wb', sid, v); }
   if (d.unrecite) return setRecite(d.unrecite, '');
@@ -4597,7 +4599,6 @@ $('#view').addEventListener('click', async e => {
     case 'addRecite': return reciteForm();
     case 'shTee': return shareText(teeText());
     case 'cpTee': return copyText(teeText());
-    case 'duSave': return duSave().then(() => toast('안내문을 저장했습니다')).catch(() => {});
     case 'duSend': case 'duCopy': { if (!(U.dAcct||'').trim()){ toast('입금 계좌를 넣어 주세요'); return $('#duAcct').focus(); }
       const x = duText(); if (duDirty()) duSave().catch(() => {}); return t.id === 'duSend' ? shareText(x) : copyText(x); }
     case 'dpShare': case 'dpCopy': { const x = dpListText(); return !x ? toast('완납한 어린이가 없습니다') : t.id === 'dpShare' ? shareText(x) : copyText(x); }
@@ -4672,12 +4673,13 @@ $('#view').addEventListener('change', e => {
   if (e.target.id === 'rDate'){ U.rDate = U.tDate = e.target.value; render(true); }
   if (e.target.id === 'cDate'){ U.rDate = e.target.value; render(true); }
   if (e.target.id === 'recDate' || e.target.id === 'recDate2'){ U.recDate = e.target.value; render(true); recSoon(1500); }
+  if (e.target.dataset.du){ if (duDirty()) duSave().then(() => toast('안내문을 저장했습니다')).catch(() => {}); return; }
   if (e.target.id === 'duSem'){ U.dSem = e.target.value; U.dDraft = null; return render(true); }
   if (e.target.id === 'dpPaid'){ U.dpPaid = e.target.checked; return render(true); }
-  if (e.target.id === 'dpDate'){ e.target.previousElementSibling.textContent = e.target.value ? md(e.target.value) : '-'; return; }
+  if (e.target.id === 'dpDate' || e.target.id === 'dpDue'){ if (e.target.id === 'dpDate') e.target.previousElementSibling.textContent = e.target.value ? md(e.target.value) : '-'; return dpSave(e.target.closest('[data-dpid]').dataset.dpid, false); }
   if (e.target.id === 'tpPaid'){ U.tpPaid = e.target.checked; return render(true); }
-  if (e.target.id === 'tpDate'){ e.target.previousElementSibling.textContent = e.target.value ? md(e.target.value) : '-'; return; }
-  if (e.target.dataset.tpfee){ const sem = U.ordSem || ordLast(), v = wonNum(e.target.value); setTimeout(() => render(true), 300); tpPut(`teeFee:${e.target.dataset.tpfee}:${sem}`, v).then(() => toast('가격을 저장했습니다')).catch(() => {}); return; }
+  if (e.target.id === 'tpDate' || e.target.id === 'tpDue'){ if (e.target.id === 'tpDate') e.target.previousElementSibling.textContent = e.target.value ? md(e.target.value) : '-'; return tpSave(e.target.closest('[data-tpid]').dataset.tpid, false); }
+  if (e.target.dataset.tpfee){ const sem = U.ordSem || ordLast(), v = wonNum(e.target.value); softRender(); tpPut(`teeFee:${e.target.dataset.tpfee}:${sem}`, v).then(() => toast('가격을 저장했습니다')).catch(() => {}); return; }
   if (e.target.id === 'ordSem'){ U.ordSem = e.target.value; render(true); }
   if (e.target.id === 'bDate'){ U.bDate = e.target.value; render(true); }
   if (e.target.id === 'awWeek'){ U.awWeek = e.target.value; render(true); }
@@ -4820,7 +4822,7 @@ function payRow(p){
  const index=paidPeople().findIndex(x=>x.id===p.id);
  return '<details class="olyPayRow" data-pay-id="'+e(p.id)+'" data-club="'+e(p.club||'')+'" '+((ctx.paidOnly&&r.paid<=0)||(payClub!=='ALL'&&p.club!==payClub)?'hidden':'')+'><summary><b><i data-pay-number '+(!ctx.paidOnly||index<0?'hidden':'')+'>'+(index<0?'':index+1+'. ')+'</i>'+e(p.name)+' ('+e(p.grade)+')</b><span data-pay-status>'+e(paySummary(r,ctx.data))+'</span></summary><div class="olyPayLine">'+
  payField('adults','어른',r)+payField('children','어린이',r)+payField('pins','추가 핀',r)+payField('override','조정액',r)+payField('paidDate','입금일',r,'date')+
- '</div><div class="olyPayAmount" aria-live="polite"><span>입금 예정액</span><strong data-pay-total>'+money(n)+'</strong><small data-pay-breakdown>'+e(breakdown(r,ctx.data))+'</small></div><div class="olyPayBtns"><button type="button" class="cbtn give'+(status(r,ctx.data)==='완납'?' on':'')+'" data-pay-complete title="완납으로 저장 (다시 누르면 취소)" aria-label="완납으로 저장" aria-pressed="'+(status(r,ctx.data)==='완납')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></button><button type="button" class="cbtn give" data-pay-save title="입금 내역 저장" aria-label="입금 내역 저장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg></button>'+payShareButton(r)+'</div><p class="olyPayHint">완납 · 저장 · 카톡 &nbsp;|&nbsp; 완납은 다시 누르면 취소됩니다</p><p data-pay-feedback aria-live="polite"></p></details>';
+ '</div><div class="olyPayAmount" aria-live="polite"><span>입금 예정액</span><strong data-pay-total>'+money(n)+'</strong><small data-pay-breakdown>'+e(breakdown(r,ctx.data))+'</small></div><div class="olyPayBtns"><button type="button" class="cbtn give'+(status(r,ctx.data)==='완납'?' on':'')+'" data-pay-complete title="완납 (다시 누르면 미납)" aria-label="완납" aria-pressed="'+(status(r,ctx.data)==='완납')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></button>'+payShareButton(r)+'</div><p class="olyPayHint">완납 · 카톡 &nbsp;|&nbsp; 완납은 다시 누르면 미납이 됩니다</p><p data-pay-feedback aria-live="polite"></p></details>';
 }
 function view(opts){
  ctx=Object.assign({},opts,{data:Object.assign({},defaults,opts.data||{}),records:opts.records||{},people:opts.people||[]});
@@ -4838,6 +4840,15 @@ function summary(){
  const a=ctx.people.filter(p=>payClub==='ALL'||p.club===payClub).map(p=>record(ctx.records[p.id])),counts={};a.forEach(r=>{const s=status(r,ctx.data);counts[s]=(counts[s]||0)+1;});
  return '전체 '+a.length+'명 · 완납 '+(counts['완납']||0)+'명 · 일부 납부 '+(counts['일부 납부']||0)+'명 · 미납 '+(counts['미납']||0)+'명 · 초과 확인 '+(counts['초과 확인']||0)+'명';
 }
+function putPay(root,row,id,r){
+  ctx.saveRecord(id,r);ctx.records[id]=r;
+  row.querySelector('[data-pay-field="paidDate"]').value=r.paidDate||'';row.querySelector('[data-date-show]').textContent=r.paidDate?r.paidDate.slice(5).replace('-','/'):'-';
+  const done=status(r,ctx.data)==='완납',cb=row.querySelector('[data-pay-complete]');cb.classList.toggle('on',done);cb.setAttribute('aria-pressed',done);
+  row.querySelector('[data-pay-status]').textContent=paySummary(r,ctx.data);
+  row.querySelector('[data-pay-total]').textContent=money(expected(r,ctx.data));
+  row.querySelector('[data-pay-breakdown]').textContent=breakdown(r,ctx.data);
+  root.querySelector('[data-pay-summary]').textContent=summary();applyPaidFilter(root);
+}
 function readRow(row){const v={};row.querySelectorAll('[data-pay-field]').forEach(el=>v[el.dataset.payField]=el.value);return record(v);}
 function readConfig(root){
  const d=Object.assign({},ctx.data);root.querySelectorAll('[data-fee-config]').forEach(el=>{
@@ -4847,6 +4858,10 @@ function readConfig(root){
 document.addEventListener('change',ev=>{
  const root=ev.target.closest('.olyFeeRoot');if(!root||!ctx)return;
  if(ev.target.matches('[data-paid-only]'))applyPaidFilter(root);
+ if(ev.target.matches('[data-pay-field]')&&ctx.admin){   // 고친 값은 저절로 저장
+  const row=ev.target.closest('[data-pay-id]'),id=row.dataset.payId,old=record(ctx.records[id]),r=readRow(row);r.paid=old.paid;
+  if(JSON.stringify(r)!==JSON.stringify(old)){putPay(root,row,id,r);row.querySelector('[data-pay-feedback]').textContent='저장했습니다.';}
+ }
 });
 document.addEventListener('input',ev=>{
  const root=ev.target.closest('.olyFeeRoot');if(!root||!ctx)return;
@@ -4874,25 +4889,18 @@ document.addEventListener('click',async ev=>{
  }
  if(b.hasAttribute('data-pay-share')&&ctx.admin){
   const row=b.closest('[data-pay-id]'),text=individualReport(row.dataset.payId),msg=row.querySelector('[data-pay-feedback]');
-  if(!text){msg.textContent='입금 내역을 먼저 저장하세요.';return;}
+  if(!text){msg.textContent='완납을 먼저 눌러 주세요.';return;}
   if(!globalThis.OlyShare){msg.textContent='공유 기능을 불러오지 못했습니다.';return;}
   globalThis.OlyShare.openText(text);return;
  }
- if((b.hasAttribute('data-pay-save')||b.hasAttribute('data-pay-complete'))&&ctx.admin){
+ if(b.hasAttribute('data-pay-complete')&&ctx.admin){
   const row=b.closest('[data-pay-id]'),id=row.dataset.payId,old=record(ctx.records[id]),r=readRow(row),msg=row.querySelector('[data-pay-feedback]');
   r.paid=old.paid;
-  if(b.hasAttribute('data-pay-complete')){
-   const due=expected(r,ctx.data);
-   if(status(old,ctx.data)==='완납'&&old.paid===due){r.paid=0;r.paidDate='';msg.textContent='완납을 취소했습니다.';}
+  {const due=expected(r,ctx.data);
+   if(status(old,ctx.data)==='완납'&&old.paid===due){r.paid=0;r.paidDate='';msg.textContent='미납으로 바꿨습니다.';}
    else{r.paid=due;if(!r.paidDate)r.paidDate=today();msg.textContent='완납으로 저장했습니다.';}
-  }else msg.textContent='저장했습니다.';
-  ctx.saveRecord(id,r);ctx.records[id]=r;
-  row.querySelector('[data-pay-field="paidDate"]').value=r.paidDate||'';row.querySelector('[data-date-show]').textContent=r.paidDate?r.paidDate.slice(5).replace('-','/'):'-';
-  const done=status(r,ctx.data)==='완납',cb=row.querySelector('[data-pay-complete]');cb.classList.toggle('on',done);cb.setAttribute('aria-pressed',done);
-  row.querySelector('[data-pay-status]').textContent=paySummary(r,ctx.data);
-  row.querySelector('[data-pay-total]').textContent=money(expected(r,ctx.data));
-  row.querySelector('[data-pay-breakdown]').textContent=breakdown(r,ctx.data);
-  root.querySelector('[data-pay-summary]').textContent=summary();applyPaidFilter(root);return;
+  }
+  putPay(root,row,id,r);return;
  }
  if(b.hasAttribute('data-fee-report')&&ctx.admin){
   const msg=root.querySelector('[data-fee-feedback]');
