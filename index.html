@@ -2510,15 +2510,16 @@ function weekTalents(w, club){
 /* 현황판의 달란트 지급 표: 1등 반 → 2등 반 → 그 밖의 암송핀 획득 */
 function talentTable(w, club){
   const cfg = gameCfg(), r = weekRank(w, club), tl = weekTalents(w, club), W = weekIdx(), num = n => n ? n.toLocaleString() : '-', sum = k => tl.reduce((n,x) => n + x[k], 0);
-  const row = x => `<tr><td><span class="rcn">${clsDot(x.s)}${esc(x.s.name)}</span></td><td>${num(x.a)}</td><td>${num(x.p)}</td><td><b>${num(x.n)}</b></td></tr>`;
-  const team = (list, k, each) => list.map(t => { const n = clsStudents(club+'-'+t).filter(s => (W.came.get(s.id) || new Set()).has(w)).length, mine = tl.filter(x => x.s.cls === t), pin = mine.reduce((m,x) => m + x.p, 0);
-    return `<tr class="tlg tl-${t}"><td colspan="3">${list.length > 1 ? '공동 ' : ''}${k}등 ${t}반 · 출석 ${n}명×${each}${pin ? ' + 암송핀 '+pin : ''}</td><td>${n*each + pin}</td></tr>` + mine.map(row).join(''); }).join('');
+  const vals = [...new Set(Object.values(r.tot))].filter(v => v > 0).sort((a,b) => b-a), rkOf = t => { const i = vals.indexOf(r.tot[t]); return i < 0 ? '-' : (i+1)+'등'; };
+  const row = x => `<tr><td><span class="rcn">${clsDot(x.s)}${esc(x.s.name)}</span></td><td>${rkOf(x.s.cls)}</td><td>${num(x.a)}</td><td>${num(x.p)}</td><td><b>${num(x.n)}</b></td></tr>`;
+  const team = (list, k, each) => !list.length ? `<tr class="tlg tl-x"><td colspan="4">${k}등 · 아직 점수 난 반이 없습니다</td><td>-</td></tr>` : list.map(t => { const n = clsStudents(club+'-'+t).filter(s => (W.came.get(s.id) || new Set()).has(w)).length, mine = tl.filter(x => x.s.cls === t), pin = mine.reduce((m,x) => m + x.p, 0);
+    return `<tr class="tlg tl-${t}"><td colspan="4">${list.length > 1 ? '공동 ' : ''}${k}등 ${t}반 · 출석 ${n}명×${each}${pin ? ' + 암송핀 '+pin : ''}</td><td>${n*each + pin}</td></tr>` + mine.map(row).join(''); }).join('');
   const rest = tl.filter(x => !r.first.includes(x.s.cls) && !r.second.includes(x.s.cls));
-  const body = team(r.first, 1, +cfg.talFirst||0) + team(r.second, 2, +cfg.talSecond||0) + (rest.length ? `<tr class="tlg tl-x"><td colspan="3">3·4등 반 암송핀 획득</td><td>${rest.reduce((m,x) => m + x.n, 0)}</td></tr>` + rest.map(row).join('') : '');
-  return `<table class="tbl tlt"><colgroup><col style="width:37%"><col style="width:21%"><col style="width:21%"><col></colgroup><tr class="fhd"><th>이름</th><th>반 순위</th><th>암송핀</th><th>합계</th></tr>${body || '<tr><td colspan="4" class="muted">아직 받을 어린이가 없습니다.</td></tr>'}<tr class="tot"><td>합계 ${tl.length}명</td><td>${num(sum('a'))}</td><td>${num(sum('p'))}</td><td>${num(sum('n'))}</td></tr></table>`;
+  const body = team(r.first, 1, +cfg.talFirst||0) + team(r.second, 2, +cfg.talSecond||0) + (rest.length ? `<tr class="tlg tl-x"><td colspan="4">3·4등 반 암송핀 획득</td><td>${rest.reduce((m,x) => m + x.n, 0)}</td></tr>` + rest.map(row).join('') : '');
+  return `<table class="tbl tlt"><colgroup><col style="width:30%"><col style="width:15%"><col style="width:21%"><col style="width:17%"><col></colgroup><tr class="fhd"><th>이름</th><th>등수</th><th>반 달란트</th><th>암송핀</th><th>합계</th></tr>${body}<tr class="tot"><td>합계 ${tl.length}명</td><td></td><td>${num(sum('a'))}</td><td>${num(sum('p'))}</td><td>${num(sum('n'))}</td></tr></table>`;
 }
 const talentSection = w => { const cfg = gameCfg(); return `<section class="p"><h2>달란트 지급 <span class="muted">· ${mdw(w)} 주간</span></h2>
-    <p class="muted small" style="margin:0">1등 반 출석 어린이 ${cfg.talFirst}, 2등 반 ${cfg.talSecond}, 암송핀 1편 ${cfg.talMem}달란트. 점수가 바뀌면 바로 다시 계산합니다.</p>
+    <p class="muted small" style="margin:0">1등 반 출석 어린이 ${cfg.talFirst}, 2등 반 ${cfg.talSecond}, 암송핀 1편 ${cfg.talMem}달란트. 아래 숫자는 받을 달란트 개수입니다.</p>
     <h3>${VEST}SPARKS</h3>${talentTable(w,'SP')}<h3>${POLO}T&amp;T</h3>${talentTable(w,'TT')}</section>`; };
 function ranked(obj){ return CLASSES.map(t => [t, obj[t]]).sort((a,b) => b[1]-a[1]); }
 function gameText(date, club){
