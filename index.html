@@ -451,7 +451,7 @@ nav a{position:relative}
 .onx{display:block;font-size:11px;line-height:1.1;font-weight:400;color:var(--red)}
 .oc{display:flex;align-items:center;justify-content:center;width:100%;height:42px;border:0;background:none;padding:0}.oc i{width:20px;height:20px;border-radius:50%;border:1.5px solid #c3cad4;display:flex;align-items:center;justify-content:center;color:transparent}.oc svg{width:11px;height:11px}.oc.on i{background:var(--navy);border-color:var(--navy);color:#fff}
 /* 암송핀 도전 표 */
-.rct td.rx{padding:0}.rxb{display:flex;align-items:center;justify-content:center;width:100%;height:42px;border:0;background:none;padding:0}.rxb i{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1px solid #e3e7ed;background:#fff}.rxb svg{width:10px;height:10px}.rxb.o.on{color:#1e7a3c}.rxb.o.on i{border-color:#8cc9a0}.rxb.x.on{color:#d3222a}.rxb.x.on i{border-color:#f0a3a8}.rct .rcn{margin-right:0}
+.rvT{display:block;flex:1;min-width:0;white-space:nowrap;overflow:hidden}.rct td.rx{padding:0}.rxb{display:flex;align-items:center;justify-content:center;width:100%;height:42px;border:0;background:none;padding:0}.rxb i{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1px solid #e3e7ed;background:#fff}.rxb svg{width:10px;height:10px}.rxb.o.on{color:#1e7a3c}.rxb.o.on i{border-color:#8cc9a0}.rxb.x.on{color:#d3222a}.rxb.x.on i{border-color:#f0a3a8}.rct .rcn{margin-right:0}
 .retry{display:inline-block;padding:1px 6px;border-radius:8px;background:#fff0f0;color:#b3261e;font-size:12px;font-weight:700}
 .rct{table-layout:fixed}.rct .rcg td{text-align:left;padding-left:8px}.rct .rcg span{font-size:inherit}.rct .rcg-SP td{background:#fff0f0;color:#b3261e}.rct .rcg-TT td{background:#eaf5ee;color:#1e6b3a}
 .rct td.rv{text-align:left;padding-left:12px;font-weight:600;word-break:keep-all}.rct td.rv:has(a){padding:0}.rct td.rv a{display:flex;align-items:center;gap:4px;min-height:40px;padding:4px 5px 4px 10px;color:inherit;text-decoration:none}.rct td.rv a:active{background:#eef3fb}.rct td.rv i{margin-left:auto;font-style:normal;font-weight:400;color:var(--sub)}.rct td.rk{text-align:left;padding-left:5px;padding-right:2px}.rcn{display:inline-flex;align-items:center;gap:3px;margin-right:10px;white-space:nowrap}
@@ -2315,6 +2315,10 @@ function uncarry(date, sid){
   if (!hit || hit.split('|')[0] < today() || S.recite.get(hit) !== v || S.reFail.has(hit)) return [];
   S.recite.delete(hit); return [{mid:hit.split('|')[0], sid, verse:''}];
 }
+/* 암송핀 도전 표: 긴 구절은 한 줄에 들어갈 때까지 글씨를 줄임 (칸 너비와 줄 높이는 그대로) */
+function fitVerses(){ document.querySelectorAll('.rct .rvT').forEach(e => { e.style.fontSize = ''; for (let z = parseFloat(getComputedStyle(e).fontSize); z > 8 && e.scrollWidth > e.clientWidth; ) e.style.fontSize = (z -= .5)+'px'; }); }
+window.addEventListener('resize', fitVerses);
+if (document.fonts) document.fonts.ready.then(fitVerses);
 /* 지난 모임에서 재도전으로 넘어온 구절인지 */
 const isRetry = (date, sid) => { const p = [...S.recite.keys()].filter(k => k.endsWith('|'+sid) && k.split('|')[0] < date).sort().pop(); return !!p && S.reFail.has(p) && S.recite.get(p) === S.recite.get(date+'|'+sid); };
 function setReResult(date, sid, fail){
@@ -2957,7 +2961,7 @@ function rsvpTotal(date){
   const pinBody = ['SP','TT'].map(c => { const by = {}, kids = ALL_CLS.filter(k => k.startsWith(c)).flatMap(clsStudents).filter(s => S.recite.get(date+'|'+s.id));
     kids.forEach(s => { const v = S.recite.get(date+'|'+s.id); (by[v] = by[v] || []).push(s); });
     const bad = kids.filter(s => S.reFail.has(date+'|'+s.id)).length, cell = (s, f) => { const on = S.reFail.has(date+'|'+s.id) === f; return `<td class="rx"><button class="rxb ${f?'x':'o'} ${on?'on':''}" data-rres="${s.id}|${f?1:0}" data-rdate="${date}" aria-pressed="${on}" aria-label="${esc(s.name)} ${f?'재도전':'성공'}"><i>${on ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="${f?'M6 6l12 12M18 6L6 18':'M5 12l5 5 9-10'}"/></svg>` : ''}</i></button></td>`; };
-    const vs = v => memCodeOf(v) ? `<a href="#verse/${memCodeOf(v)}" aria-label="${esc(v)} 말씀 보기">${esc(v)}<i aria-hidden="true">›</i></a>` : esc(v);
+    const vs = v => memCodeOf(v) ? `<a href="#verse/${memCodeOf(v)}" aria-label="${esc(v)} 말씀 보기"><span class="rvT">${esc(v)}</span><i aria-hidden="true">›</i></a>` : `<span class="rvT">${esc(v)}</span>`;
     return `<tr class="rcg rcg-${c}"><td colspan="4"><b>${CLUBS[c]}</b> <span>${kids.length}명${kids.length ? ` · 성공 ${kids.length - bad} · 재도전 ${bad}` : ''}</span></td></tr>` + (Object.entries(by).sort((a,b) => b[1].length - a[1].length).map(([v,l]) => l.map((s,i) => `<tr>${i ? '' : `<td class="rv" rowspan="${l.length}">${vs(v)}</td>`}<td class="rk"><span class="rcn">${clsDot(s)}${esc(s.name)}</span></td>${cell(s,false)}${cell(s,true)}</tr>`).join('')).join('') || '<tr><td colspan="4" class="muted">도전자가 없습니다</td></tr>'); }).join('');
   const anyAtt = tr.some(r => r.a);
   return `<section class="p"><h2 style="display:flex;align-items:center;gap:6px"><span>전체 취합 <span class="muted">· ${mdw(date)}</span></span><button class="tinfo" data-thelp="1" aria-expanded="${!!U.tHelp}" aria-label="표 설명 보기" title="표 설명 보기"><i>i</i></button></h2>
@@ -4162,6 +4166,7 @@ function render(keepScroll){
   if (p === 'photos') fillThumbs();
   if (p === 'about') fillAbout();
   if (['items','board','tee','workbook'].includes(p)) fillItemPics();
+  if (p === 'board') fitVerses();
   if (p === 'rules') document.querySelectorAll('.embeddedGame>summary>span').forEach(s => { for (let z = 14; z > 10.5 && s.scrollWidth > s.clientWidth; z -= .5) s.style.fontSize = (z-.5)+'px'; });   // 긴 제목도 한 줄에
   const canEd = isAdmin() && EDIT_PANEL[p] && !(p === 'verse' && arg);
   { const mode = canEd ? (U.ed === p ? '완료' : '수정') : (['meet','student'].includes(p) ? '수정' : '설정');
