@@ -3168,10 +3168,10 @@ function teePay(sem){
 }
 /* 카톡 글: 완납한 사람만. sid를 주면 그 사람만 */
 function teePayText(sid){
-  const sem = U.ordSem || ordLast(), ok = (sid ? tpPeople(sem).filter(s => s.id === sid) : tpShown(sem)).filter(s => tpState(sem, s) === '완납'); if (!ok.length) return '';
+  const sem = U.ordSem || ordLast(), ok = (sid ? tpPeople(sem) : tpShown(sem)).filter(s => tpState(sem, s) === '완납'); if (!ok.length) return '';
   const lv = emo012(S.settings['teeEmo:'+sem]), L = [payHead(lv, `${semLabel(sem)} 어와나 티 주문 입금현황`)];
   ['SP','TT','TC'].forEach(c => { const l = ok.filter(s => tpClub(s) === c); if (l.length) L.push('', payGrp(lv, c), ...l.map((s,i) => `${i+1}. ${s.name} - ${ordVal('tee', s, sem) || '사이즈 미선택'} / ${tpWon(tpRec(sem, s.id).paid)} / 완납${payMk(lv)}`)); });
-  if (!sid) L.push('', payEnd(lv, ok.length));
+  L.push('', payEnd(lv, ok.length));
   L.push('', '입금현황: ' + location.href.split('#')[0] + '#tee/pay/' + sem + '/' + (sid || U.tpClub || 'ALL'));
   return L.join('\n');
 }
@@ -4589,7 +4589,7 @@ $('#view').addEventListener('click', async e => {
   if (d.tpopen){ U.tpOpen = U.tpOpen === d.tpopen ? '' : d.tpopen; return render(true); }
   if (d.tpclub){ U.tpClub = d.tpclub; return render(true); }
   if (d.tpdone) return tpSave(d.tpdone, true);
-  if (d.tptalk){ const x = teePayText(d.tptalk); return x ? shareText(x) : toast('완납을 먼저 눌러 주세요'); }
+  if (d.tptalk){ const x = tpState(U.ordSem || ordLast(), stu(d.tptalk)) === '완납' && teePayText(d.tptalk); return x ? shareText(x) : toast('완납을 먼저 눌러 주세요'); }   // 완납한 사람 모두 + 주소는 누른 사람 이름 칸
   if (d.otab){ U.ordTab = d.otab; return render(true); }
   if (d.ord){ const [sid, v] = d.ord.split('|'); return setOrder(location.hash.startsWith('#tee') ? 'tee' : 'wb', sid, v); }
   if (d.unrecite) return setRecite(d.unrecite, '');
