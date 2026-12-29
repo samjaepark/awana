@@ -22,9 +22,11 @@ function Sheet(name) {
   sh.getLastRow = () => sh.rows.length;
   sh.getRange = (r, c, nr, nc) => typeof r === 'string' ? Range(sh, 1, 1, 0, 0) : Range(sh, r, c, nr || 1, nc || 1);
   sh.setFrozenRows = () => {};
+  sh.getDataRange = () => Range(sh, 1, 1, Math.max(1, sh.rows.length), Math.max(1, ...sh.rows.map(r => (r || []).length)));
   return sh;
 }
-const props = {};
+const props = {}, cache = {};
+const zlib = require('zlib'), blob = (b, mime, name) => { const buf = typeof b === 'string' ? Buffer.from(b, 'utf8') : Buffer.from(b.map(x => x & 255)); return { bytes: [...buf], mime, name, getBytes: () => [...buf], getDataAsString: () => buf.toString('utf8') }; };
 const ctx = {
   SpreadsheetApp: { flush() {}, openById: () => ctx.SpreadsheetApp.getActiveSpreadsheet(), getActiveSpreadsheet: () => ({
     getSheetByName: n => sheets[n] || null, getSheets: () => Object.values(sheets),
@@ -35,6 +37,7 @@ const ctx = {
     return { getFolderById: () => folder, getRootFolder: () => folder,
       getFileById: id => ({ getParents: () => ({ hasNext: () => false }), setTrashed() { delete files[id]; }, getBlob: () => ({ getBytes: () => files[id].bytes }) }) }; })(),
   PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] ?? null, setProperty: (k, v) => { props[k] = v; } }) },
+  CacheService: { getScriptCache: () => ({ getAll: ks => Object.fromEntries(ks.filter(k => k in cache).map(k => [k, cache[k]])), putAll: o => { for (const [k, v] of Object.entries(o)) { if (v.length > 100000) throw new Error('값이 너무 큽니다'); cache[k] = v; } } }) },
   LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
   Session: { getScriptTimeZone: () => 'Asia/Seoul' },
   ContentService: { MimeType: { JSON: 'json' }, createTextOutput: s => ({ setMimeType() { return this; }, s }) },
@@ -43,7 +46,7 @@ const ctx = {
     DigestAlgorithm: { SHA_256: 'sha256' }, Charset: { UTF_8: 'utf8' },
     computeDigest: (_, s) => [...crypto.createHash('sha256').update(s, 'utf8').digest()].map(b => b > 127 ? b - 256 : b),
     computeHmacSha256Signature: (v, k) => [...crypto.createHmac('sha256', k).update(v).digest()].map(b => b > 127 ? b - 256 : b),
-    newBlob: (bytes, mime, name) => ({ bytes, mime, name }),
+    newBlob: blob, gzip: b => blob([...zlib.gzipSync(Buffer.from(b.getBytes()))]), ungzip: b => blob([...zlib.gunzipSync(Buffer.from(b.getBytes()))]),
     base64Decode: s => [...Buffer.from(s, 'base64')], base64Encode: b => Buffer.from(b.map(x => x & 255)).toString('base64'),
     formatDate: (d) => d.toISOString().slice(0, 19).replace('T', ' ')
   },
@@ -63,7 +66,7 @@ http.createServer((req, res) => {
     let body = '';
     req.on('data', d => body += d);
     req.on('end', () => {
-      vm.runInContext('READ_={}', ctx); const out = ctx.doPost({ postData: { contents: body } });
+      vm.runInContext('READ_={};DIRTY_={}', ctx); const out = ctx.doPost({ postData: { contents: body } });
       res.writeHead(200, Object.assign({ 'Content-Type': 'application/json; charset=utf-8' }, cors));
       res.end(out.s);
     });

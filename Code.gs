@@ -81,9 +81,6 @@ function handle_(req) {
 
   if (a === 'notice') return publicNotice_(String(req.id || '')); // 비밀번호 없이 여는 공지 (아이 이름은 보내지 않음)
 
-  if (a === 'dues') return publicDues_(req);         // 학부모 회비 화면: 이름과 그 어린이의 납부만 보냄
-  if (a === 'duesMark') return publicDuesMark_(req); // 학부모가 입금 체크
-
   // 비밀번호를 아직 정하지 않았으면 누구나 관리자로 씁니다. 설정에서 비밀번호를 정하면 그때부터 로그인이 필요합니다.
   var role = props.getProperty('ADMIN_HASH') ? roleOf_(req.token) : 'admin';
   if (!role) return { ok: false, error: '다시 로그인해 주세요', relogin: true };
@@ -92,7 +89,7 @@ function handle_(req) {
   var now = stamp_();
 
   if (a === 'olympicStatus') return {ok:true,version:9};
-  if (a === 'load') return load_(role);
+  if (a === 'load') return load_(role, req.fresh === true);
   if (a === 'photoGet') {
     var okIds = {};
     latest_('photos', ['id'], 'on').forEach(function (r) { okIds[r.thumb] = 1; okIds[r.full] = 1; });
@@ -101,8 +98,7 @@ function handle_(req) {
   }
 
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
-  try {
-    ensureSheets_();
+  try {   // 시트가 없으면 sheet_()가 만듦
     if (a === 'olympicPay') return olympicPay_(req, role);
     if (a === 'olympicUpdate') return olympicUpdate_(req, role);
     if (a === 'rec') {
@@ -260,13 +256,16 @@ function handle_(req) {
       props.setProperty('SECRET', Utilities.getUuid()); // 모든 휴대폰 로그아웃
       return loginResult_('admin');
     }
-  } finally { try { SpreadsheetApp.flush(); } finally { lock.releaseLock(); } }
+  } finally { try { SpreadsheetApp.flush(); bumpCache_(); } finally { lock.releaseLock(); } }
   throw new Error('알 수 없는 요청: ' + a);
 }
 
 /* ---------- 읽기 ---------- */
-function load_(role) {
-  ensureSheets_();
+function load_(role, fresh) {
+  var cached = fresh ? {} : readCache_(), missed = Object.keys(TABLES).filter(function (k) { return !cached[k]; });
+  var vers = missed.length ? cacheVers_(missed) : {};   // 시트를 읽기 전에 번호를 받아 두어야 읽는 사이의 저장을 놓치지 않음
+  Object.keys(cached).forEach(function (k) { READ_[k] = cached[k]; });
+  if (missed.length) { ensureSheets_(); missed.forEach(function (k) { readAll_(k); }); writeCache_(missed, vers); }
   var students = readAll_('students');
   var rec = {};
   readAll_('records').forEach(function (r) { rec[r.sid + '|' + r.book + '|' + r.cell] = r; });
@@ -317,54 +316,6 @@ function publicNotice_(id) {
   return { ok: true, meeting: mt, counts: counts };
 }
 
-/* 학부모 회비 화면 (비밀번호 없이 열림). 납부 기록은 olympicPayments:dues:학기:어린이 */
-function duesConf_(sem) {
-  var c = {};
-  readAll_('settings').forEach(function (r) { if (r.key === 'dues:' + sem) { try { c = JSON.parse(r.value) || {}; } catch (e) {} } });
-  return { fee: c.fee === undefined ? 70000 : Number(c.fee) || 0, due: String(c.due || ''), emo: c.emo === undefined ? 1 : Number(c.emo) };
-}
-function duesRec_(sem, sid) {
-  var v = null;
-  readAll_('settings').forEach(function (r) { if (r.key === 'olympicPayments:dues:' + sem + ':' + sid) { try { v = JSON.parse(r.value); } catch (e) {} } });
-  return v;
-}
-function duesKids_() {
-  return readAll_('students').filter(function (s) { return s.active !== '0' && (s.club === 'SP' || s.club === 'TT'); });
-}
-function publicDues_(req) {
-  var sem = String(req.sem || ''), sid = String(req.sid || '');
-  if (!/^\d{4}-[12]$/.test(sem)) throw new Error('학기를 확인하세요');
-  ensureSheets_();
-  var kids = duesKids_().filter(function (s) { return !sid || s.id === sid; }).map(function (s) { return { id: s.id, name: s.name, club: s.club, cls: s.cls }; });
-  var o = { ok: true, conf: duesConf_(sem), kids: kids };
-  if (sid && kids.length) {
-    o.rec = duesRec_(sem, sid);
-    var recs = {}, pre = 'olympicPayments:dues:' + sem + ':'; // 단체방 공지에 넣을 완납 명단
-    readAll_('settings').forEach(function (r) { if (String(r.key).indexOf(pre) === 0) { try { recs[r.key.slice(pre.length)] = JSON.parse(r.value) || {}; } catch (e) {} } });
-    o.done = duesKids_().filter(function (s) { var r = recs[s.id]; return r && r.paid && r.paid === (r.due === null || r.due === undefined || r.due === '' ? o.conf.fee : Number(r.due) || 0); })
-      .map(function (s) { return { name: s.name, club: s.club, cls: s.cls }; });
-  }
-  return o;
-}
-function publicDuesMark_(req) {
-  var sem = String(req.sem || ''), sid = String(req.sid || '');
-  if (!/^\d{4}-[12]$/.test(sem)) throw new Error('학기를 확인하세요');
-  var lock = LockService.getScriptLock(); lock.waitLock(20000);
-  try {
-    ensureSheets_();
-    if (!duesKids_().some(function (s) { return s.id === sid; })) throw new Error('어린이를 찾을 수 없습니다');
-    var r = duesRec_(sem, sid) || { paid: 0, date: '', due: null, by: '' };
-    if (r.paid && r.by !== '학부모') return { ok: true, rec: r }; // 관리자가 확인한 것은 바꾸지 않음
-    if (req.on) {
-      if (!r.paid) r.date = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd').slice(0, 10);
-      r.paid = r.due === null || r.due === undefined || r.due === '' ? duesConf_(sem).fee : Number(r.due) || 0;
-      r.by = '학부모';
-    } else { r.paid = 0; r.date = ''; r.by = ''; }
-    upsert_('settings', { key: 'olympicPayments:dues:' + sem + ':' + sid, value: JSON.stringify(r) }, 'key');
-    return { ok: true, rec: r };
-  } finally { try { SpreadsheetApp.flush(); } finally { lock.releaseLock(); } }
-}
-
 function activeAwards_() {
   var m = {};
   readAll_('awards').forEach(function (r) {
@@ -372,6 +323,61 @@ function activeAwards_() {
     if (r.op === '취소') delete m[r.id]; else m[r.id] = r;
   });
   return Object.keys(m).map(function (k) { return m[k]; });
+}
+
+/* ---------- 빠른 읽기 ----------
+   시트를 표마다 읽으면 몇 초가 걸리므로, 읽은 표를 구글 임시 보관함(CacheService)에 최대 6시간 둡니다.
+   표마다 번호(v:표)가 있고 저장할 때마다 번호를 바꿉니다. 번호가 다르면 보관한 것을 버리고 시트를 다시 읽습니다.
+   시트에서 칸을 직접 고쳐도 onEdit이 번호를 바꿉니다. 줄을 통째로 지웠을 때는 앱의 새로고침을 누르면 시트를 다시 읽습니다. */
+var CACHE_SEC_ = 21600, CACHE_PART_ = 90000, CACHE_MAX_ = 6, DIRTY_ = {};
+function cacheVers_(keys) {
+  try {
+    var c = CacheService.getScriptCache(), names = keys.map(function (k) { return 'v:' + k; }), got = c.getAll(names), add = {}, out = {};
+    keys.forEach(function (k) { var n = 'v:' + k; out[k] = got[n] || (add[n] = Utilities.getUuid()); });
+    if (Object.keys(add).length) c.putAll(add, CACHE_SEC_);
+    return out;
+  } catch (e) { return {}; }
+}
+function readCache_() {
+  var out = {};
+  try {
+    var names = [], got;
+    Object.keys(TABLES).forEach(function (k) { names.push('v:' + k); for (var i = 0; i < CACHE_MAX_; i++) names.push('t:' + k + ':' + i); });
+    got = CacheService.getScriptCache().getAll(names);
+    Object.keys(TABLES).forEach(function (k) {
+      try {
+        var v = got['v:' + k], first = got['t:' + k + ':0']; if (!v || !first) return;
+        var h = first.split('|', 2), n = Number(h[1]), id = h[0] + '|' + n + '|', text = ''; if (h[0] !== v) return;
+        for (var i = 0; i < n; i++) { var p = got['t:' + k + ':' + i]; if (!p || p.indexOf(id) !== 0) return; text += p.slice(id.length); }
+        var cols = TABLES[k].cols;
+        out[k] = JSON.parse(Utilities.ungzip(Utilities.newBlob(Utilities.base64Decode(text), 'application/x-gzip')).getDataAsString('UTF-8'))
+          .map(function (row) { var o = {}; cols.forEach(function (c, j) { o[c] = row[j]; }); return o; });
+      } catch (e) {}
+    });
+  } catch (e) {}
+  return out;
+}
+function writeCache_(keys, vers) {
+  var put = {};
+  keys.forEach(function (k) {
+    try {
+      if (!vers[k]) return;
+      var cols = TABLES[k].cols, rows = READ_[k].map(function (r) { return cols.map(function (c) { return r[c]; }); });
+      var text = Utilities.base64Encode(Utilities.gzip(Utilities.newBlob(JSON.stringify(rows))).getBytes()), n = Math.ceil(text.length / CACHE_PART_);
+      if (n > CACHE_MAX_) return;   // 너무 크면 보관하지 않고 늘 시트에서 읽음
+      for (var i = 0; i < n; i++) put['t:' + k + ':' + i] = vers[k] + '|' + n + '|' + text.slice(i * CACHE_PART_, (i + 1) * CACHE_PART_);
+    } catch (e) {}
+  });
+  try { if (Object.keys(put).length) CacheService.getScriptCache().putAll(put, CACHE_SEC_); } catch (e) {}
+}
+function bumpCache_() {
+  var add = {}; Object.keys(DIRTY_).forEach(function (k) { add['v:' + k] = Utilities.getUuid(); }); DIRTY_ = {};
+  if (Object.keys(add).length) CacheService.getScriptCache().putAll(add, CACHE_SEC_);
+}
+function onEdit(e) {
+  var name = e && e.range ? e.range.getSheet().getName() : '';
+  Object.keys(TABLES).forEach(function (k) { if (!name || TABLES[k].name === name) DIRTY_[k] = 1; });
+  bumpCache_();
 }
 
 /* ---------- 시트 도우미 ---------- */
@@ -400,9 +406,7 @@ var SH_ = {}; function sheet_(k) {
 
 function readAll_(k) {
   if (Object.prototype.hasOwnProperty.call(READ_, k)) return READ_[k].map(function(r){return Object.assign({},r);});
-  var sh = sheet_(k), cols = TABLES[k].cols, n = sh.getLastRow() - 1;
-  if (n < 1) { READ_[k] = []; return []; }
-  var vals = sh.getRange(2, 1, n, cols.length).getValues();
+  var cols = TABLES[k].cols, vals = sheet_(k).getDataRange().getValues().slice(1);   // 한 번에 읽음
   READ_[k] = vals.map(function (row) {
     var o = {};
     cols.forEach(function (c, i) { o[c] = norm_(row[i]); });
@@ -413,7 +417,7 @@ function readAll_(k) {
 
 function append_(k, rows) {
   if (!rows.length) return;
-  delete READ_[k];
+  delete READ_[k]; DIRTY_[k] = 1;
   var sh = sheet_(k), start = sh.getLastRow() + 1;
   var rng = sh.getRange(start, 1, rows.length, rows[0].length);
   rng.setNumberFormat('@');
@@ -421,15 +425,15 @@ function append_(k, rows) {
 }
 
 function upsert_(k, obj, keyCol) {
-  keyCol = keyCol || 'id';
-  var sh = sheet_(k), cols = TABLES[k].cols, n = sh.getLastRow() - 1;
+  keyCol = keyCol || 'id'; DIRTY_[k] = 1;
+  var sh = sheet_(k), cols = TABLES[k].cols, seen = READ_[k], n = seen ? seen.length : sh.getLastRow() - 1;   // 방금 읽은 표가 있으면 다시 읽지 않음
   var row = cols.map(function (c) { return obj[c] === undefined || obj[c] === null ? '' : String(obj[c]); });
   if (n > 0) {
-    var keys = sh.getRange(2, cols.indexOf(keyCol) + 1, n, 1).getValues();
+    var keys = seen ? seen.map(function (r) { return [r[keyCol]]; }) : sh.getRange(2, cols.indexOf(keyCol) + 1, n, 1).getValues();
     for (var i = 0; i < keys.length; i++) {
       if (norm_(keys[i][0]) === String(obj[keyCol])) {
         var r = sh.getRange(i + 2, 1, 1, cols.length);
-        r.setNumberFormat('@'); r.setValues([row]);
+        r.setNumberFormat('@'); r.setValues([row]); delete READ_[k];
         return;
       }
     }
@@ -520,7 +524,7 @@ function upsertSettingsBatch_(items) {
     sh.getRange(start,1,block.length,2).setValues(block);
   }
   if(added.length) append_('settings',added);
-  delete READ_.settings;
+  delete READ_.settings; DIRTY_.settings = 1;
 }
 
 
