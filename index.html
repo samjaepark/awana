@@ -3279,7 +3279,7 @@ const dpKids = () => ALL_CLS.flatMap(clsStudents).filter(s => (U.dpClub || 'ALL'
 const DU_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
 function viewDues(){
   if (!isAdmin()) return '<section class="p"><h2>회비공지</h2><p class="muted">관리자만 볼 수 있습니다.</p></section>';
-  const sem = duSem(), c = duNow(), now = semOf(today()), sems = [...new Set([nextSem(now), now, sem, ...Object.keys(S.settings).filter(k => /^dues:\d{4}-[12]$/.test(k)).map(k => k.slice(5))])].sort().reverse();
+  const sem = duSem(), c = duNow(), now = semOf(today()), sems = [...new Set([nextSem(now), now, sem, ...Object.keys(S.settings).filter(k => /^dues:\d{4}-[12]$/.test(k)).map(k => k.slice(5))])].sort();
   const fld = ([k, n, t, wide]) => { const v = typeof c[k] === 'string' ? emoText(c[k]) : c[k] ?? '', on = {body:1,pray:1,move:1}[k];
     if (typeof t === 'number') return (on ? `<label class="duOn"><input type="checkbox" data-du="${k}On" ${c[k+'On']?'checked':''}> ${n} 넣기</label>` : `<div class="olyFeeField" style="margin-bottom:0"><span>${n}</span></div>`) + `<div class="olyFeeField" style="margin-top:0"><textarea data-du="${k}" rows="${t}" aria-label="${n}">${esc(v)}</textarea></div>`;
     if (t === 'date') return `<label class="olyFeeField"><span>${n}</span><div class="olyDateBox" style="min-height:44px"><b>${v ? mdw(v) : '날짜 고르기'}</b><input type="date" data-du="${k}" value="${esc(v)}" aria-label="${n}" onclick="try{this.showPicker()}catch(_){}"></div></label>`;
@@ -3292,7 +3292,7 @@ function viewDues(){
       <div class="olyPayBtns capBtns"><button type="button" class="cbtn give${done?' on':''}" data-cap="완납" data-dpdone="${s.id}" aria-pressed="${done}" aria-label="완납" title="완납 (다시 누르면 미납)"><svg class="paidIc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.4 11.300A8 8 0 1 0 11.300 18.400"/><path d="M6.200 7.500l1.900 5.500 2.300-5 2.300 5 1.900-5.500M5.800 10.200h9.200"/><path d="M14 18.300l2.800 2.800 5.200-5.800" stroke-width="2.6"/></svg></button><button type="button" class="cbtn give" data-cap="전달" data-dptalk="${s.id}" aria-label="납부 현황 카톡으로 보내기" title="납부 현황 카톡으로 보내기">${TP_TALK}</button></div>`;
     return `<div class="tpRow${on?' on':''}" data-dpid="${s.id}"><button type="button" class="tpHd" data-dpopen="${s.id}" aria-expanded="${on}">${clsDot(s)}<b>${esc(s.name)}</b><span class="${done?'ok':'no'}">${r.paid ? `${r.date ? md(r.date)+' ' : ''}입금 ${tpWon(r.paid)} · ` : ''}${st}${r.paid && r.by === '학부모' ? '<br>학부모 체크' : ''}</span></button>${open}</div>`; };
   return `<section class="p duF"><h2>회비 안내문 <span class="muted">· ${semLabel(sem)}</span></h2>
-    <label class="fld" style="margin-top:0"><span>학기</span><select id="duSem">${sems.map(x => `<option value="${x}" ${x===sem?'selected':''}>${semLabel(x)}</option>`).join('')}</select></label>
+    <div class="chips" role="group" aria-label="학기 고르기" style="margin:0 0 10px">${sems.map(x => chip(semLabel(x), x === sem, `type="button" data-dusem="${x}"`, 'sm')).join('')}</div>
     ${F('greet')}<div class="olyFeeGrid">${F('day')}${F('due')}${F('time')}${F('place')}${F('fee')}${F('use')}
     ${['bank','name','no'].map(k => `<label class="olyFeeField" ${k === 'no' ? 'style="grid-column:1/-1"' : ''}><span>${DU_BANK_N[k]}</span><input type="text" autocomplete="off" data-dubank="${k}" value="${esc(duBank()[k])}"></label>`).join('')}<p class="muted small" style="grid-column:1/-1;margin:0">은행명·입금주·계좌번호는 임의 값입니다. 보내기 전에 고쳐 주세요. 저장되지 않습니다.</p></div>
     ${F('info')}${F('move')}${F('body')}${F('pray')}
@@ -4582,6 +4582,7 @@ $('#view').addEventListener('click', async e => {
     if (date >= COACH_FROM && d.m === '○' && coachMark(stu(d.catt), date) === '○') return toast('기본이 참석입니다. 못 오면 ✕를 누르세요');
     return setAtt([{sid:d.catt, date, mark: cur === d.m ? '' : d.m}]); }
   if (d.emop) return emoSet(d.emop);
+  if (d.dusem){ if (duDirty()) duSave().catch(() => {}); U.dSem = d.dusem; U.dDraft = null; U.dpOpen = ''; return render(true); }   // 쓰던 글은 저장하고 옮김
   if (d.dpopen){ U.dpOpen = U.dpOpen === d.dpopen ? '' : d.dpopen; return render(true); }
   if (d.dpclub){ U.dpClub = d.dpclub; return render(true); }
   if (d.dpdone) return dpSave(d.dpdone, true);
@@ -4700,7 +4701,6 @@ $('#view').addEventListener('change', e => {
   if (e.target.id === 'recDate' || e.target.id === 'recDate2'){ U.recDate = e.target.value; render(true); recSoon(1500); }
   if (e.target.dataset.du){ const x = e.target, y = emoText(x.value); if (/^(text|textarea)$/.test(x.type) && y !== x.value){ x.value = y; duInput(x); }   // (해) → ☀️ 처럼 그림으로
     if (duDirty()) duSave().then(() => toast('안내문을 저장했습니다')).catch(() => {}); return; }
-  if (e.target.id === 'duSem'){ U.dSem = e.target.value; U.dDraft = null; return render(true); }
   if (e.target.id === 'dpPaid'){ U.dpPaid = e.target.checked; return render(true); }
   if (e.target.id === 'dpDate' || e.target.id === 'dpDue'){ if (e.target.id === 'dpDate') e.target.previousElementSibling.textContent = e.target.value ? md(e.target.value) : '-'; return dpSave(e.target.closest('[data-dpid]').dataset.dpid, false); }
   if (e.target.id === 'tpPaid'){ U.tpPaid = e.target.checked; return render(true); }
