@@ -361,6 +361,7 @@ nav a{position:relative}
 .pickc{background:#dfeafb!important;border-color:#9dbbe8!important;color:#1d4f9c;font-weight:700}
 .gline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center}.gline label,.gline .lab2{font-size:13px;font-weight:600;margin:0}
 .emolv{display:flex;height:44px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}.emolv button{border:0;border-left:1px solid var(--line);background:#fff;width:46px;padding:0;font-size:13px;font-weight:600;color:var(--sub)}.emolv button:first-child{border-left:0}.emolv button.on{background:var(--navy);color:#fff}
+.epBtn{display:flex;align-items:center;width:max-content;height:24px;margin:-26px 0 4px auto;padding:0 8px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:14px;line-height:1;position:relative;color:var(--navy)}.epBtn b{font-size:11px;margin-left:1px}.epBtn[aria-expanded=true]{border-color:var(--navy);background:var(--bg)}.epPal{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:2px;margin:0 0 6px;padding:6px;border:1px solid var(--line);border-radius:var(--r);background:#fff}.epPal button{height:36px;border:0;border-radius:8px;background:none;padding:0;font-size:21px;line-height:1}.epPal button:active{background:var(--bg)}
 .emoRow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:10px 0}.emoRow>span{font-size:12px;font-weight:600;color:var(--sub);text-align:right}.emoRow .emolv{height:30px}.emoRow .emolv button{min-height:0;height:100%;width:50px}
 .emopv{font-size:13px;max-height:150px;overflow:auto}
 .ntext{font-family:inherit;white-space:pre-wrap;word-break:break-all;background:var(--bg);border-radius:var(--r);padding:12px;font-size:15px;margin:0}
@@ -884,7 +885,7 @@ async function loadAll(){
    입력·수정 중이거나 창이 열려 있으면 건너뜁니다. 바뀐 것이 없으면 화면을 다시 그리지 않고, 보던 자리와 펼친 칸은 그대로 둡니다. */
 let lastLoad = 0, autoBusy = false, inputAt = 0;
 document.addEventListener('input', () => { inputAt = Date.now(); }, true);
-const isTyping = () => { const a = document.activeElement; return !!($('#ov') || U.ed || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))); };
+const isTyping = () => { const a = document.activeElement; return !!($('#ov') || $('.epPal') || U.ed || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))); };
 async function autoReload(min){
   if (document.hidden || autoBusy || !S.loaded || publicId() || savePending || Date.now() - lastLoad < (typeof min === 'number' ? min : 30000) || isTyping()) return;
   autoBusy = true;
@@ -970,7 +971,7 @@ function dlg(html, onReady){
   ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-close]')) closeDlg(); });
   document.body.appendChild(ov);
   const f = ov.querySelector('input,select,button:not([data-close])'); f && f.focus();
-  onReady && onReady(ov.querySelector('.dlg'));
+  epAdd(ov); onReady && onReady(ov.querySelector('.dlg'));
   return ov.querySelector('.dlg');
 }
 function closeDlg(){ const o = $('#ov'); if (o){ o.remove(); lastFocus && lastFocus.focus && lastFocus.focus(); } }
@@ -2129,9 +2130,30 @@ function seedItems(){
 /* ===== 15-1. 카톡 보내기 (공유 창 · 복사) ===== */
 /* 카톡 PC는 그림 이모지를 흑백으로 그립니다. 보낼 때만 카톡이 직접 컬러로 그려 주는 '(해)' 같은 표시로 바꿉니다
    (이름은 카톡에 들어 있는 기본 이모티콘 목록에서 확인). 짝이 없는 그림은 (별) */
-const KKO_OUT = [['해','☀'],['방긋','😁😄🤗'],['안도','😌'],['미소','😊'],['하트','❤💛💌🙏🤝👨👥'],['꽃','🌸'],['최고','👍💪✅✔🏆🏅'],['축하','🎉🎈'],['브이','✌📸'],['선물','🎁🎒'],['케익','🎂🍪'],['커피','🥤'],['비','☔'],['아픔','😷'],['반함','🥰'],['야호','🙌'],['돈','💰🏦💳'],['밥','🍱'],['음표','📢📣🔊'],['농구','🏀'],['축구','🏃']];
+const KKO_OUT = [['해','☀'],['별','⭐✨'],['꽃','🌸'],['하트','❤💛💌🙏🤝👨👥'],['축하','🎉🎈'],['선물','🎁🎒'],['케익','🎂🍪'],['최고','👍💪✅✔🏆🏅'],['브이','✌📸'],['야호','🙌'],['미소','😊'],['방긋','😄😁🤗'],['윙크','😉'],['반함','🥰'],['행복','☺'],['안도','😌'],['크크','😂'],['메롱','😜'],['놀람','😲'],['부끄','😳'],['눈물','😢'],['잘자','😴'],['땀','💦'],['아픔','😷'],['밥','🍚🍱'],['치킨','🍗'],['딸기','🍓'],['커피','☕🥤'],['촛불','🕯'],['음표','🎵📢📣🔊'],['돈','💰🏦💳'],['야옹','🐱'],['구름','☁'],['비','☔'],['눈','❄'],['축구','⚽🏃'],['야구','⚾'],['농구','🏀']];
 const KKO_MAP = new Map(KKO_OUT.flatMap(([k, l]) => [...l].map(x => [x, '('+k+')'])));
 const kakaoText = t => String(t).replace(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier})*/gu, x => { const c = [...x][0]; return '▶◀♣©®™'.includes(c) ? c : c === '👇' || c === '⬇' ? '↓' : KKO_MAP.get(c) || '(별)'; });
+/* 글 중간에 이모티콘 넣기: 글 쓰는 칸마다 단추를 달고, 고른 그림을 커서 자리에 넣음. 목록은 카톡에서 컬러로 나오는 것만 */
+const EP_LIST = KKO_OUT.map(([k, l]) => [k, [...l][0] + ('☀❤✌☺☔☕❄☁🕯⚽⚾⭐'.includes([...l][0]) ? '\uFE0F' : '')]);
+const EP_FOR = '#mA,#mI,#mO,textarea[data-du],textarea[data-nf],textarea[data-tf],textarea[data-pf]';
+function epAdd(root){ root.querySelectorAll(EP_FOR).forEach(t => { if (t.epOn) return; t.epOn = true;
+  t.insertAdjacentHTML('beforebegin', '<button type="button" class="epBtn" aria-expanded="false" aria-label="이모티콘 넣기" title="이모티콘 넣기">😊<b>＋</b></button>'); }); }
+document.addEventListener('focusin', e => { if (e.target.epOn) e.target.epSeen = true; });
+document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.epBtn,.epPal')) e.preventDefault(); });   // 글 칸의 커서·자판을 그대로 둠
+let epT;
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.epBtn,.epPal button'); if (!b) return; e.preventDefault(); e.stopPropagation();
+  if (b.classList.contains('epBtn')){
+    const open = b.getAttribute('aria-expanded') === 'true';
+    document.querySelectorAll('.epPal').forEach(x => x.remove()); document.querySelectorAll('.epBtn').forEach(x => x.setAttribute('aria-expanded', 'false'));
+    if (!open){ b.setAttribute('aria-expanded', 'true'); b.insertAdjacentHTML('afterend', '<div class="epPal" role="group" aria-label="이모티콘 고르기">' + EP_LIST.map(([k, x]) => `<button type="button" data-ep="${x}" aria-label="${k}" title="${k}">${x}</button>`).join('') + '</div>'); }
+    return;
+  }
+  const t = b.parentNode.nextElementSibling; if (!t || !t.epOn) return;
+  const n = t.value.length, on = t.epSeen || document.activeElement === t, a = on ? t.selectionStart : n, z = on ? t.selectionEnd : n;   // 한 번도 누르지 않은 칸은 맨 끝에
+  t.setRangeText(b.dataset.ep, a, z, 'end'); t.epSeen = true; t.dispatchEvent(new Event('input', {bubbles:true}));
+  clearTimeout(epT); epT = setTimeout(() => { if (t.isConnected) t.dispatchEvent(new Event('change', {bubbles:true})); }, 1200);
+}, true);
 async function copyText(text, msg){
   text = kakaoText(text);
   try { await navigator.clipboard.writeText(text); }
@@ -4451,7 +4473,7 @@ function render(keepScroll){
     case 'print': html = viewPrint(); break;
     default: html = viewAbout();
   }
-  $('#view').innerHTML = html;
+  $('#view').innerHTML = html; epAdd($('#view'));
   $('#nav').hidden = false; $('#btnSet').hidden = false; $('#btnReload').hidden = false;
   $('#role').hidden = false; $('#role').textContent = isAdmin() ? '관리자' : '코치';
   if (p === 'about') $('#ttl').innerHTML = '<img class="hlogo" src="img/logo.png" alt="Awana Clubs 로고">AWANA'; else $('#ttl').textContent = '어와나 · ' + (titles[p] || '오늘 수업');
