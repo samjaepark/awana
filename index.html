@@ -3164,7 +3164,7 @@ function teePay(sem){
     ${list.map(row).join('') || `<div class="empty">${U.tpPaid ? '입금한 사람이 없습니다.' : '사이즈를 고른 사람이 없습니다.'}</div>`}
     <label style="display:block;margin:10px 0 4px"><input type="checkbox" id="tpPaid" ${U.tpPaid?'checked':''}> 납부자만 보기</label>
     ${teePayText() ? `<div class="lab">보낼 글</div><pre class="ntext emopv">${esc(teePayText())}</pre>` : ''}${emoPick('tee', emo012(S.settings['teeEmo:'+sem]))}
-    <div class="olyPayBtns capBtns"><button type="button" class="cbtn give" data-cap="전달" id="tpShare" aria-label="완납 명단 카톡으로 보내기" title="완납 명단 카톡으로 보내기">${TP_TALK}</button><button type="button" class="cbtn give" data-cap="복사" id="tpCopy" aria-label="완납 명단 복사" title="완납 명단 복사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></div></section>`;
+    <div class="olyPayBtns capBtns"><button type="button" class="cbtn give" data-cap="납부" id="tpShare" aria-label="완납 명단 카톡으로 보내기" title="완납 명단 카톡으로 보내기">${TP_TALK}</button><button type="button" class="cbtn give" data-cap="전달" id="tpCopy" aria-label="완납 명단 복사" title="완납 명단 복사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></div></section>`;
 }
 /* 카톡 글: 완납한 사람만. sid를 주면 그 사람만 */
 function teePayText(sid){
@@ -3293,7 +3293,7 @@ function viewDues(){
     <label class="olyFeeField" style="grid-column:1/-1"><span>입금 계좌 (저장하지 않음)</span><input id="duAcct" type="text" autocomplete="off" value="${esc(U.dAcct||'')}" placeholder="보낼 때 넣어 주세요"></label></div>
     ${F('info')}${F('move')}${F('body')}${F('pray')}</section>
   <section class="p"><h2>보낼 글</h2><pre class="ntext" id="duPrev">${esc(duText())}</pre>${emoPick('dues', emo012(c.emo))}
-    <div class="olyPayBtns capBtns" style="margin-top:10px"><button type="button" class="cbtn give" data-cap="전달" id="duSend" aria-label="안내문 카톡으로 보내기" title="안내문 카톡으로 보내기">${TP_TALK}</button><button type="button" class="cbtn give" data-cap="복사" id="duCopy" aria-label="안내문 복사" title="안내문 복사">${DU_COPY}</button></div></section>
+    <div class="olyPayBtns capBtns" style="margin-top:10px"><button type="button" class="cbtn give" data-cap="납부" id="duSend" aria-label="안내문 카톡으로 보내기" title="안내문 카톡으로 보내기">${TP_TALK}</button><button type="button" class="cbtn give" data-cap="전달" id="duCopy" aria-label="안내문 복사" title="안내문 복사">${DU_COPY}</button></div></section>
   <section class="p" id="duesPay"><h2>회비 납부 확인 <span class="muted">· ${semLabel(sem)}</span></h2>
     <p class="muted small" style="margin:0">학부모가 카톡 주소에서 체크하면 여기에 바로 나옵니다. 이름을 누르면 고칠 수 있습니다.</p>
     <div class="chips" style="margin:6px 0">${[['SP','스팍스'],['TT','티엔티'],['ALL','전체']].map(([k,n]) => chip(n, (U.dpClub||'ALL') === k, `type="button" data-dpclub="${k}"`, 'sm')).join('')}</div>
@@ -3301,7 +3301,7 @@ function viewDues(){
     ${list.map(row).join('') || '<div class="empty">입금한 어린이가 없습니다.</div>'}
     <label style="display:block;margin:10px 0 4px"><input type="checkbox" id="dpPaid" ${U.dpPaid?'checked':''}> 납부자만 보기</label>
     ${dpListText() ? `<div class="lab">보낼 글</div><pre class="ntext emopv">${esc(dpListText())}</pre>` : ''}${emoPick('dues', emo012(c.emo))}
-    <div class="olyPayBtns capBtns"><button type="button" class="cbtn give" data-cap="전달" id="dpShare" aria-label="완납 명단 카톡으로 보내기" title="완납 명단 카톡으로 보내기">${TP_TALK}</button><button type="button" class="cbtn give" data-cap="복사" id="dpCopy" aria-label="완납 명단 복사" title="완납 명단 복사">${DU_COPY}</button></div></section>`;
+    <div class="olyPayBtns capBtns"><button type="button" class="cbtn give" data-cap="납부" id="dpShare" aria-label="완납 명단 카톡으로 보내기" title="완납 명단 카톡으로 보내기">${TP_TALK}</button><button type="button" class="cbtn give" data-cap="전달" id="dpCopy" aria-label="완납 명단 복사" title="완납 명단 복사">${DU_COPY}</button></div></section>`;
 }
 function dpSave(sid, done){
   const sem = duSem(), s = stu(sid), r = dpRec(sem, sid), was = dpState(sem, sid) === '완납', raw = $('#dpDue').value.trim(), n = wonNum(raw);
@@ -4850,7 +4850,7 @@ function view(opts){
  const pay=ctx.admin?'<section class="p" id="olyPaymentManagement"><h2>회비 납부</h2><p class="muted small">위에서 출전(✓)을 고른 어린이만 나옵니다. 이름을 눌러 함께 오는 가족 수를 넣고 완납을 누르세요.</p><div class="chips" style="margin:6px 0">'+[['SP','스팍스'],['TT','티엔티'],['ALL','전체']].map(([k,n])=>chip(n,payClub===k,'type="button" data-pay-club="'+k+'"','sm')).join('')+'</div><p data-pay-summary>'+summary()+'</p>'+
  (ctx.people.map(payRow).join('')||'<p>출전 신청자가 없습니다.</p>')+
  '<label><input type="checkbox" data-paid-only '+(ctx.paidOnly?'checked':'')+'> 납부자만 보기</label> '+
- '<div class="olyPayBtns capBtns"><button type="button" class="cbtn give" data-cap="전달" data-fee-report title="납부 명단 카톡으로 보내기" aria-label="납부 명단 카톡으로 보내기"><svg class="talkIc" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M12 2.800C6.300 2.800 1.700 6.400 1.700 10.900c0 2.900 1.900 5.400 4.800 6.800l-1.100 4c-.1.4.3.7.6.5l4.700-3.200c.4 0 .9.1 1.300.1 5.700 0 10.300-3.600 10.300-8.200S17.700 2.800 12 2.800zM7.5 9.500a1.350 1.350 0 1 0 0 2.700 1.350 1.350 0 0 0 0-2.700zM12 9.500a1.350 1.350 0 1 0 0 2.700 1.350 1.350 0 0 0 0-2.700zM16.5 9.500a1.350 1.350 0 1 0 0 2.700 1.350 1.350 0 0 0 0-2.700z"/></svg></button></div><p data-fee-feedback aria-live="polite"></p></section>':'';
+ '<div class="olyPayBtns capBtns"><button type="button" class="cbtn give" data-cap="납부" data-fee-report title="납부 명단 카톡으로 보내기" aria-label="납부 명단 카톡으로 보내기"><svg class="talkIc" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M12 2.800C6.300 2.800 1.700 6.400 1.700 10.900c0 2.900 1.900 5.400 4.800 6.800l-1.100 4c-.1.4.3.7.6.5l4.700-3.200c.4 0 .9.1 1.300.1 5.700 0 10.300-3.600 10.300-8.200S17.700 2.800 12 2.800zM7.5 9.500a1.350 1.350 0 1 0 0 2.700 1.350 1.350 0 0 0 0-2.700zM12 9.500a1.350 1.350 0 1 0 0 2.700 1.350 1.350 0 0 0 0-2.700zM16.5 9.500a1.350 1.350 0 1 0 0 2.700 1.350 1.350 0 0 0 0-2.700z"/></svg></button></div><p data-fee-feedback aria-live="polite"></p></section>':'';
  const announcement='<section class="p"><h2>회비 안내</h2><p>새 행사에 맞게 회비 안내를 수정하세요.</p>'+noticeHtml(d)+mapActions(d)+(ctx.admin?'<button type="button" class="btn" data-fee-edit>수정</button> ':'')+'<button type="button" class="btn pri" data-fee-notice-share>카톡으로 공유</button></section>'+edit;
  const content=opts.section==='notice'?announcement:opts.section==='payments'?(pay||'<section class="p"><h2>회비 납부</h2><p>관리자만 납부 내역을 확인할 수 있습니다.</p></section>'):announcement+pay;
  return '<div class="olyFeeRoot">'+content+'</div>';
