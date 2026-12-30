@@ -1794,7 +1794,7 @@ function coachAttStats(){
   const months = rng(1,12).filter(mm => all.some(t => [...S.att.keys()].some(k => k.startsWith(t.id+'|'+y+'-'+String(mm).padStart(2,'0')))));
   const cnt = (t, mm) => { let n = 0; S.att.forEach((v,k) => { if (v === '○' && k.startsWith(t.id+'|'+y+'-'+String(mm).padStart(2,'0'))) n++; }); return n; };
   const aw = all.map(t => [t, coachAwards(t, y)]).filter(([,a]) => a.length);
-  return `  <section class="p"><h2>${COACH}${y}년 코치 시상 대상</h2><p class="muted small ex" style="margin:0 0 6px">출석상 기준과 근속 년차는 출석 탭 오른쪽 위 [수정]에서 정합니다. 년차는 코치 시작일로 계산합니다.</p>
+  return `  <section class="p"><h2>${COACH}${y}년 코치 시상 대상</h2><p class="muted small ex" style="margin:0 0 6px">출석상 기준과 근속 년차는 출석 → 코치 탭 오른쪽 위 [수정]에서 정합니다. 년차는 코치 시작일로 계산합니다.</p>
     ${aw.map(([t,a]) => `<div class="row"><div class="grow"><b>${esc(t.name)}</b> <span class="small muted">${t.cls?t.cls+'반':''}</span></div><span class="small"><b>${a.join(' · ')}</b></span></div>`).join('') || '<p class="muted small">아직 대상이 없습니다.</p>'}</section>
   ${all.length && months.length ? `<section class="p"><h2>${COACH}${y}년 코치 월별 출석 (○ 횟수)</h2><div class="scroll"><table class="tbl"><thead><tr><th>이름</th><th>반</th>${months.map(mm => `<th>${mm}월</th>`).join('')}</tr></thead><tbody>
     ${[...all].sort((a,b) => CLASSES.indexOf(a.cls) - CLASSES.indexOf(b.cls) || byName(a,b)).map(t => `<tr><td class="nm">${esc(t.name)}</td><td>${t.cls ? `<i class="cdot2" style="width:11px;height:11px;margin:0;background:${CLS_DOT[t.cls]||'#c3c9d3'}" role="img" aria-label="${esc(t.cls)}반" title="${esc(t.cls)}반"></i>` : '-'}</td>${months.map(mm => `<td>${cnt(t,mm)||''}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>` : ''}`;
@@ -3168,31 +3168,31 @@ function rsvpDate(){
   const up = S.meetings.find(m => m.date >= today());
   return up ? up.date : nextSunday();
 }
-/* 코치 출석 한 줄: 출석 탭과 코치 출석표가 같은 줄·같은 날짜·같은 기록을 씁니다 (한쪽을 누르면 다른 쪽도 바뀜) */
+/* 출석 탭 위의 [팀원 | 코치] 단추와 두 탭이 함께 쓰는 모임 날짜 칸 */
+const rsvpTabs = () => `<div class="seg" style="margin-top:0">${[['st','팀원'],['co','코치']].map(([k,n]) => `<button data-rtab="${k}" class="${(U.rTab||'st')===k?'on':''}" aria-pressed="${(U.rTab||'st')===k}">${n}</button>`).join('')}</div>`;
+const rsvpDay = date => { const m = meeting(date); return `<label class="fld" style="margin-top:0"><span>모임 날짜${m?' · '+esc(m.no)+' 모임':''}</span><input type="date" id="rDate" value="${date}"></label>`; };
+/* 코치 출석 한 줄 */
 function coachRow(t, date){
   const a = coachMark(t, date), base = !S.att.get(t.id+'|'+date);
   const txt = a==='○' ? `<div class="small" style="color:var(--green)">${base ? '참석 (기본)' : '출석'}</div>` : a==='X' ? `<div class="small" style="color:var(--red)">${date >= COACH_FROM ? '불참' : '결석'}</div>` : a ? `<div class="small muted">이전 기록: ${esc(a)}</div>` : '<div class="small muted">출석 미체크</div>';
-  return `<div class="row rr"><div class="grow"><div class="name">${esc(t.name)} <span class="tag">코치</span></div>${txt}</div>
+  return `<div class="row rr"><div class="grow"><div class="name">${esc(t.name)} ${t.cls ? `<span class="tag">${t.grade === 'SP' ? '스팍스' : '티엔티'}</span>` : ''}</div>${txt}</div>
       <button class="rs y ${a==='○'?'on':''}" data-catt="${t.id}" data-m="○" data-cdate="${date}" aria-pressed="${a==='○'}" aria-label="${esc(t.name)} 코치 출석" title="출석"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></button>
       <button class="rs n ${a==='X'?'on':''}" data-catt="${t.id}" data-m="X" data-cdate="${date}" aria-pressed="${a==='X'}" aria-label="${esc(t.name)} 코치 불참" title="불참"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
 }
 function viewRsvp(){
-  const date = rsvpDate(), k = U.cls, list = clsStudents(k), m = meeting(date), c = rsvpCount(date, list);
+  if (U.rTab === 'co') return edTop('rsvp') + viewCoachAtt();
+  const date = rsvpDate(), k = U.cls, list = clsStudents(k), c = rsvpCount(date, list);
   const rows = list.map(s => {
     const r = S.rsvp.get(date+'|'+s.id) || {};
     return `<div class="row rr"><div class="grow"><div class="name">${esc(s.name)} <span class="small muted">${gradeLabel(s.grade)}</span></div>${r.status==='불참'?`<div class="small" style="color:var(--red)">사유: ${esc(r.reason||'-')}</div>`:''}${cameOn(s.id, date) && r.status!=='참석'?'<div class="small" style="color:var(--green)">핸드북 기록으로 출석 확인 · 참석으로 셈</div>':''}${S.recite.get(date+'|'+s.id)?`<div class="small" style="color:var(--navy)">암송핀 도전: ${esc(S.recite.get(date+'|'+s.id))}${isRetry(date, s.id) ? ' <span class="retry">재도전</span>' : ''}</div>`:''}</div>
       <button class="rs y ${r.status==='참석'?'on':''}" data-rsvp="${s.id}" data-st="참석" aria-pressed="${r.status==='참석'}" aria-label="${esc(s.name)} 참석" title="참석"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></button>
       <button class="rs n ${r.status==='불참'?'on':''}" data-rsvp="${s.id}" data-st="불참" aria-pressed="${r.status==='불참'}" aria-label="${esc(s.name)} 불참" title="불참"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
   }).join('');
-  const coaches = activeTeachers().filter(t => t.grade+'-'+t.cls === k);
-  const cRows = coaches.map(t => coachRow(t, date)).join('');
   const rc = list.filter(s => S.recite.get(date+'|'+s.id));
-  return edTop('rsvp') + `<section class="p"><h2>참석 회신</h2>
-    <label class="fld" style="margin-top:0"><span>모임 날짜${m?' · '+esc(m.no)+' 모임':''}</span><input type="date" id="rDate" value="${date}"></label>
+  return `<section class="p">${rsvpTabs()}<h2>참석 회신</h2>
+    ${rsvpDay(date)}
     ${clsChips(k,'data-cls')}
     <p class="small" style="margin:0"><b>${clsLabel(k)}</b> 참석 ${c['참석']} · 불참 ${c['불참']} · 미회신 ${c.none}</p></section>
-  <section class="p"><h2>${clsHead(k)} 코치 <span class="muted">· ${coaches.filter(t => coachHere(t, date)).length}/${coaches.length}명 출석</span></h2>
-    ${coaches.length && date >= COACH_FROM ? '<p class="muted small ex" style="margin:0 0 6px">코치는 기본이 참석입니다. 못 오는 코치만 ✕를 누르세요. 다시 누르면 참석으로 돌아갑니다.</p>' : ''}${cRows || '<p class="small muted" style="margin:0">이 반 코치가 없습니다. 코치 정보에서 클럽과 반을 정하면 여기에 나옵니다.</p>'}</section>
   <section class="p"><h2>${clsHead(k)} 어린이 <span class="muted">· ${mdw(date)}</span></h2>
     <p class="muted small ex" style="margin:0 0 6px">[불참]을 누르면 사유(감기, 여행 등)를 고를 수 있습니다. 같은 단추를 다시 누르면 지워집니다.</p>
     ${rows || '<div class="empty">이 반에 등록된 학생이 없습니다.</div>'}
@@ -3203,8 +3203,7 @@ function viewRsvp(){
       <button class="cbtn give" id="shRsvp" aria-label="반 명단 카톡으로 보내기" title="반 명단 카톡으로 보내기" style="margin:0"><svg class="talkIc" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M12 2.800C6.300 2.800 1.700 6.400 1.700 10.900c0 2.900 1.900 5.400 4.800 6.800l-1.100 4c-.1.4.3.7.6.5l4.700-3.200c.4 0 .9.1 1.300.1 5.700 0 10.300-3.600 10.300-8.200S17.700 2.800 12 2.800zM7.5 9.500a1.350 1.350 0 1 0 0 2.700 1.350 1.350 0 0 0 0-2.700zM12 9.500a1.350 1.350 0 1 0 0 2.700 1.350 1.350 0 0 0 0-2.700zM16.5 9.500a1.350 1.350 0 1 0 0 2.700 1.350 1.350 0 0 0 0-2.700z"/></svg></button>
       <button class="cbtn give" id="cpRsvp" aria-label="명단 복사" title="명단 복사" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button>
     </div></section>
-  ${attStats()}
-  ${viewCoachAtt()}`;
+  ${attStats()}`;
 }
 /* 전체 취합에 보일 모임: 고른 날 → 마지막으로 입력한 모임 → 이번 주 주일. 단추에 모임마다 참석 수를 함께 보여 줍니다 */
 const totalDate = () => U.tDate || thisWeek();
@@ -4076,12 +4075,13 @@ function edCoach(){
     <div class="btns"><button class="btn pri" id="saveCoach">저장</button></div></section>`;
 }
 function viewCoachAtt(){
-  const date = rsvpDate(), y = date.slice(0,4), all = activeTeachers();   // 날짜도 출석 탭과 함께 씀
+  const date = rsvpDate(), y = date.slice(0,4), all = activeTeachers();   // 날짜는 팀원 탭과 함께 씀
   const hasCls = t => ALL_CLS.includes(t.grade+'-'+t.cls);
   const groups = [...CLASSES.map(c => [c, all.filter(t => hasCls(t) && t.cls === c).sort((a,b) => a.grade.localeCompare(b.grade) || byName(a,b))]), ['', all.filter(t => !hasCls(t))]].filter(([,l]) => l.length);
   const row = t => coachRow(t, date);
-  return `<section class="p"><h2>${COACH}코치 출석표 <span class="muted">· ${mdw(date)}</span></h2>
-    <p class="muted small ex" style="margin:0 0 6px">위 모임 날짜 기준입니다. 반별 코치 출석과 같은 기록이라 어느 쪽에서 눌러도 함께 바뀝니다.</p>
+  return `<section class="p">${rsvpTabs()}<h2>${COACH}코치 출석표 <span class="muted">· ${mdw(date)}</span></h2>
+    ${rsvpDay(date)}
+    ${all.length && date >= COACH_FROM ? '<p class="muted small ex" style="margin:0 0 6px">코치는 기본이 참석입니다. 못 오는 코치만 ✕를 누르세요. 다시 누르면 참석으로 돌아갑니다.</p>' : ''}
     <p class="small" style="margin:0;text-align:center">코치 ${all.length}명 중 <b>${all.filter(t => coachHere(t, date)).length}명</b> ${date > today() ? '참석 예정' : '출석'}</p>
     ${all.length?`<div class="btns caBtns">${date < COACH_FROM ? '<button class="btn" id="cAllO">빈 칸 모두 ○</button><button class="btn" id="cAllX">빈 칸 모두 X</button>' : ''}${isAdmin()?'<button class="btn" id="bulkTc">코치 일괄 등록</button>':''}</div>`:''}</section>
   ${groups.map(([c,l]) => `<section class="p"><h2>${c?`<span class="t-${c}">${c}반</span>`:'반 미배정 코치'} <span class="muted">· ${mdw(date)} · ${l.filter(t => coachHere(t, date)).length}/${l.length}명</span></h2>${l.map(row).join('')}</section>`).join('') || '<section class="p"><div class="empty">등록된 코치가 없습니다. 메뉴 → 코치 암송에서 코치를 등록하세요.</div></section>'}
@@ -4599,7 +4599,7 @@ function render(keepScroll){
   if (!S.loaded) return;
   fillCoach();
   const sy = window.scrollY;
-  if (location.hash === '#coachatt') history.replaceState(null, '', '#rsvp');   // 코치 출석표는 출석 탭 아래로 옮김
+  if (location.hash === '#coachatt') { history.replaceState(null, '', '#rsvp'); U.rTab = 'co'; }   // 코치 출석표는 출석 탭의 [코치]로 옮김
   if (/^#dues(\/|$)/.test(location.hash)) history.replaceState(null, '', '#meet/dues');   // 회비공지는 공지 안으로 옮김
   const [p, arg] = (location.hash.slice(1) || 'about').split('/');
   const titles = {olympic:'올림픽', rules:'경기 규칙', qa:'Q&A', prayer:'기도', tee:'티 주문', workbook:'워크북 주문', records:'기록', print:'출력', docs:'자료실', hand:'실물 전달 확인', about:'어와나 소개', cal:'달력', rsvp:'출석', coachatt:'코치 출석표', today:'핸드북', meet:'공지', dues:'회비공지', duespay:'회비납부확인', game:'경기', students:'등록', student:'학생 카드', board:'현황판', items:'물품', settings:'설정', menu:'메뉴', verse:'말씀 암송', teachers:'코치 암송', photos:'사진첩'};
@@ -4607,7 +4607,7 @@ function render(keepScroll){
   switch(p){
     case 'cal': html = viewCal(); break;
     case 'about': html = viewAbout(); setTimeout(fitVerse); Promise.all([document.fonts.load('700 30px "Gowun Batang"','부끄러울'), document.fonts.load('italic 700 20px "Gowun Batang"','Approved')]).then(fitVerse, fitVerse); break;
-    case 'rsvp': if (arg){ const [ak, ad] = decodeURIComponent(location.hash.slice(1)).split('/').slice(1); if (ALL_CLS.includes(ak)) U.cls = ak; if (/^\d{4}-\d{2}-\d{2}$/.test(ad||'')) U.rDate = ad; history.replaceState(null, '', '#rsvp'); } html = viewRsvp(); break;
+    case 'rsvp': if (arg){ U.rTab = 'st'; const [ak, ad] = decodeURIComponent(location.hash.slice(1)).split('/').slice(1); if (ALL_CLS.includes(ak)) U.cls = ak; if (/^\d{4}-\d{2}-\d{2}$/.test(ad||'')) U.rDate = ad; history.replaceState(null, '', '#rsvp'); } html = viewRsvp(); break;
     case 'tee': if (arg) openTee(); html = viewOrder('tee'); break;
     case 'workbook': html = viewOrder('wb'); break;
     case 'duespay': if (arg) openDuesPay(arg); html = viewDuesPay(); break;
@@ -4663,7 +4663,7 @@ function backOf(p, arg, tc){
   return '';
 }
 $('#btnBack').onclick = () => { location.hash = $('#btnBack').dataset.go || '#menu'; };
-$('#btnXls').onclick = () => { const p = (location.hash.slice(1) || 'about').split('/')[0], ks = TAB_EXPORTS[p]; if (!ks) return;
+$('#btnXls').onclick = () => { const p = (location.hash.slice(1) || 'about').split('/')[0], ks = p === 'rsvp' && U.rTab !== 'co' ? ['rsvp','att'] : TAB_EXPORTS[p]; if (!ks) return;
   if (ks.length === 1) return runExport(ks);
   const d = dlg(`<h2>엑셀로 받기</h2><p class="muted small ex">이 화면에서 받을 수 있는 항목입니다.</p>${ks.map(k => `<label class="chk prow"><input type="checkbox" data-xk="${k}" checked> ${EXPORTS[k].name}</label>`).join('')}
     <div class="btns"><button class="btn" data-close>닫기</button><button class="btn pri" id="xGo">엑셀로 받기</button></div>`);
@@ -4684,7 +4684,7 @@ window.addEventListener('hashchange', e => { U.ed = ''; U.ntOpen = false; exOn.c
   if (location.hash.startsWith('#student/') && prev && prev !== 'student') U.cardFrom = ['today','board','students','rsvp','hand','items'].includes(prev) ? '#'+prev : ''; if (!publicId() && S.token && !S.loaded) start(); else render(); });
 $('#btnSet').onclick = () => {
   const [p, arg] = (location.hash.slice(1) || 'about').split('/');
-  if (isAdmin() && EDIT_PANEL[p] && !(p === 'verse' && arg)){ U.ed = U.ed === p ? '' : p; render(); return; }
+  if (isAdmin() && EDIT_PANEL[p] && !(p === 'verse' && arg)){ U.ed = U.ed === p ? '' : p; if (U.ed === 'rsvp') U.rTab = 'co'; render(); return; }
   if (p === 'meet' && ntCan()) return ntEdit();
   if (p === 'student' && stu(arg)) return isTC(stu(arg)) ? teacherForm(Object.assign({}, stu(arg))) : studentForm(Object.assign({}, stu(arg)));
   location.hash = '#settings';
@@ -4715,7 +4715,7 @@ $('#btnReload').onclick = async () => { const b = $('#btnReload'); if (b.disable
   catch(e){ toast('새로고침하지 못했습니다: ' + e.message); } finally { b.disabled = false; b.classList.remove('spin'); } };
 
 $('#view').addEventListener('click', async e => {
-  const rg = e.target.closest('[data-rgo]'); if (rg) U.rDate = U.tDate = rg.dataset.rgo;
+  const rg = e.target.closest('[data-rgo]'); if (rg){ U.rDate = U.tDate = rg.dataset.rgo; U.rTab = 'st'; }
   const t = e.target.closest('button,[data-tap],td[data-stock],td[data-newitem],[data-day],[data-ev]'); if (!t) return;
   const d = t.dataset;
   if (d.tap){ const [sid,b,c] = d.tap.split('|'); const p = location.hash.startsWith('#student/'); cellTap(sid, b, c, p ? today() : (U.date || today())); return; }
@@ -4752,6 +4752,7 @@ $('#view').addEventListener('click', async e => {
     save('uniform', {items:[{sid:d.uni, date, on}]}).catch(()=>{});
     U.tDate = clubDayOf(date); syncAtt(d.uni, date, on); render(true); return;
   }
+  if (d.rtab){ U.rTab = d.rtab; if (d.rtab === 'st' && U.ed === 'rsvp') U.ed = ''; return render(); }
   if (d.tdate){ U.tDate = d.tdate; return render(true); }
   if (d.nt){ if (duDirty()) duSave().catch(() => {}); U.ntOpen = U.dEd = false; history.replaceState(null, '', '#meet/'+d.nt); return render(true); }
   if (d.mid){ U.mid = d.mid; U.ntOpen = false; return render(true); }
