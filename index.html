@@ -6121,6 +6121,8 @@ document.addEventListener('change',e=>{if(!isAdmin()||!e.target.closest('#quizRo
  if(!e.target.dataset.qp)return;const box=e.target.closest('[data-qzpay]'),p=payers().find(q=>q.id===box.dataset.qzpay);if(!p)return;const r=readPayRow(box,p);payOpen=p.id;tpPut(PAY+p.id,r).then(()=>toast('저장했습니다')).catch(()=>{});
  box.querySelector('.olyPayAmount strong').textContent=won(due(r))+'원';box.querySelector('.olyPayAmount small').textContent=bk(r);box.querySelector('summary span').textContent=paySm(r);
  {const b=box.querySelector('[data-qz^="paid|"]'),on=stOf(r)==='완납';b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);}if(e.target.tagName==='SELECT')e.target.blur();softRender();});
+/* 고른 입금일을 바로 보여 줌 (날짜 칸에 머무는 동안에는 화면을 다시 그리지 않으므로) */
+['input','change'].forEach(n=>document.addEventListener(n,e=>{if(e.target.matches&&e.target.matches('#quizRoot [data-qp="date"]'))e.target.previousElementSibling.textContent=e.target.value?md(e.target.value):'-';}));
 document.addEventListener('toggle',e=>{const b=e.target;if(b.matches&&b.matches('#quizRoot [data-qzpay]')){if(b.open)payOpen=b.dataset.qzpay;else if(payOpen===b.dataset.qzpay)payOpen='';}},true);
 })();
 </script>
