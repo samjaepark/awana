@@ -88,7 +88,7 @@ function handle_(req) {
   var by = String(req.by || '관리자').slice(0, 20);
   var now = stamp_();
 
-  if (a === 'olympicStatus') return {ok:true,version:9,quiz:1};
+  if (a === 'olympicStatus') return {ok:true,version:9,quiz:2};
   if (a === 'load') return load_(role, req.fresh === true);
   if (a === 'photoGet') {
     var okIds = {};
@@ -506,13 +506,18 @@ function sameValue_(a,b) {
 function quizSave_(req) {
   var year = String(req.year || ''), op = req.op, v = req.value;
   if (!/^20\d\d$/.test(year)) throw new Error('퀴즈대회 연도 오류');
-  var key = 'quiz:' + year, d = { classes: [], no: {}, attend: [], brief: '' };
+  var key = 'quiz:' + year, d = { classes: [], no: {}, resp: {}, attend: [], brief: '' };
   var row = readAll_('settings').filter(function (r) { return r.key === key; })[0];
   if (row) { var old; try { old = JSON.parse(row.value); } catch (e) { throw new Error('퀴즈대회 자료를 읽지 못했습니다'); } Object.keys(d).forEach(function (k) { if (old && old[k]) d[k] = old[k]; }); }
   var ids = function () { var o = {}; d.classes.forEach(function (c) { c.kids.forEach(function (k) { o[c.n + '|' + k.n] = 1; }); }); return o; };
   var person = function (x) { var n = s_(x && x.n).trim(); if (!n) throw new Error('이름이 비어 있습니다'); return x.no ? { n: n, no: 1 } : { n: n }; };
   var same = function (cur) { if (!sameValue_(cur, req.base)) throw new Error('다른 회원이 먼저 저장했습니다. 최신 내용을 확인한 뒤 다시 입력해 주세요.'); };
-  if (op === 'kid') {
+  if (op === 'resp') {
+    var sid = s_(req.id), st = readAll_('students').filter(function (x) { return x.id === sid && x.active !== '0' && x.club !== 'TC'; })[0];
+    if (!st) throw new Error('출전할 수 있는 어린이가 아닙니다');
+    if (['출전', '불참', ''].indexOf(v) < 0) throw new Error('출전 표시 오류');
+    if (v) d.resp[sid] = v; else delete d.resp[sid];
+  } else if (op === 'kid') {
     if (!Object.prototype.hasOwnProperty.call(ids(), String(req.id))) throw new Error('신청 명단이 바뀌었습니다. 다시 확인해 주세요');
     if (req.no) d.no[req.id] = 1; else delete d.no[req.id];
   } else if (op === 'att') {

@@ -511,8 +511,8 @@ p.ex:not(.exo){display:none!important}.exB{display:inline-flex;align-items:cente
 @media print{.raW,.raS{display:block;width:auto!important;height:auto!important;transform:none!important}.raS .pc.recA{border:0;margin:0 auto}}
 .recT th,.recT td{text-align:center;padding:6px 2px;font-size:13px}.recT td:first-child{text-align:left;white-space:nowrap}.recT tr.recSum td{background:#eef3fb;font-weight:700}
 /* 퀴즈대회 (공지 안): 올림픽 표 색 그대로 */
-#quizRoot .tbl{table-layout:fixed;width:100%}#quizRoot .tbl thead th{background:#6f8fbf;color:#fff;font-weight:500;border-color:#7e9bc7}#quizRoot .tbl tbody th{text-align:center;overflow-wrap:anywhere}#quizRoot .tbl tr.olyGrandTotal>*{background:#fdf1d4;border-color:#f1dfb0;color:#5a4410;font-size:15px;font-weight:700}
-#quizRoot .tbl td,#quizRoot .tbl tbody th{white-space:normal}#quizRoot .qzL{text-align:left;padding-left:8px}#quizRoot .qzL span{white-space:nowrap}.qzCls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 10px}.qzCls .chip{padding:6px 0;font-size:14px;letter-spacing:-.3px;white-space:nowrap}
+#quizRoot .row .grow{min-width:0}#quizRoot .tbl{table-layout:fixed;width:100%}#quizRoot .tbl thead th{background:#6f8fbf;color:#fff;font-weight:500;border-color:#7e9bc7}#quizRoot .tbl tbody th{text-align:center;overflow-wrap:anywhere}#quizRoot .tbl tr.olyGrandTotal>*{background:#fdf1d4;border-color:#f1dfb0;color:#5a4410;font-size:15px;font-weight:700}
+#quizRoot .tbl td,#quizRoot .tbl tbody th{white-space:normal}#quizRoot .qzL{text-align:left;padding-left:8px}#quizRoot .qzL span{white-space:nowrap}
 .qzFee{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.qzFee>div{border:1px solid var(--line);border-radius:var(--r);padding:9px 4px;text-align:center}.qzFee>div span{display:block;font-size:13px;color:var(--sub)}.qzN{border:0;background:none;padding:2px 0;width:100%;min-height:40px;font-weight:600;color:var(--navy)}
 </style>
 <style>
@@ -5915,7 +5915,7 @@ globalThis.OlyShare={openText:text=>shareText(text),openNotice:n=>shareText(noti
 <script>
 /* ===== 성경퀴즈대회 (공지 → 퀴즈대회): 신청 · 회비 · 설명회 · 참석자. 모양은 올림픽 탭과 같음 =====
    이 파일은 공개되므로 이름·입금 내역은 넣지 않고 구글 시트 설정에만 저장합니다.
-   quiz:연도 = {classes:[{n,coaches,kids:[{n,g}]}], no:{반|이름:1}, attend:[{n,no}], brief}
+   quiz:연도 = {resp:{학생ID:출전|불참}, classes:[{n,coaches,kids:[{n,g}]}], no:{반|이름:1}, attend:[{n,no}], brief}
    olympicPayments:quiz:연도 = {rows:[{n,tag,s,v,m,paid}]}  (olympicPayments: 로 시작하면 서버가 관리자에게만 내려보냄) */
 (function(){
 const YR='2027',KEY='quiz:'+YR,PAY='olympicPayments:quiz:'+YR,FEE={s:25000,v:12000,m:8000},WEEK={date:'2027-01-25',end:'2027-01-31',title:'어와나 퀴즈대회',place:'',time:''};
@@ -5937,13 +5937,16 @@ const BRIEF=`주님의 이름으로 문안드립니다.
 7) 🏦 입금 : 기업은행 3135-5997-00 (예금주 한국어와나). 반드시 교회명/클럽명으로 입금
 
 *👕 설명회 참석 시 Awana 유니폼을 꼭 착용해 주세요.`;
-let tab='entry',ci=0,ready=null;   // ready: 구글 서버가 코치 저장(quizSave)을 아는 새 버전인지
+let tab='entry',cls='',ready=null;   // ready: 구글 서버가 코치 저장(quizSave)을 아는 새 버전인지
 const canEd=()=>isAdmin()||ready!==false;
-const check=()=>ready!==null?Promise.resolve(ready):(check.p=check.p||api('olympicStatus').then(r=>{ready=r.quiz===1;},()=>{}).then(()=>{check.p=null;if(ready===false&&!isAdmin()&&U.nt==='quiz'&&!isTyping())render(true);return ready;}));
-const D=()=>Object.assign({classes:[],no:{},attend:[],brief:''},S.settings[KEY]||{}),P=()=>((S.settings[PAY]||{}).rows||[]);
+const check=()=>ready!==null?Promise.resolve(ready):(check.p=check.p||api('olympicStatus').then(r=>{ready=r.quiz>=2;},()=>{}).then(()=>{check.p=null;if(ready===false&&!isAdmin()&&U.nt==='quiz'&&!isTyping())render(true);return ready;}));
+const D=()=>Object.assign({classes:[],no:{},resp:{},attend:[],brief:''},S.settings[KEY]||{}),P=()=>((S.settings[PAY]||{}).rows||[]);
 const won=n=>(+n||0).toLocaleString('ko-KR'),sum=(a,f)=>a.reduce((t,x)=>t+(+f(x)||0),0);
 const kidKey=(c,k)=>c.n+'|'+k.n,isSP=n=>/헹글|행글|윙러너|스카이/.test(n),due=r=>r.s*FEE.s+r.v*FEE.v+r.m*FEE.m;
-const kidsOf=(d,all)=>d.classes.flatMap(c=>c.kids.filter(k=>all||!d.no[kidKey(c,k)]).map(k=>Object.assign({c:c.n},k)));
+/* 신청은 올림픽과 같이 앱의 반별 어린이로 받음. 스팍스·티엔티 재적 어린이 모두(7세, 새로 등록한 아이 포함) */
+const roll=()=>activeStudents(),absent=d=>new Set(roll().filter(s=>d.resp[s.id]==='불참').map(s=>s.name));
+const kidsOf=(d,all)=>{const off=absent(d),l=d.classes.flatMap(c=>c.kids.filter(k=>all||(!d.no[kidKey(c,k)]&&!off.has(k.n))).map(k=>Object.assign({c:c.n},k))),has=new Set(l.map(k=>k.n));
+ return l.concat(roll().filter(s=>d.resp[s.id]==='출전'&&!has.has(s.name)).map(s=>({c:clsName(clsKey(s)),n:s.name,g:+s.grade})));};
 const names=r=>String(r.n).split(/\s+/).filter(Boolean),paidSet=()=>new Set(P().filter(r=>r.s>0&&r.paid>=due(r)).flatMap(names));
 /* ---- 붙여 넣은 글 읽기 ---- */
 const num=l=>/^\s*\d+\s*[).]\s*/;
@@ -5969,16 +5972,18 @@ function readAll(t){const o={};String(t).split(/^\s*[—–―─\-_=]{4,}\s*$/m
 const tell=(k,v)=>k==='entry'?'신청 '+v.length+'반 '+sum(v,c=>c.kids.length)+'명, 인솔코치 '+sum(v,c=>c.coaches.length)+'명':k==='fee'?'회비 '+v.length+'건, 합계 '+won(sum(v,r=>r.paid))+'원':'설명회 참석자 '+v.length+'명';
 /* ---- 카톡 글 ---- */
 const clsText=c=>c.n+' - '+c.kids.length+'명 / '+c.coaches.join(' ')+'\n'+c.kids.map(k=>k.n+'('+k.g+')').join(' ');
-const going=d=>d.classes.map(c=>Object.assign({},c,{kids:c.kids.filter(k=>!d.no[kidKey(c,k)])}));
-function entryText(only){const d=D(),l=going(d);
- if(only){const c=l[ci],off=d.classes[ci].kids.filter(k=>d.no[kidKey(d.classes[ci],k)]).map(k=>k.n);return '🏆 어와나 성경퀴즈대회 신청자\n참가 클럽원과 인솔코치님 확인 부탁드립니다.\n\n'+clsText(c)+(off.length?'\n불참: '+off.join(' '):'');}
+const going=d=>{const off=absent(d);return d.classes.map(c=>Object.assign({},c,{kids:c.kids.filter(k=>!d.no[kidKey(c,k)]&&!off.has(k.n))}));};
+/* 반별 신청 글: 올림픽 신청 글과 같고 행사 이름과 주소만 다름 */
+function clsShare(){const d=D(),ev=evNow().ev,l=roll().filter(s=>clsKey(s)===cls),L=['어와나 성경퀴즈대회'+(ev?'('+md(ev.date)+')':'')+' 출전 신청~ '+clsName(cls)+' 명단입니다 ^^'];
+ l.forEach((s,i)=>L.push((i+1)+'. '+s.name+' - '+(d.resp[s.id]||'')));L.push((l.length+1)+'.','','출전 신청 입력: '+location.href.split('#')[0]+'#meet/quiz/entry');return L.join('\n');}
+function entryText(){const d=D(),l=going(d);
  const n=sum(l,c=>c.kids.length),sp=sum(l.filter(c=>isSP(c.n)),c=>c.kids.length);
  return '🏆 어와나 성경퀴즈대회 신청자\n참가 클럽원과 인솔코치님 확인 부탁드립니다.\n\n'+l.filter(c=>c.kids.length).map(clsText).join('\n\n')+'\n\n총 '+n+'명 클럽원 (스팍스 '+sp+', 티앤티 '+(n-sp)+')\n코치 '+sum(l,c=>c.coaches.length)+'명';}
 const payLine=(r,i)=>(i+1)+'. '+names(r).join('·')+(r.v?' / 참관 '+r.v:'')+(r.m?' / 식사 '+r.m:'')+' / '+won(r.paid)+'원';
 const payText=()=>'🏆 어와나 성경퀴즈대회 회비 납부 확인\n\n'+P().map(payLine).join('\n')+'\n\n합계 '+won(sum(P(),r=>r.paid))+'원';
 const attText=()=>{const a=D().attend,y=a.filter(x=>!x.no);return '🏆 성경퀴즈대회 설명회 참석자\n\n'+y.map((x,i)=>(i+1)+'. '+x.n).join('\n')+'\n\n총 '+y.length+'명';};
 const briefText=()=>D().brief||BRIEF;
-const TEXT={cls:()=>entryText(true),entry:()=>entryText(),fee:payText,brief:briefText,attend:attText};
+const TEXT={cls:clsShare,entry:()=>entryText(),fee:payText,brief:briefText,attend:attText};
 const RAW={entry:()=>D().classes.map(clsText).join('\n\n'),fee:()=>P().map((r,i)=>(i+1)+') '+r.n+(r.tag?' ('+r.tag+')':'')+(r.v?' 참관'+r.v:'')+(r.m?' 식사'+r.m:'')+' '+won(r.paid)+'원').join('\n'),attend:()=>D().attend.map((x,i)=>(i+1)+') '+x.n+(x.no?' 불참':'')).join('\n')};
 /* ---- 화면 ---- */
 const sv=(p,w)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(w||2.2)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
@@ -5989,11 +5994,16 @@ const sec=(h,b)=>'<section class="p">'+(h?'<h2>'+h+'</h2>':'')+b+'</section>';
 const none=t=>'<div class="empty">'+t+'</div>'+(canEd()?'<div class="btns"><button type="button" class="btn pri" data-qz="paste">받은 글 붙여넣기</button></div>':'');
 const tbl=(cols,head,body,foot)=>'<div class="olyStatusScroll"><table class="tbl qzT"><colgroup>'+cols.map(w=>'<col'+(w?' style="width:'+w+'px"':'')+'>').join('')+'</colgroup><thead><tr>'+head.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody>'+(foot?'<tfoot><tr class="olyGrandTotal">'+foot.map(x=>'<td>'+x+'</td>').join('')+'</tr></tfoot>':'')+'</table></div>';
 const yn=(act,on,l)=>{const dis=canEd()?'':' disabled';return '<button type="button" class="rs y'+(on?' on':'')+'" data-qz="'+esc(act+'|1')+'" aria-pressed="'+on+'" aria-label="'+esc(l)+' 참석"'+dis+'>'+sv('<path d="M5 12l5 5 9-10"/>',3)+'</button><button type="button" class="rs n'+(on?'':' on')+'" data-qz="'+esc(act+'|0')+'" aria-pressed="'+!on+'" aria-label="'+esc(l)+' 불참"'+dis+'>'+sv('<path d="M6 6l12 12M18 6L6 18"/>',3)+'</button>';};
-function entryView(){const d=D(),L=d.classes;if(!L.length)return sec('참가 신청',none('아직 신청 명단이 없습니다.'));if(ci>=L.length)ci=0;
- const c=L[ci],off=c.kids.filter(k=>d.no[kidKey(c,k)]).length,all=going(d),n=sum(all,x=>x.kids.length),sp=sum(all.filter(x=>isSP(x.n)),x=>x.kids.length);
- return sec('참가 신청','<div class="qzCls">'+L.map((x,i)=>chip(x.n+' '+all[i].kids.length,i===ci,'type="button" data-qz="cls|'+i+'"')).join('')+'</div><p class="small" style="margin:0 0 4px"><b>'+esc(c.n)+'</b> 참가 '+(c.kids.length-off)+' · 불참 '+off+' · 인솔 '+esc(c.coaches.join(', ')||'-')+'</p>'+
-  c.kids.map((k,i)=>'<div class="row rr"><div class="grow"><div class="name">'+esc(k.n)+' <span class="small muted">'+k.g+'학년</span></div></div>'+yn('kid|'+i,!d.no[kidKey(c,k)],k.n)+'</div>').join('')+icons('cls','','반 전달'))+
- sec('전체 신청 현황',tbl([92,0,72],['반','클럽원','인솔코치'],all.map(x=>'<tr><th scope="row">'+esc(x.n)+'<small>'+x.kids.length+'명</small></th><td class="qzL">'+(x.kids.map(k=>'<span>'+esc(k.n)+'('+k.g+')</span>').join(' ')||'-')+'</td><td>'+x.coaches.map(esc).join('<br>')+'</td></tr>').join(''),['합계',n+'명<br>스팍스 '+sp+' · 티앤티 '+(n-sp),sum(all,x=>x.coaches.length)+'명'])+icons('entry','entry','전체 전달'));}
+function entryView(){const d=D(),R=roll(),KS=ALL_CLS.filter(k=>R.some(s=>clsKey(s)===k));if(!KS.includes(cls))cls=KS[0]||'';
+ const cnt=l=>{const c={y:0,n:0,none:0};l.forEach(s=>{const v=d.resp[s.id];v==='출전'?c.y++:v==='불참'?c.n++:c.none++;});return c;},list=R.filter(s=>clsKey(s)===cls),c=cnt(list),dis=canEd()?'':' disabled';
+ const pk=(s,v,w)=>{const on=d.resp[s.id]===v;return '<button type="button" class="rs '+w+(on?' on':'')+'" data-qz="resp|'+esc(s.id)+'|'+v+'" aria-pressed="'+on+'" aria-label="'+esc(s.name)+' '+v+'" title="'+v+'"'+dis+'>'+sv(w==='y'?'<path d="M5 12l5 5 9-10"/>':'<path d="M6 6l12 12M18 6L6 18"/>',3)+'</button>';};
+ const rows=list.map(s=>{const nm=esc(s.name)+' <span class="small muted">'+esc(gradeLabel(s.grade))+'</span>';return '<div class="row rr"><div class="grow">'+(isAdmin()?'<button type="button" class="name olyGoPay" data-qz="pay|'+esc(s.id)+'" title="회비 입금 넣기">'+nm+'<i aria-hidden="true">›</i></button>':'<div class="name">'+nm+'</div>')+'</div>'+pk(s,'출전','y')+pk(s,'불참','n')+'</div>';}).join('');
+ const chips=['SP','TT'].filter(x=>KS.some(k=>k.startsWith(x+'-'))).map(x=>'<div class="cg"><span class="cgl">'+CLUBS[x]+'</span><div class="chips">'+KS.filter(k=>k.startsWith(x+'-')).map(k=>{const n=k.split('-')[1];return chip(n,k===cls,'type="button" data-qz="cls|'+k+'"','k-'+n);}).join('')+'</div></div>').join('');
+ const T=KS.map(k=>[k,cnt(R.filter(s=>clsKey(s)===k))]),t=f=>sum(T,x=>x[1][f]),L=d.classes,all=going(d),n=sum(all,x=>x.kids.length),sp=sum(all.filter(x=>isSP(x.n)),x=>x.kids.length);
+ return sec('출전 신청',chips+'<p class="small" style="margin:0"><b>'+(cls?clsLabel(cls):'')+'</b> 출전 '+c.y+' · 불참 '+c.n+' · 미회신 '+c.none+'</p>')+
+ '<section class="p"><h2>'+(cls?clsHead(cls):'')+' 어린이</h2><p class="muted small ex" style="margin:0 0 6px">✓는 출전, ✕는 불참입니다. 같은 단추를 다시 누르면 지워집니다. 출전을 고른 어린이는 아래 회신 현황에 들어갑니다.'+(isAdmin()?' 이름을 누르면 회비 입금 칸이 열립니다.':'')+'</p>'+(rows||'<div class="empty">출전할 수 있는 어린이가 없습니다.</div>')+icons('cls','')+'</section>'+
+ (KS.length?sec('회신 현황',tbl([0,58,58,64],['반','출전','불참','미회신'],T.map(([k,x])=>'<tr><th scope="row">'+clsLabel(k)+'</th><td>'+x.y+'</td><td>'+x.n+'</td><td>'+x.none+'</td></tr>').join(''),['합계',t('y'),t('n'),t('none')])):'')+
+ sec('대회 신청 명단',L.length?tbl([92,0,72],['반','클럽원','인솔코치'],all.map(x=>'<tr><th scope="row">'+esc(x.n)+'<small>'+x.kids.length+'명</small></th><td class="qzL">'+(x.kids.map(k=>'<span>'+esc(k.n)+'('+k.g+')</span>').join(' ')||'-')+'</td><td>'+x.coaches.map(esc).join('<br>')+'</td></tr>').join(''),['합계',n+'명<br>스팍스 '+sp+' · 티앤티 '+(n-sp),sum(all,x=>x.coaches.length)+'명'])+icons('entry','entry','전체 전달'):none('본부에 낸 신청 명단이 있으면 붙여 넣으세요.'));}
 function feeView(){const R=P(),fee='<div class="qzFee">'+[['참가 학생',FEE.s],['참관',FEE.v],['식사',FEE.m]].map(([a,b])=>'<div><span>'+a+'</span><b>'+won(b)+'원</b></div>').join('')+'</div><p class="muted small" style="margin:8px 0 0">1명 기준입니다.</p>';
  if(!isAdmin())return sec('회비 안내',fee)+sec('회비 납부','<p class="muted small" style="margin:0">관리자만 납부 내역을 볼 수 있습니다.</p>');
  const kids=kidsOf(D()),ps=paidSet(),un=kids.filter(k=>!ps.has(k.n)),nm=new Set(kidsOf(D(),true).map(k=>k.n)),out=R.filter(r=>r.s>0).flatMap(names).filter(x=>!nm.has(x));
@@ -6007,7 +6017,8 @@ function attendView(){const d=D(),A=d.attend,y=new Set(A.filter(x=>!x.no).map(x=
  const add=canEd()?'<div class="btns"><button type="button" class="btn wide" data-qz="addAtt">+ 참석자 추가</button></div>':'';
  return sec('설명회 참석자',A.length?'<p class="small" style="margin:0 0 4px">참석 '+y.size+'명 · 불참 '+(A.length-y.size)+'명</p>'+A.map((x,i)=>'<div class="row rr"><div class="grow"><div class="name">'+(i+1)+'. '+esc(x.n)+' <span class="small muted">'+esc(w[x.n]||(inn.length?'인솔 명단에 없음':''))+'</span></div></div>'+yn('att|'+i,!x.no,x.n)+'</div>').join('')+add+icons('attend','attend'):none('아직 참석자 명단이 없습니다.')+add)+
  (inn.length?sec('반별 인솔코치 참석',tbl([92,0,84],['반','인솔코치','참석'],d.classes.map(c=>'<tr><th scope="row">'+esc(c.n)+'</th><td class="qzL">'+c.coaches.map(esc).join(', ')+'</td><td>'+(c.coaches.filter(n=>y.has(n)).map(esc).join('<br>')||'-')+'</td></tr>').join(''),['합계',inn.length+'명',inn.filter(n=>y.has(n)).length+'명'])):'');}
-window.quizView=()=>{if(ready===null)setTimeout(check,0);const l=events().filter(e=>/퀴즈/.test(e.title)&&evEnd(e)>=(e.date.length===7?today().slice(0,7):today())),e0=l[0],ev=e0&&e0.date.length===10?e0:Object.assign({},WEEK,e0?{place:e0.place,time:e0.time}:{});
+function evNow(){const l=events().filter(e=>/퀴즈/.test(e.title)&&evEnd(e)>=(e.date.length===7?today().slice(0,7):today())),e0=l[0],ev=e0&&e0.date.length===10?e0:Object.assign({},WEEK,e0?{place:e0.place,time:e0.time}:{});return {ev};}
+window.quizView=()=>{if(ready===null)setTimeout(check,0);if(location.hash==='#meet/quiz/entry'){tab='entry';history.replaceState(null,'','#meet/quiz');}const {ev}=evNow();
  const wk=ev.date===WEEK.date&&ev.end===WEEK.end,a=dayNo(ev.date)-dayNo(today()),z=dayNo(evEnd(ev))-dayNo(today()),dd=a>0?'D-'+a:z>=0?(wk?'이번 주':'D-day'):'D+'+(-z);
  const info=[ev.place&&'장소: '+ev.place,ev.time&&'시간: '+ev.time].filter(Boolean).join(' · ');
  return '<div id="quizRoot" class="olyStatus"><section class="p"><div class="olyTopH"><div class="grow"><h2 style="margin:0 0 2px">2026-27 어와나 성경퀴즈대회</h2><div class="olyWhen"><b>'+(wk?'2027년 1월 25일 주간':esc(evDate(ev)))+'</b>'+(info?'<span>'+esc(info)+'</span>':'')+'</div></div><button type="button" class="olyDd'+(a<=0&&z>=0?' today':a>0&&a<=7?' soon':'')+'" data-calgo="'+ev.date.slice(0,7)+'" aria-label="달력에서 퀴즈대회 일정 보기" title="달력에서 보기"><span class="ddl">🏆 퀴즈대회까지</span>'+dd+'</button></div><div class="chips olyTabs">'+TABS.map(([k,n,ic])=>'<button type="button" class="chip sm '+(tab===k?'on':'')+'" data-qz="tab|'+k+'" aria-pressed="'+(tab===k)+'">'+sv(ic,2)+n+'</button>').join('')+'</div></section>'+(ready===false&&!isAdmin()?'<p class="note">지금은 관리자만 고칠 수 있습니다. 구글 Apps Script 새 버전을 배포하면 코치도 고칠 수 있습니다.</p>':'')+({entry:entryView,fee:feeView,brief:briefView,attend:attendView})[tab]()+'</div>';};
@@ -6015,14 +6026,14 @@ window.quizView=()=>{if(ready===null)setTimeout(check,0);const l=events().filter
 const putP=rows=>tpPut(PAY,{rows});
 let chain=Promise.resolve();   // 잇달아 누른 것은 차례대로 저장
 /* 화면을 먼저 바꾸고 저장. 서버가 옛 버전이면 관리자는 설정 전체로 저장 */
-function send(body,change){const prev=S.settings[KEY]??null,base=body.op==='kid'||body.op==='att'?undefined:D()[body.op],now=change(D());S.settings[KEY]=now;
+function send(body,change){const prev=S.settings[KEY]??null,base=body.op==='resp'||body.op==='att'?undefined:D()[body.op],now=change(D());S.settings[KEY]=now;
  const job=chain.catch(()=>{}).then(check).then(ok=>{if(ok)return save('quizSave',Object.assign({year:YR,base},body));
   if(isAdmin())return save('setting',{key:KEY,value:now,base:prev});
   toast(ok===false?'구글 Apps Script 새 버전을 배포해야 코치도 저장할 수 있습니다':'서버에 연결하지 못했습니다');return loadAll().then(()=>{throw new Error('저장 안 됨');});});
  chain=job;return job;}
 const prune=(l,no)=>{const ok=new Set(l.flatMap(c=>c.kids.map(k=>kidKey(c,k))));return Object.fromEntries(Object.entries(no).filter(([k])=>ok.has(k)));};
 const setAll=(op,value)=>send({op,value},d=>Object.assign(d,{[op]:value},op==='classes'?{no:prune(value,d.no)}:{}));
-const setKid=(id,no)=>send({op:'kid',id,no},d=>{const n=Object.assign({},d.no);no?n[id]=1:delete n[id];return Object.assign(d,{no:n});});
+const setResp=(id,value)=>send({op:'resp',id,value},d=>{const m=Object.assign({},d.resp);value?m[id]=value:delete m[id];return Object.assign(d,{resp:m});});
 const setAtt=(n,no,add)=>send({op:'att',n,no,add},d=>Object.assign(d,{attend:add?[...d.attend,{n}]:d.attend.map(p=>p.n===n?(no?{n,no:1}:{n}):p)}));
 const done=(jobs,msg)=>{closeDlg();render(true);Promise.all(jobs).then(()=>toast(msg)).catch(()=>{});};
 const put=o=>[o.entry&&setAll('classes',o.entry),o.attend&&setAll('attend',o.attend),o.fee&&isAdmin()&&putP(o.fee)].filter(Boolean);
@@ -6043,11 +6054,12 @@ function addAtt(){const d=dlg('<h2>참석자 추가</h2><label class="fld"><span
 const edit=k=>k==='fee'&&!isAdmin()?toast('회비 내역은 관리자만 고칠 수 있습니다'):k==='brief'?briefForm():pasteForm(k&&RAW[k]()?k:'');
 window.quizEdit=()=>edit(tab);window.quizCan=canEd;
 document.addEventListener('click',e=>{const b=e.target.closest('#quizRoot [data-qz]');if(!b)return;const [a,x,y]=b.dataset.qz.split('|');
- if(a==='tab'){tab=x;return render(true);}if(a==='cls'){ci=+x;return render(true);}
+ if(a==='tab'){tab=x;return render(true);}if(a==='cls'){cls=x;return render(true);}
  if(a==='send')return shareText(TEXT[x]());if(a==='copy')return copyText(TEXT[x]());if(a==='oldSend')return shareText(neText('quiz'));
- if(!canEd()||(!isAdmin()&&/^(row|new|oldEdit)$/.test(a)))return;
+ if(!canEd()||(!isAdmin()&&/^(row|new|pay|oldEdit)$/.test(a)))return;
  if(a==='paste')return pasteForm('');if(a==='edit')return edit(x);if(a==='oldEdit')return neForm('quiz');if(a==='row')return rowForm(+x);if(a==='new')return rowForm(-1,x,y);if(a==='addAtt')return addAtt();
- if(a==='kid'){const d=D(),c=d.classes[ci],k=kidKey(c,c.kids[+x]);if(!!d.no[k]===(y==='0'))return;setKid(k,y==='0').catch(()=>{});return render(true);}
+ if(a==='resp'){setResp(x,D().resp[x]===y?'':y).catch(()=>{});return render(true);}
+ if(a==='pay'){const s=stu(x);if(!s)return;const i=P().findIndex(r=>r.s>0&&names(r).includes(s.name));return i>=0?rowForm(i):rowForm(-1,s.name,s.grade);}
  if(a==='att'){const p=D().attend[+x];if(!p||!!p.no===(y==='0'))return;setAtt(p.n,y==='0').catch(()=>{});return render(true);}
 });
 })();
