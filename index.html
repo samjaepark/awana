@@ -151,6 +151,8 @@ h3{font-size:16px;margin:14px 0 8px}
 .vpick button{display:flex;align-items:center;gap:10px;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line);padding:10px 4px;font:inherit;font-size:15px;color:var(--ink);min-height:44px}
 .vpick b{flex:0 0 26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:var(--sub)}
 .vpick span{flex:1}.vpick i{font-style:normal;font-size:11px;color:var(--green)}
+.pinWho{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}.pinWho button{min-height:46px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:4px 6px;font-size:15px;line-height:1.25;color:var(--ink)}.pinWho b{display:block;font-weight:600}.pinWho small{display:block;font-size:11px;color:var(--sub)}.pinWho button.on{background:var(--navy);border-color:var(--navy);color:#fff}.pinWho button.on small{color:#fff}
+.pinHas{margin:8px 0 0;padding:8px 10px;border-radius:8px;background:var(--yellowbg);color:#6b4f00}
 .vpick button.on b{background:var(--green);border-color:var(--green);color:#fff}
 .cbtn.give{border-color:var(--navy);color:var(--navy)}.cbtn.give.on{background:var(--navy);color:#fff}
 .cbtn.hold{border-color:#e8833a;color:#e8833a}.cbtn.hold.on{background:#e8833a;color:#fff}
@@ -2519,20 +2521,27 @@ function rsvpTap(sid, st){
   reasonDlg(sid);
 }
 function reciteForm(){
-  const list = clsStudents(U.cls);
+  /* 이름을 미리 골라 두지 않음: 첫 아이가 골라진 채 추가하면 이미 도전 중인 아이의 구절만 바뀌던 문제 */
+  const list = clsStudents(U.cls), has = id => S.recite.get(rsvpDate()+'|'+id) || '';
   const d = dlg(`<h2>암송핀 도전 추가</h2>
-    <label class="fld"><span>이름</span><select id="cS">${list.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label>
+    <div class="lab" style="margin:10px 0 6px">이름 <span class="muted small">· ${clsLabel(U.cls)}</span></div>
+    <div class="pinWho" role="group" aria-label="도전할 어린이">${list.map(s => `<button data-rs="${s.id}" aria-pressed="false"><b>${esc(s.name)}</b>${has(s.id) ? '<small>도전 중</small>' : ''}</button>`).join('')}</div>
+    <p class="small pinHas" id="cH" hidden></p>
     <div style="display:flex;align-items:center;margin:10px 0 6px"><span class="lab" style="margin:0;flex:1">암송 구절</span><div class="ltog" role="group" aria-label="암송 언어">${[['K','한글'],['E','EN']].map(([l,n]) => `<button class="${l==='K'?'on':''}" data-rl="${l}" aria-pressed="${l==='K'}">${n}</button>`).join('')}</div></div>
-    <div class="vpick" id="cV" style="max-height:42vh">${['K','E'].map(L => memList(L).map((t,i) => `<button data-rv="${esc(t)}" data-lang="${L}" ${L==='E'?'hidden':''}><b>${i+1}</b><span>${esc(t)}</span></button>`).join('')).join('')}</div>
+    <div class="vpick" id="cV" style="max-height:34vh">${['K','E'].map(L => memList(L).map((t,i) => `<button data-rv="${esc(t)}" data-lang="${L}" ${L==='E'?'hidden':''}><b>${i+1}</b><span>${esc(t)}</span></button>`).join('')).join('')}</div>
     <p class="muted small ex">도전할 구절을 고르세요. 통과하면 학생 카드의 [암송 말씀]에서 칸을 누릅니다.</p><div class="err" id="cE"></div>
     <div class="btns"><button class="btn" data-close>닫기</button><button class="btn pri" id="cA">추가</button></div>`);
-  let verse = '';
+  let verse = '', sid = '';
+  d.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => { sid = b.dataset.rs; const v = has(sid), h = d.querySelector('#cH');
+    d.querySelectorAll('[data-rs]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+    h.hidden = !v; h.textContent = v ? `${stu(sid).name} 어린이는 이미 "${v}" 도전 중입니다. 저장하면 새로 고른 구절로 바뀝니다.` : '';
+    d.querySelector('#cA').textContent = v ? '구절 바꾸기' : '추가'; d.querySelector('#cE').textContent = ''; });
   d.querySelectorAll('[data-rl]').forEach(b => b.onclick = () => { d.querySelectorAll('[data-rl]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); d.querySelectorAll('[data-rv]').forEach(x => x.hidden = x.dataset.lang !== b.dataset.rl); });
   d.querySelectorAll('[data-rv]').forEach(b => b.onclick = () => { verse = b.dataset.rv; d.querySelectorAll('[data-rv]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); d.querySelector('#cE').textContent = ''; });
   d.querySelector('#cA').onclick = () => {
-    const sid = d.querySelector('#cS').value;
+    if (!sid){ d.querySelector('#cE').textContent = '이름을 고르세요.'; return; }
     if (!verse){ d.querySelector('#cE').textContent = '암송 구절을 고르세요.'; return; }
-    closeDlg(); setRecite(sid, verse);
+    const old = has(sid); closeDlg(); setRecite(sid, verse); toast(`${stu(sid).name} ${old ? '구절을 바꿨습니다' : '도전을 추가했습니다'} · ${verse}`);
   };
 }
 function setRecite(sid, verse){
