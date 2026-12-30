@@ -512,7 +512,7 @@ p.ex:not(.exo){display:none!important}.exB{display:inline-flex;align-items:cente
 .recT th,.recT td{text-align:center;padding:6px 2px;font-size:13px}.recT td:first-child{text-align:left;white-space:nowrap}.recT tr.recSum td{background:#eef3fb;font-weight:700}
 /* 퀴즈대회 (공지 안): 올림픽 표 색 그대로 */
 #quizRoot .row .grow{min-width:0}#quizRoot .tbl{table-layout:fixed;width:100%}#quizRoot .tbl thead th{background:#6f8fbf;color:#fff;font-weight:500;border-color:#7e9bc7}#quizRoot .tbl tbody th{text-align:center;overflow-wrap:anywhere}#quizRoot .tbl tr.olyGrandTotal>*{background:#fdf1d4;border-color:#f1dfb0;color:#5a4410;font-size:15px;font-weight:700}
-#quizRoot .tbl td,#quizRoot .tbl tbody th{white-space:normal}#quizRoot .qzL{text-align:left;padding-left:8px}#quizRoot .qzL span{white-space:nowrap}#quizRoot .tbl tr.olySubtotal>*{background:#eef3fb;font-weight:700}#quizRoot .olySum td,#quizRoot .olySum th{padding:6px 2px}#quizRoot .qzCo th,#quizRoot .qzCo td{padding:6px 1px}#quizRoot .qzPl{grid-template-columns:repeat(4,minmax(0,1fr))}#quizRoot .olyTabs{flex-wrap:nowrap;gap:4px}#quizRoot .olyTabs .chip{padding-left:8px;padding-right:8px;white-space:nowrap;letter-spacing:-.4px}#quizRoot .qzCo thead th{font-size:12px;letter-spacing:-.6px;white-space:nowrap}
+#quizRoot .tbl td,#quizRoot .tbl tbody th{white-space:normal}#quizRoot .qzL{text-align:left;padding-left:8px}#quizRoot .qzL span{white-space:nowrap}#quizRoot .tbl tr.olySubtotal>*{background:#eef3fb;font-weight:700}#quizRoot .olySum td,#quizRoot .olySum th{padding:6px 2px}#quizRoot .qzCo th,#quizRoot .qzCo td{padding:6px 1px}#quizRoot .qzTm{border-top:1px solid var(--line);padding:10px 0}#quizRoot .qzTm h3{margin:0 0 6px;font-size:16px}#quizRoot .qzTm h3 small{font-size:13px;font-weight:400;color:var(--sub)}#quizRoot .qzTm.un{background:#fdf6e3;border:0;border-radius:var(--r);padding:10px 12px;margin:8px 0}.qzKs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.qzK{position:relative;display:inline-flex;align-items:center;gap:3px;min-height:36px;padding:4px 11px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}.qzK small{font-size:12px;color:var(--sub)}.qzK select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}.qzK.co{background:#eef3fb;border-color:#cfdcf2;font-weight:600}.qzK.add{border-style:dashed;color:var(--navy)}.qzK.odd{border-color:#e0a93a}.qzK.odd span{color:#b4770b;font-weight:700}.qzK:focus-within{outline:2px solid var(--navy)}.qzTp summary{font-size:13px;color:var(--sub);cursor:pointer;min-height:28px}.qzTp p{font-size:13px;margin:2px 0 0}#quizRoot .qzPl{grid-template-columns:repeat(4,minmax(0,1fr))}#quizRoot .olyTabs{flex-wrap:nowrap;gap:4px}#quizRoot .olyTabs .chip{padding-left:8px;padding-right:8px;white-space:nowrap;letter-spacing:-.4px}#quizRoot .qzCo thead th{font-size:12px;letter-spacing:-.6px;white-space:nowrap}
 @media(max-width:374px){#quizRoot .olyTabs svg{display:none}#quizRoot .olySum thead th{font-size:11px;letter-spacing:-.6px}#quizRoot .olySum tr>td{font-size:13px!important;letter-spacing:-.4px}#quizRoot .olySum .jl{width:auto;font-size:13px}}
 .qzFee{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.qzFee>div{border:1px solid var(--line);border-radius:var(--r);padding:9px 4px;text-align:center}.qzFee>div span{display:block;font-size:13px;color:var(--sub)}
 </style>
@@ -5917,7 +5917,7 @@ globalThis.OlyShare={openText:text=>shareText(text),openNotice:n=>shareText(noti
 <script>
 /* ===== 성경퀴즈대회 (공지 → 퀴즈대회): 신청 · 회비 · 설명회 · 참석자. 모양은 올림픽 탭과 같음 =====
    이 파일은 공개되므로 이름·입금 내역은 넣지 않고 구글 시트 설정에만 저장합니다.
-   quiz:연도 = {resp:{학생ID:출전|불참}, classes:[{n,coaches,kids:[{n,g}]}], no:{반|이름:1}, attend:[{n,no}], brief}
+   quiz:연도 = {resp:{학생ID:출전|불참}, team:{학생ID:팀}(워크북과 다르게 고른 것만), lead:{팀:[인솔코치]}, classes:[{n,coaches,kids:[{n,g}]}], no:{반|이름:1}, attend:[{n,no}], brief}
    회비 납부는 olympicPayments:quiz:연도:어린이 = {v:참관,m:식사,adj:조정액,paid,date} 로 한 사람씩 따로 저장 (여러 사람이 이어서 눌러도 쌓임),
    코치 역할은 olympicPayments:quiz:연도:c:코치 = {role}.  (olympicPayments: 로 시작하면 서버가 관리자에게만 내려보냄)
    앱에 없는 이름은 학생ID 대신 n:이름 을 씀 */
@@ -5945,18 +5945,25 @@ const BRIEF=`주님의 이름으로 문안드립니다.
 *👕 설명회 참석 시 Awana 유니폼을 꼭 착용해 주세요.`;
 let tab='entry',cls='',ready=null;   // ready: 구글 서버가 코치 저장(quizSave)을 아는 새 버전인지
 const canEd=()=>isAdmin()||ready!==false;
-const check=()=>ready!==null?Promise.resolve(ready):(check.p=check.p||api('olympicStatus').then(r=>{ready=r.quiz>=2;},()=>{}).then(()=>{check.p=null;if(ready===false&&!isAdmin()&&U.nt==='quiz'&&!isTyping())render(true);return ready;}));
-const D=()=>Object.assign({classes:[],no:{},resp:{},attend:[],brief:''},S.settings[KEY]||{});
+const check=()=>ready!==null?Promise.resolve(ready):(check.p=check.p||api('olympicStatus').then(r=>{ready=r.quiz>=3;},()=>{}).then(()=>{check.p=null;if(ready===false&&!isAdmin()&&U.nt==='quiz'&&!isTyping())render(true);return ready;}));
+const D=()=>Object.assign({classes:[],no:{},resp:{},team:{},lead:{},attend:[],brief:''},S.settings[KEY]||{});
 const won=n=>(+n||0).toLocaleString('ko-KR'),sum=(a,f)=>a.reduce((t,x)=>t+(+f(x)||0),0);
 const kidKey=(c,k)=>c.n+'|'+k.n,isSP=n=>/헹글|행글|윙러너|스카이/.test(n);
 /* 신청은 올림픽과 같이 앱의 반별 어린이로 받음. 스팍스·티엔티 재적 어린이 모두(7세, 새로 등록한 아이 포함) */
 const roll=()=>activeStudents(),absent=d=>new Set(roll().filter(s=>d.resp[s.id]==='불참').map(s=>s.name));
 const names=r=>String(r.n).split(/\s+/).filter(Boolean),idOf=n=>{const s=roll().find(x=>x.name===n);return s?s.id:'n:'+n;};
+/* ---- 팀: 학생 카드의 지금 워크북으로 저절로 나뉨. 따로 고른 팀이 있으면 그것을 씀 ---- */
+const TEAMS=[['HG','행글라이더',0,2],['WR','윙러너',1,2],['A1','어드벤처1',3,4],['A2','어드벤처2',3,4],['C1','챌린지1',5,6],['C2','챌린지2',5,6]],TN=Object.fromEntries(TEAMS),isTeam=c=>TEAMS.some(x=>x[0]===c);
+const codeOf=n=>/[헹행]글/.test(n)?'HG':/윙/.test(n)?'WR':/어드|챌린|첼린/.test(n)?(/어드/.test(n)?'A':'C')+(/2/.test(n)?'2':'1'):'';
 /* 출전 신청자: 앱에서 출전을 고른 어린이 + 붙여 넣은 대회 신청 명단 */
-function applicants(){const d=D(),off=absent(d),m=new Map(),add=(id,n,g,club)=>m.has(id)||m.set(id,{id,name:n,g:+g,grade:gradeLabel(g),club});
- roll().filter(s=>d.resp[s.id]==='출전').forEach(s=>add(s.id,s.name,s.grade,s.club));
- d.classes.forEach(c=>c.kids.forEach(k=>{if(!d.no[kidKey(c,k)]&&!off.has(k.n))add(idOf(k.n),k.n,k.g,isSP(c.n)?'SP':'TT');}));
+function applicants(){const d=D(),off=absent(d),m=new Map(),pt={},add=(id,n,g,club,s)=>{if(m.has(id))return;const bk=s?curBook(s):'',base=pt[n]||(isTeam(bk)?bk:''),od=s?orderOf(s):[],nx=od[od.indexOf(bk)+1];
+  m.set(id,{id,name:n,g:+g,grade:gradeLabel(g),club,base,team:d.team[id]||base,hint:!base&&isTeam(nx)?nx:'',book:bk});};
+ d.classes.forEach(c=>c.kids.forEach(k=>{pt[k.n]=codeOf(c.n);}));
+ roll().filter(s=>d.resp[s.id]==='출전').forEach(s=>add(s.id,s.name,s.grade,s.club,s));
+ d.classes.forEach(c=>c.kids.forEach(k=>{if(!d.no[kidKey(c,k)]&&!off.has(k.n))add(idOf(k.n),k.n,k.g,isSP(c.n)?'SP':'TT',stu(idOf(k.n)));}));
  return [...m.values()].sort((a,b)=>(a.club==='SP'?0:1)-(b.club==='SP'?0:1)||a.g-b.g||a.name.localeCompare(b.name,'ko'));}
+const leadOf=(d,c)=>d.lead[c]||[...new Set(d.classes.filter(x=>codeOf(x.n)===c).flatMap(x=>x.coaches))];
+const teamList=()=>{const d=D(),A=applicants();return TEAMS.map(([c,n])=>({c,n,coaches:leadOf(d,c),kids:A.filter(p=>p.team===c)}));};
 /* ---- 회비 납부: 올림픽 회비 납부와 같은 방식 ---- */
 const rec=p=>Object.assign({v:0,m:0,adj:null,paid:0,date:''},S.settings[PAY+p.id]||S.settings[PAY+'n:'+p.name]||{});
 const due=r=>r.adj!==null?r.adj:(r.np?0:FEE.s)+r.v*FEE.v+r.m*FEE.m;
@@ -5989,14 +5996,12 @@ function readAll(t){const o={};String(t).split(/^\s*[—–―─\-_=]{4,}\s*$/m
   if(e.length)o.entry=e;else if(p.length)o.fee=p;else if(/참석자/.test(x)){const a=readAttend(x);if(a.length)o.attend=a;}});return o;}
 const tell=(k,v)=>k==='entry'?'신청 '+v.length+'반 '+sum(v,c=>c.kids.length)+'명, 인솔코치 '+sum(v,c=>c.coaches.length)+'명':k==='fee'?'회비 '+v.length+'건, 합계 '+won(sum(v,r=>r.paid))+'원':'설명회 참석자 '+v.length+'명';
 /* ---- 카톡 글 ---- */
-const clsText=c=>c.n+' - '+c.kids.length+'명 / '+c.coaches.join(' ')+'\n'+c.kids.map(k=>k.n+'('+k.g+')').join(' ');
-const going=d=>{const off=absent(d);return d.classes.map(c=>Object.assign({},c,{kids:c.kids.filter(k=>!d.no[kidKey(c,k)]&&!off.has(k.n))}));};
+const kg=k=>k.name+'('+(k.g||'7세')+')',clsText=c=>c.n+' - '+c.kids.length+'명'+(c.coaches.length?' / '+c.coaches.join(' '):'')+(c.kids.length?'\n'+c.kids.map(kg).join(' '):'');
 /* 반별 신청 글: 올림픽 신청 글과 같고 행사 이름과 주소만 다름 */
 function clsShare(){const d=D(),ev=evNow().ev,l=roll().filter(s=>clsKey(s)===cls),L=['어와나 성경퀴즈대회'+(ev?'('+md(ev.date)+')':'')+' 출전 신청~ '+clsName(cls)+' 명단입니다 ^^'];
  l.forEach((s,i)=>L.push((i+1)+'. '+s.name+' - '+(d.resp[s.id]||'')));L.push((l.length+1)+'.','','출전 신청 입력: '+location.href.split('#')[0]+'#meet/quiz/entry');return L.join('\n');}
-function entryText(){const d=D(),l=going(d);
- const n=sum(l,c=>c.kids.length),sp=sum(l.filter(c=>isSP(c.n)),c=>c.kids.length);
- return '🏆 어와나 성경퀴즈대회 신청자\n참가 클럽원과 인솔코치님 확인 부탁드립니다.\n\n'+l.filter(c=>c.kids.length).map(clsText).join('\n\n')+'\n\n총 '+n+'명 클럽원 (스팍스 '+sp+', 티앤티 '+(n-sp)+')\n코치 '+sum(l,c=>c.coaches.length)+'명';}
+function entryText(){const A=applicants(),T=teamList(),un=A.filter(p=>!p.team),sp=A.filter(p=>p.club==='SP').length,L=T.filter(x=>x.kids.length||x.coaches.length).map(clsText);if(un.length)L.push('팀 미정 - '+un.length+'명\n'+un.map(kg).join(' '));
+ return '성경퀴즈대회 신청자\n참가 클럽원과 인솔코치님 확인 부탁드립니다.\n\n'+L.join('\n\n')+'\n\n총 '+A.length+'명 클럽원(스'+sp+' 티'+(A.length-sp)+')\n코치 '+new Set(T.flatMap(x=>x.coaches)).size+'명';}
 const payLine=(p,i)=>{const r=rec(p);return [(i+1)+'. '+p.name+(p.grade?'('+p.grade+')':''),r.v&&'참관 '+r.v,r.m&&'식사 '+r.m,'입금 '+won(r.paid)+'원',stOf(r)].filter(Boolean).join(' / ');};
 /* 한 사람이 완납을 누르고 전달하면 지금까지 완납한 사람이 모두 들어감 */
 const payReport=l=>['어와나 성경퀴즈대회 납부 확인',...l.map(payLine),'','완납 '+l.filter(isDone).length+'명 · 입금 합계 '+won(sum(l,p=>rec(p).paid))+'원','','입금 체크하기: '+location.href.split('#')[0]+'#meet/quiz/fee'].join('\n');
@@ -6004,7 +6009,7 @@ const payText=()=>payReport(payers().filter(p=>rec(p).paid>0)),doneText=()=>payR
 const attText=()=>{const a=D().attend,y=a.filter(x=>!x.no);return '🏆 성경퀴즈대회 설명회 참석자\n\n'+y.map((x,i)=>(i+1)+'. '+x.n).join('\n')+'\n\n총 '+y.length+'명';};
 const briefText=()=>D().brief||BRIEF;
 const TEXT={cls:clsShare,entry:()=>entryText(),fee:payText,brief:briefText,attend:attText};
-const RAW={entry:()=>D().classes.map(clsText).join('\n\n'),attend:()=>D().attend.map((x,i)=>(i+1)+') '+x.n+(x.no?' 불참':'')).join('\n')};
+const RAW={entry:()=>D().classes.map(c=>c.n+' - '+c.kids.length+'명 / '+c.coaches.join(' ')+'\n'+c.kids.map(k=>k.n+'('+k.g+')').join(' ')).join('\n\n'),attend:()=>D().attend.map((x,i)=>(i+1)+') '+x.n+(x.no?' 불참':'')).join('\n')};
 /* ---- 화면 ---- */
 const sv=(p,w)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(w||2.2)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
 const PEN=sv('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>');
@@ -6019,11 +6024,24 @@ function entryView(){const d=D(),R=roll(),KS=ALL_CLS.filter(k=>R.some(s=>clsKey(
  const pk=(s,v,w)=>{const on=d.resp[s.id]===v;return '<button type="button" class="rs '+w+(on?' on':'')+'" data-qz="resp|'+esc(s.id)+'|'+v+'" aria-pressed="'+on+'" aria-label="'+esc(s.name)+' '+v+'" title="'+v+'"'+dis+'>'+sv(w==='y'?'<path d="M5 12l5 5 9-10"/>':'<path d="M6 6l12 12M18 6L6 18"/>',3)+'</button>';};
  const rows=list.map(s=>{const nm=esc(s.name)+' <span class="small muted">'+esc(gradeLabel(s.grade))+'</span>';return '<div class="row rr"><div class="grow">'+(isAdmin()?'<button type="button" class="name olyGoPay" data-qz="pay|'+esc(s.id)+'" title="회비 납부 칸 열기">'+nm+'<i aria-hidden="true">›</i></button>':'<div class="name">'+nm+'</div>')+'</div>'+pk(s,'출전','y')+pk(s,'불참','n')+'</div>';}).join('');
  const chips=['SP','TT'].filter(x=>KS.some(k=>k.startsWith(x+'-'))).map(x=>'<div class="cg"><span class="cgl">'+CLUBS[x]+'</span><div class="chips">'+KS.filter(k=>k.startsWith(x+'-')).map(k=>{const n=k.split('-')[1];return chip(n,k===cls,'type="button" data-qz="cls|'+k+'"','k-'+n);}).join('')+'</div></div>').join('');
- const T=KS.map(k=>[k,cnt(R.filter(s=>clsKey(s)===k))]),t=f=>sum(T,x=>x[1][f]),L=d.classes,all=going(d),n=sum(all,x=>x.kids.length),sp=sum(all.filter(x=>isSP(x.n)),x=>x.kids.length);
+ const T=KS.map(k=>[k,cnt(R.filter(s=>clsKey(s)===k))]),t=f=>sum(T,x=>x[1][f]);
  return sec('출전 신청',chips+'<p class="small" style="margin:0"><b>'+(cls?clsLabel(cls):'')+'</b> 출전 '+c.y+' · 불참 '+c.n+' · 미회신 '+c.none+'</p>')+
- '<section class="p"><h2>'+(cls?clsHead(cls):'')+' 어린이</h2><p class="muted small ex" style="margin:0 0 6px">✓는 출전, ✕는 불참입니다. 같은 단추를 다시 누르면 지워집니다. 출전을 고른 어린이는 회비 납부와 현황 표에 들어갑니다.'+(isAdmin()?' 이름을 누르면 회비 납부 칸이 열립니다.':'')+'</p>'+(rows||'<div class="empty">출전할 수 있는 어린이가 없습니다.</div>')+icons('cls','')+'</section>'+(isAdmin()?paySec()+sec('',sumTables()):'')+
+ '<section class="p"><h2>'+(cls?clsHead(cls):'')+' 어린이</h2><p class="muted small ex" style="margin:0 0 6px">✓는 출전, ✕는 불참입니다. 같은 단추를 다시 누르면 지워집니다. 출전을 고른 어린이는 회비 납부와 현황 표에 들어갑니다.'+(isAdmin()?' 이름을 누르면 회비 납부 칸이 열립니다.':'')+'</p>'+(rows||'<div class="empty">출전할 수 있는 어린이가 없습니다.</div>')+icons('cls','')+'</section>'+
  (KS.length?sec('회신 현황',tbl([0,58,58,64],['반','출전','불참','미회신'],T.map(([k,x])=>'<tr><th scope="row">'+clsLabel(k)+'</th><td>'+x.y+'</td><td>'+x.n+'</td><td>'+x.none+'</td></tr>').join(''),['합계',t('y'),t('n'),t('none')])):'')+
- sec('대회 신청 명단',L.length?tbl([92,0,72],['반','클럽원','인솔코치'],all.map(x=>'<tr><th scope="row">'+esc(x.n)+'<small>'+x.kids.length+'명</small></th><td class="qzL">'+(x.kids.map(k=>'<span>'+esc(k.n)+'('+k.g+')</span>').join(' ')||'-')+'</td><td>'+x.coaches.map(esc).join('<br>')+'</td></tr>').join(''),['합계',n+'명<br>스팍스 '+sp+' · 티앤티 '+(n-sp),sum(all,x=>x.coaches.length)+'명'])+icons('entry','entry','전체 전달'):none('본부에 낸 신청 명단이 있으면 붙여 넣으세요.'));}
+ teamSec()+(isAdmin()?paySec()+sec('',sumTables()):'')+(applicants().length?sec('전체 신청 명단','<pre class="ntext">'+esc(entryText())+'</pre>'+icons('entry','','전체 전달')):'');}
+/* 팀 구성: 이름을 누르면 팀을 옮기고, 코치를 누르면 뺌 */
+function teamSec(){const T=teamList(),A=applicants(),un=A.filter(p=>!p.team),ed=canEd(),busyC={};T.forEach(x=>x.coaches.forEach(n=>{busyC[n]=(busyC[n]?busyC[n]+'·':'')+x.n;}));
+ const rg=l=>{const g=[...new Set(l.map(k=>k.g))].sort((a,b)=>a-b),f=x=>x?x+'':'7세';return !g.length?'':' · '+(g.length>1?f(g[0])+'~':'')+f(g[g.length-1])+(g[g.length-1]?'학년':'');};
+ const kid=p=>{const x=TEAMS.find(q=>q[0]===p.team),odd=x&&(p.g<x[2]||p.g>x[3]);return '<label class="qzK'+(odd?' odd':'')+'">'+esc(p.name)+' <small>'+(p.g||'7세')+'</small>'+(odd?'<span aria-label="학년 확인">!</span>':'')+(ed?'<select data-qt="'+esc(p.id)+'" aria-label="'+esc(p.name)+' 팀 고르기">'+(p.base||!p.team?'':'<option value="">팀 미정</option>')+(p.team?'':'<option value="" selected>팀 고르기</option>')+TEAMS.map(([c,n])=>'<option value="'+c+'"'+(p.team===c?' selected':'')+'>'+n+(p.base===c?' (지금 워크북)':p.hint===c?' (다음 책)':'')+'</option>').join('')+'</select>':'')+'</label>';};
+ const co=x=>x.coaches.map((n,i)=>ed?'<button type="button" class="qzK co" data-qz="'+x.c+'x|'+i+'" aria-label="'+esc(n)+' 코치 빼기">'+esc(n)+' <small>✕</small></button>':'<span class="qzK co">'+esc(n)+'</span>').join('')+
+  (ed?'<label class="qzK add">+ 코치<select data-ql="'+x.c+'" aria-label="'+x.n+' 인솔코치 고르기"><option value="">코치 고르기</option>'+activeTeachers().filter(c=>!x.coaches.includes(c.name)).map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+(busyC[c.name]?' ('+busyC[c.name]+')':'')+'</option>').join('')+'<option value="*">직접 쓰기…</option></select></label>':'');
+ const pay=l=>{if(!isAdmin()||!l.length)return '';const no=l.filter(p=>!isDone(p));return '<details class="qzTp"><summary>회비 완납 '+(l.length-no.length)+' · 미납 '+no.length+'</summary><p>'+(no.length?'미납: '+no.map(p=>esc(p.name)).join(', '):'모두 냈습니다.')+'</p></details>';};
+ const out=isAdmin()?payers().filter(p=>p.out&&!rec(p).np):[],odds=A.filter(p=>{const x=TEAMS.find(q=>q[0]===p.team);return x&&(p.g<x[2]||p.g>x[3]);}),noC=T.filter(x=>x.kids.length&&!x.coaches.length);
+ const warn=[noC.length&&'인솔코치가 없는 팀: '+noC.map(x=>x.n).join(', '),odds.length&&'학년과 팀이 맞는지 확인: '+odds.map(p=>esc(p.name)+'('+(p.g||'7세')+', '+TN[p.team]+')').join(', '),out.length&&'입금했는데 출전 신청이 없음: '+out.map(p=>esc(p.name)).join(', ')].filter(Boolean);
+ return '<section class="p" id="qzTeam"><h2>팀 구성 <span class="muted">'+A.length+'명</span></h2><p class="muted small ex">학생 카드의 지금 워크북으로 저절로 나뉩니다. 어린이 이름을 누르면 다른 팀으로 옮기고, 코치 이름을 누르면 뺍니다.</p>'+(!A.length?'<div class="empty">위에서 출전(✓)을 고르면 팀이 만들어집니다.</div>':
+  (warn.length?'<p class="note">'+warn.join('<br>')+'</p>':'')+
+  (un.length?'<div class="qzTm un"><h3>팀 미정 <small>'+un.length+'명</small></h3><div class="qzKs">'+un.map(kid).join('')+'</div>'+(ed&&un.some(p=>p.hint)?'<div class="btns"><button type="button" class="btn wide" data-qz="hint">다음 책 팀으로 모두 넣기</button></div>':'')+'</div>':'')+
+  T.map(x=>'<div class="qzTm"><h3>'+x.n+' <small>'+x.kids.length+'명'+rg(x.kids)+'</small></h3><div class="qzKs">'+co(x)+'</div><div class="qzKs">'+(x.kids.map(kid).join('')||'<span class="small muted">팀원이 없습니다</span>')+'</div>'+pay(x.kids)+'</div>').join(''))+'</section>';}
 const CHK=sv('<path d="M5 12l5 5 9-10"/>',3),PAID='<svg class="paidIc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.4 11.300A8 8 0 1 0 11.300 18.400"/><path d="M6.200 7.500l1.900 5.500 2.300-5 2.300 5 1.900-5.500M5.800 10.200h9.200"/><path d="M14 18.300l2.800 2.800 5.200-5.800" stroke-width="2.6"/></svg>';
 let payClub='ALL',payOnly=false,payOpen='';
 const bk=r=>r.adj!==null?'직접 조정한 청구액':[r.np?'':'선수 '+won(FEE.s)+'원',(r.np&&!r.v?'':'참관 '+r.v+'명 × '+won(FEE.v)+'원'),'식사 '+r.m+'개 × '+won(FEE.m)+'원'].filter(Boolean).join(' + ');
@@ -6041,9 +6059,9 @@ function feeView(){const fee='<div class="qzFee">'+[['참가 학생',FEE.s],['�
  return sec('회비 안내',fee)+(isAdmin()?paySec()+'<section class="p"><div class="btns" style="margin:0"><button type="button" class="btn wide" data-qz="paste">받은 입금 글 붙여넣기</button></div></section>':sec('회비 납부','<p class="muted small" style="margin:0">관리자만 납부 내역을 볼 수 있습니다.</p>'));}
 /* ---- 현황: 올림픽 현황과 같은 표 (참가 인원 · 회비 합계 · 클럽별 · 코치) ---- */
 const ROLES=['인솔코치','봉사자','감독관','코치','불참'];
-function coaches(){const has=new Set(),l=activeTeachers().map(t=>{has.add(t.name);return {id:t.id,name:t.name};}),lead=new Set(D().classes.flatMap(c=>c.coaches));
+function coaches(){const has=new Set(),l=activeTeachers().map(t=>{has.add(t.name);return {id:t.id,name:t.name};}),lead=new Set(TEAMS.flatMap(x=>leadOf(D(),x[0])));
  lead.forEach(n=>{if(!has.has(n))l.push({id:'n:'+n,name:n});});
- return l.map(c=>{const r=S.settings[PAY+'c:'+c.id];return Object.assign(c,{role:r?r.role:lead.has(c.name)?'인솔코치':''});});}
+ return l.map(c=>{const r=S.settings[PAY+'c:'+c.id];return Object.assign(c,{role:r&&r.role?r.role:lead.has(c.name)?'인솔코치':'',lead:lead.has(c.name)});});}
 const tot=l=>{const t={n:0,v:0,m:0,paid:0,due:0,done:0};l.forEach(p=>{const r=rec(p);if(!r.np)t.n++;t.v+=r.v;t.m+=r.m;t.paid+=r.paid;t.due+=due(r);if(stOf(r)==='완납')t.done++;});return t;};
 const T0=(c,cols,head,body,foot)=>'<div class="olyStatusScroll"><table class="tbl '+c+'"><colgroup>'+cols.map(w=>'<col'+(w?' style="width:'+w+'px"':'')+'>').join('')+'</colgroup><thead><tr>'+head.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody><tfoot>'+foot+'</tfoot></table></div>';
 const tr=(l,a,c)=>'<tr'+(c?' class="'+c+'"':'')+'><th scope="row">'+l+'</th>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
@@ -6064,10 +6082,10 @@ function statusView(){if(!isAdmin())return sec('현황','<p class="muted small" 
 function briefView(){const old=S.settings['notice:quiz'];
  return sec('설명회 · 감독관 학교 공지','<pre class="ntext">'+esc(briefText())+'</pre>'+(!D().brief&&today()>'2026-11-21'?'<p class="note">11월 21일에 끝난 행사입니다. 기록용으로 남습니다.</p>':'')+icons('brief','brief'))+attendView()+
  (old?neView('quiz').replace('id="ntEd"',isAdmin()?'data-qz="oldEdit"':'hidden').replace('id="ntSh"','data-qz="oldSend"').replace(/<button[^>]*id="ntFo"[\s\S]*?<\/button>/,''):'');}
-function attendView(){const d=D(),A=d.attend,y=new Set(A.filter(x=>!x.no).map(x=>x.n)),w={};d.classes.forEach(c=>c.coaches.forEach(n=>w[n]=c.n));const inn=[...new Set(d.classes.flatMap(c=>c.coaches))];
+function attendView(){const d=D(),A=d.attend,y=new Set(A.filter(x=>!x.no).map(x=>x.n)),w={},T=teamList().filter(c=>c.coaches.length);T.forEach(c=>c.coaches.forEach(n=>w[n]=c.n));const inn=[...new Set(T.flatMap(c=>c.coaches))];
  const add=canEd()?'<div class="btns"><button type="button" class="btn wide" data-qz="addAtt">+ 참석자 추가</button></div>':'';
  return sec('설명회 참석자',A.length?'<p class="small" style="margin:0 0 4px">참석 '+y.size+'명 · 불참 '+(A.length-y.size)+'명</p>'+A.map((x,i)=>'<div class="row rr"><div class="grow"><div class="name">'+(i+1)+'. '+esc(x.n)+' <span class="small muted">'+esc(w[x.n]||(inn.length?'인솔 명단에 없음':''))+'</span></div></div>'+yn('att|'+i,!x.no,x.n)+'</div>').join('')+add+icons('attend','attend'):none('아직 참석자 명단이 없습니다.')+add)+
- (inn.length?sec('반별 인솔코치 참석',tbl([92,0,84],['반','인솔코치','참석'],d.classes.map(c=>'<tr><th scope="row">'+esc(c.n)+'</th><td class="qzL">'+c.coaches.map(esc).join(', ')+'</td><td>'+(c.coaches.filter(n=>y.has(n)).map(esc).join('<br>')||'-')+'</td></tr>').join(''),['합계',inn.length+'명',inn.filter(n=>y.has(n)).length+'명'])):'');}
+ (inn.length?sec('팀별 인솔코치 참석',tbl([92,0,84],['팀','인솔코치','참석'],T.map(c=>'<tr><th scope="row">'+esc(c.n)+'</th><td class="qzL">'+c.coaches.map(esc).join(', ')+'</td><td>'+(c.coaches.filter(n=>y.has(n)).map(esc).join('<br>')||'-')+'</td></tr>').join(''),['합계',inn.length+'명',inn.filter(n=>y.has(n)).length+'명'])):'');}
 function evNow(){const l=events().filter(e=>/퀴즈/.test(e.title)&&evEnd(e)>=(e.date.length===7?today().slice(0,7):today())),e0=l[0],ev=e0&&e0.date.length===10?e0:Object.assign({},WEEK,e0?{place:e0.place,time:e0.time}:{});return {ev};}
 window.quizView=()=>{if(ready===null)setTimeout(check,0);{const m=/^#meet\/quiz\/(entry|fee|status|brief)$/.exec(location.hash);if(m){tab=m[1];payClub='ALL';payOnly=false;payOpen='';history.replaceState(null,'','#meet/quiz');}}const {ev}=evNow();
  const wk=ev.date===WEEK.date&&ev.end===WEEK.end,a=dayNo(ev.date)-dayNo(today()),z=dayNo(evEnd(ev))-dayNo(today()),dd=a>0?'D-'+a:z>=0?(wk?'이번 주':'D-day'):'D+'+(-z);
@@ -6082,7 +6100,7 @@ function addPays(rows){const items=[];rows.forEach(r=>{const ns=r.s?names(r):[r.
  const job=save('settings',{items});items.forEach(x=>S.settings[x.key]=x.value);return job;}
 let chain=Promise.resolve();   // 잇달아 누른 것은 차례대로 저장
 /* 화면을 먼저 바꾸고 저장. 서버가 옛 버전이면 관리자는 설정 전체로 저장 */
-function send(body,change){const prev=S.settings[KEY]??null,base=body.op==='resp'||body.op==='att'?undefined:D()[body.op],now=change(D());S.settings[KEY]=now;
+function send(body,change){const prev=S.settings[KEY]??null,base=body.op==='resp'||body.op==='att'||body.op==='team'?undefined:D()[body.op],now=change(D());S.settings[KEY]=now;
  const job=chain.catch(()=>{}).then(check).then(ok=>{if(ok)return save('quizSave',Object.assign({year:YR,base},body));
   if(isAdmin())return save('setting',{key:KEY,value:now,base:prev});
   toast(ok===false?'구글 Apps Script 새 버전을 배포해야 코치도 저장할 수 있습니다':'서버에 연결하지 못했습니다');return loadAll().then(()=>{throw new Error('저장 안 됨');});});
@@ -6090,6 +6108,8 @@ function send(body,change){const prev=S.settings[KEY]??null,base=body.op==='resp
 const prune=(l,no)=>{const ok=new Set(l.flatMap(c=>c.kids.map(k=>kidKey(c,k))));return Object.fromEntries(Object.entries(no).filter(([k])=>ok.has(k)));};
 const setAll=(op,value)=>send({op,value},d=>Object.assign(d,{[op]:value},op==='classes'?{no:prune(value,d.no)}:{}));
 const setResp=(id,value)=>send({op:'resp',id,value},d=>{const m=Object.assign({},d.resp);value?m[id]=value:delete m[id];return Object.assign(d,{resp:m});});
+const setTeam=items=>send({op:'team',items},d=>{const m=Object.assign({},d.team);Object.entries(items).forEach(([k,v])=>{v?m[k]=v:delete m[k];});return Object.assign(d,{team:m});});
+const setLead=(team,value)=>send({op:'lead',team,value,base:D().lead[team]||null},d=>Object.assign(d,{lead:Object.assign({},d.lead,{[team]:value})}));
 const setAtt=(n,no,add)=>send({op:'att',n,no,add},d=>Object.assign(d,{attend:add?[...d.attend,{n}]:d.attend.map(p=>p.n===n?(no?{n,no:1}:{n}):p)}));
 const done=(jobs,msg)=>{closeDlg();render(true);Promise.all(jobs).then(()=>toast(msg)).catch(()=>{});};
 const put=o=>[o.entry&&setAll('classes',o.entry),o.attend&&setAll('attend',o.attend),o.fee&&isAdmin()&&addPays(o.fee)].filter(Boolean);
@@ -6107,6 +6127,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('#quizRoot [data-
  if(a==='send')return shareText(TEXT[x]());if(a==='copy')return copyText(TEXT[x]());if(a==='oldSend')return shareText(neText('quiz'));
  if(!canEd()||(!isAdmin()&&/^(pay|paid|paidSend|paidAll|paidCopy|pclub|role|oldEdit)$/.test(a)))return;
  if(a==='paste')return pasteForm('');if(a==='edit')return edit(x);if(a==='oldEdit')return neForm('quiz');if(a==='addAtt')return addAtt();
+ if(a==='hint'){const o={};applicants().forEach(p=>{if(!p.team&&p.hint)o[p.id]=p.hint;});setTeam(o).then(()=>toast('팀에 넣었습니다')).catch(()=>{});return render(true);}
+ if(/x$/.test(a)&&isTeam(a.slice(0,2))){const c=a.slice(0,2),l=leadOf(D(),c),n=l[+x];if(!n||!confirm(n+' 코치를 '+TN[c]+'에서 뺄까요?'))return;setLead(c,l.filter(q=>q!==n)).catch(()=>{});return render(true);}
  if(a==='resp'){setResp(x,D().resp[x]===y?'':y).catch(()=>{});return render(true);}
  if(a==='pay'){if(!payers().some(p=>p.id===x))return toast('출전(✓)을 먼저 골라야 회비 납부 칸이 생깁니다');payOpen=x;payClub='ALL';payOnly=false;render(true);const el=document.querySelector('#quizRoot .olyPayRow.hit');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.querySelector('summary').focus({preventScroll:true});}return;}
  if(a==='pclub'){payClub=x;return render(true);}
@@ -6114,8 +6136,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('#quizRoot [data-
   if(was&&old===n){r.paid=0;r.date='';}else{r.paid=n;if(!r.date)r.date=today();}payOpen=x;tpPut(PAY+x,r).then(()=>{toast(r.paid?p.name+' 완납으로 저장했습니다':'미납으로 바꿨습니다');return autoReload(0);}).catch(()=>{});return render(true);}
  if(a==='paidSend'){const p=payers().find(q=>q.id===x);return p&&isDone(p)?shareText(doneText()):toast('완납을 먼저 눌러 주세요');}
  if(a==='paidAll'||a==='paidCopy'){if(!payers().some(p=>rec(p).paid>0))return toast('입금한 사람이 없습니다');return a==='paidAll'?shareText(payText()):copyText(payText());}
- if(a==='role'){const c=coaches().find(q=>q.id===x);if(!c)return;tpPut(PAY+'c:'+x,{role:c.role===y?'':y}).catch(()=>{});return render(true);}
+ if(a==='role'){const c=coaches().find(q=>q.id===x);if(!c)return;if(c.lead&&c.role===y&&y==='인솔코치')return toast('팀 구성에서 코치 이름을 눌러 빼 주세요');tpPut(PAY+'c:'+x,{role:c.role===y?'':y}).catch(()=>{});return render(true);}
  if(a==='att'){const p=D().attend[+x];if(!p||!!p.no===(y==='0'))return;setAtt(p.n,y==='0').catch(()=>{});return render(true);}
+});
+document.addEventListener('change',e=>{const el=e.target;if(!el.closest('#quizRoot')||!canEd())return;
+ if(el.dataset.qt){const p=applicants().find(q=>q.id===el.dataset.qt),v=el.value;if(p){setTeam({[p.id]:v===p.base?'':v}).then(()=>toast('저장했습니다')).catch(()=>{});el.blur();render(true);}return;}
+ if(el.dataset.ql){const c=el.dataset.ql,n=(el.value==='*'?prompt('코치 이름')||'':el.value).trim(),l=leadOf(D(),c);el.blur();if(n&&!l.includes(n))setLead(c,[...l,n]).then(()=>toast(TN[c]+'에 '+n+' 코치를 넣었습니다')).catch(()=>{});return render(true);}
 });
 document.addEventListener('change',e=>{if(!isAdmin()||!e.target.closest('#quizRoot'))return;if(e.target.id==='qzOnly'){payOnly=e.target.checked;return render(true);}
  if(!e.target.dataset.qp)return;const box=e.target.closest('[data-qzpay]'),p=payers().find(q=>q.id===box.dataset.qzpay);if(!p)return;const r=readPayRow(box,p);payOpen=p.id;tpPut(PAY+p.id,r).then(()=>toast('저장했습니다')).catch(()=>{});

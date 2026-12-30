@@ -88,7 +88,7 @@ function handle_(req) {
   var by = String(req.by || '관리자').slice(0, 20);
   var now = stamp_();
 
-  if (a === 'olympicStatus') return {ok:true,version:9,quiz:2};
+  if (a === 'olympicStatus') return {ok:true,version:9,quiz:3};
   if (a === 'load') return load_(role, req.fresh === true);
   if (a === 'photoGet') {
     var okIds = {};
@@ -506,7 +506,7 @@ function sameValue_(a,b) {
 function quizSave_(req) {
   var year = String(req.year || ''), op = req.op, v = req.value;
   if (!/^20\d\d$/.test(year)) throw new Error('퀴즈대회 연도 오류');
-  var key = 'quiz:' + year, d = { classes: [], no: {}, resp: {}, attend: [], brief: '' };
+  var key = 'quiz:' + year, d = { classes: [], no: {}, resp: {}, team: {}, lead: {}, attend: [], brief: '' };
   var row = readAll_('settings').filter(function (r) { return r.key === key; })[0];
   if (row) { var old; try { old = JSON.parse(row.value); } catch (e) { throw new Error('퀴즈대회 자료를 읽지 못했습니다'); } Object.keys(d).forEach(function (k) { if (old && old[k]) d[k] = old[k]; }); }
   var ids = function () { var o = {}; d.classes.forEach(function (c) { c.kids.forEach(function (k) { o[c.n + '|' + k.n] = 1; }); }); return o; };
@@ -517,6 +517,15 @@ function quizSave_(req) {
     if (!st) throw new Error('출전할 수 있는 어린이가 아닙니다');
     if (['출전', '불참', ''].indexOf(v) < 0) throw new Error('출전 표시 오류');
     if (v) d.resp[sid] = v; else delete d.resp[sid];
+  } else if (op === 'team') {
+    var items = req.items || {};
+    Object.keys(items).forEach(function (id) {
+      if (id.length > 60 || ['HG', 'WR', 'A1', 'A2', 'C1', 'C2', ''].indexOf(items[id]) < 0) throw new Error('팀 오류');
+      if (items[id]) d.team[id] = items[id]; else delete d.team[id];
+    });
+  } else if (op === 'lead') {
+    if (['HG', 'WR', 'A1', 'A2', 'C1', 'C2'].indexOf(req.team) < 0 || !Array.isArray(v) || v.length > 30) throw new Error('인솔코치 오류');
+    same(d.lead[req.team] || null); d.lead[req.team] = v.map(function (n) { return s_(n).trim().slice(0, 20); }).filter(String);
   } else if (op === 'kid') {
     if (!Object.prototype.hasOwnProperty.call(ids(), String(req.id))) throw new Error('신청 명단이 바뀌었습니다. 다시 확인해 주세요');
     if (req.no) d.no[req.id] = 1; else delete d.no[req.id];
