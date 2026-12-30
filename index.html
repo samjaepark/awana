@@ -330,10 +330,10 @@ header .back{margin-left:-12px;margin-right:-4px}
 /* 막대 그래프 */
 .bars{display:flex;align-items:flex-end;gap:4px;padding:0 0 34px;margin:0 0 6px}
 .bars .bc{flex:1 1 0;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
-.bars .bb{width:100%;max-width:44px;background:linear-gradient(180deg,#5b8fdc,var(--navy));border-radius:5px 5px 0 0;min-height:20px;display:flex;align-items:flex-end;justify-content:center}
+.bars .bb{width:100%;max-width:44px;background:linear-gradient(180deg,#5b8fdc,var(--navy));border-radius:5px 5px 0 0;min-height:2px;flex:none;display:flex;align-items:flex-end;justify-content:center}
 .bars .bv{font-size:11px;font-weight:700;color:var(--navy);line-height:1.5;letter-spacing:-.3px}
 .bars .bl{position:absolute;top:100%;padding-top:4px;font-size:11px;line-height:1.2;text-align:center;color:var(--sub);white-space:nowrap}.bars .bl em{display:block;font-style:normal;font-weight:700;color:var(--ink)}
-.bars .bs{padding-bottom:3px;font-size:11px;line-height:1.2;color:#fff;white-space:nowrap}
+.bars .bs.out{color:var(--sub)!important;padding-bottom:2px}.bars .bs{padding-bottom:3px;font-size:11px;line-height:1.2;color:#fff;white-space:nowrap}
 .gsub2{margin:14px 0 4px;font-size:13px;font-weight:400;color:var(--sub)}
 .scroll{overflow-x:auto}
 .h0{background:#fff}.h1{background:#e6f2ea}.h2{background:#bfe0cb}.h3{background:#8cc7a3}.h4{background:#23784a;color:#fff}
@@ -856,11 +856,21 @@ function pendingOf(st){ const g = givenKeys(); return targetsOf(st).filter(t => 
 const inPer = (d, per) => String(per).length > 4 ? semOf(d) === per : d.startsWith(String(per));
 function attCount(sid, per){
   const c = {'○':0,'X':0,'휴':0,'△':0};
-  marksOf(sid).forEach((m,d) => { if (inPer(d, per)) c[m]++; });
+  const mk = marksOf(sid), st = stu(sid);
+  mk.forEach((m,d) => { if (inPer(d, per)) c[m]++; });
+  c.none = !st || isTC(st) ? 0 : [...clsDays(clsKey(st))].filter(d => inPer(d, per) && !mk.has(d) && !(st.regDate > d)).length;   // 반에 출석이 있던 날인데 표시가 없는 날
   return c;
 }
+/* 그 반에 한 명이라도 출석한 날 */
+let _cd = null, _cdOf = null;
+function clsDays(k){
+  marksOf(''); if (_cdOf !== _mk){ _cd = new Map(); _cdOf = _mk; }
+  if (!_cd.has(k)) _cd.set(k, new Set(activeStudents().filter(s => clsKey(s) === k).flatMap(s => [...marksOf(s.id)].filter(([,m]) => m === '○').map(([d]) => d))));
+  return _cd.get(k);
+}
 const uniOf = (sid, y) => [...S.uniform].filter(k => k.startsWith(sid+'|'+y)).length;
-function attRate(c){ const t = c['○']+c['X']+c['△']; return t ? Math.round(c['○']/t*100) : null; }
+/* 출석률 = 출석 ÷ 모임 날 수 (휴강은 빼고, 표시가 없는 날은 나오지 않은 것으로 셈) */
+function attRate(c){ const t = c['○']+c['X']+c['△']+(c.none||0); return t ? Math.round(c['○']/t*100) : null; }
 
 /* ===== 7. 서버 연결 ===== */
 let busyN = 0;
@@ -1379,7 +1389,7 @@ function viewStudent(id){
     ${given.length?`<div class="lab">받은 상</div>${given.map(a => `<div class="row"><div class="grow">${esc(a.label)}<div class="small muted">${md(a.date)}${a.itemId?' · '+esc(itemName(a.itemId))+' '+a.qty+'개':''}</div></div></div>`).join('')}`:''}
   </section>
   <section class="p"><h2>${y}년 출석</h2>
-    <p class="small" style="margin:0 0 6px">○ ${c['○']} · X ${c['X']} · 휴 ${c['휴']} · △ ${c['△']}${r!==null?' · 출석률 '+r+'%':''} · 단복 ${uniOf(id,y)}회 (${uniOf(id,y)*(+gameCfg().uniform||0)}점)</p>
+    <p class="small" style="margin:0 0 6px">○ ${c['○']} · X ${c['X']} · 휴 ${c['휴']} · △ ${c['△']}${c.none?' · 미기록 '+c.none:''}${r!==null?' · 출석률 '+r+'%':''} · 단복 ${uniOf(id,y)}회 (${uniOf(id,y)*(+gameCfg().uniform||0)}점)</p>
     <div class="chips">${marks.map(([d,m]) => `<span class="tag" style="margin:0">${md(d)} ${m}</span>`).join('') || '<span class="muted small">기록 없음</span>'}</div>
   </section>`;
 }
@@ -3550,15 +3560,14 @@ const dpListText = () => { const sem = duSem(); return duListText(sem, dpKids().
 
 /* ===== 15-10. 코치 출석표 ===== */
 /* ===== 15-11. 출석 통계 (반별 인원·결석자·주별·월별 그래프) ===== */
-const attDates = list => { const ids = new Set(list.map(s => s.id)), ds = new Set();
-  S.att.forEach((v,k) => { const [sid,d] = k.split('|'); if (ids.has(sid) && v !== '휴') ds.add(d); }); return [...ds].sort(); };
+const attDates = list => [...new Set(list.flatMap(s => [...marksOf(s.id)].filter(([,m]) => m !== '휴').map(([d]) => d)))].sort();
 function dayStat(list, date){
   const o = {n:list.length, p:[], x:[], h:[], none:[]};
-  list.forEach(s => { const m = S.att.get(s.id+'|'+date); if (m === '○') o.p.push(s); else if (m === 'X' || m === '△') o.x.push([s,m]); else if (m === '휴') o.h.push(s); else o.none.push(s); });
+  list.forEach(s => { const m = marksOf(s.id).get(date); if (m === '○') o.p.push(s); else if (m === 'X' || m === '△') o.x.push([s,m]); else if (m === '휴') o.h.push(s); else o.none.push(s); });
   return o;
 }
 function bars(data, h){
-  return `<div class="bars" style="height:${h||130}px">${data.map(([lab,v,sub]) => `<div class="bc" title="${esc(String(lab).replace(/<em>.*<\/em>/,'일'))} ${v===null?'-':v+'%'}${sub?' · '+sub:''}"><span class="bv">${v===null?'':v}</span><div class="bb" style="height:${v||0}%">${sub?`<span class="bs">${sub}</span>`:''}</div><span class="bl">${lab}</span></div>`).join('')}</div>`;
+  return `<div class="bars" style="height:${h||130}px">${data.map(([lab,v,sub]) => `<div class="bc" title="${esc(String(lab).replace(/<em>.*<\/em>/,'일'))} ${v===null?'-':v+'%'}${sub?' · '+sub:''}"><span class="bv">${v===null?'':v}</span>${sub && (v||0) < 28 ? `<span class="bs out">${sub}</span>` : ''}<div class="bb" style="height:calc((100% - 18px) * ${(v||0)/100})">${sub && (v||0) >= 28 ? `<span class="bs">${sub}</span>` : ''}</div><span class="bl">${lab}</span></div>`).join('')}</div>`;
 }
 function attStats(){
   const date = U.bDate || lastSunday(), y = date.slice(0,4);
@@ -3566,19 +3575,20 @@ function attStats(){
   const all = dayStat(activeStudents(), date);
   const gk = U.gStat || 'ALL', glist = gk === 'ALL' ? activeStudents() : clsStudents(gk);
   const ds = attDates(glist).filter(d => d.startsWith(y));
-  const rateOf = dates => { let p = 0, t = 0; dates.forEach(d => glist.forEach(s => { const m = S.att.get(s.id+'|'+d); if (m === '○') { p++; t++; } else if (m === 'X' || m === '△') t++; })); return t ? Math.round(p/t*100) : null; };
+  const dayRate = o => o.n && (o.p.length || o.x.length) ? o.p.length/o.n*100 : null;   // 출석 ÷ 총원
+  const rateOf = dates => { let p = 0, t = 0; dates.forEach(d => { const o = dayStat(glist, d); p += o.p.length; t += o.n; }); return t ? Math.round(p/t*100) : null; };
   const weekly = ds.slice(-16).map((d, i, a) => [`${+d.slice(8)}${!i || a[i-1].slice(5,7) !== d.slice(5,7) ? `<em>${+d.slice(5,7)}월</em>` : ''}`, rateOf([d]), String(dayStat(glist,d).p.length)]);
   const byM = {}; ds.forEach(d => (byM[+d.slice(5,7)] = byM[+d.slice(5,7)] || []).push(d));
   const monthly = Object.keys(byM).map(Number).sort((a,b) => a-b).map(mm => [mm+'월', rateOf(byM[mm]), byM[mm].length+'주']);
   const nameList = arr => arr.map(x => Array.isArray(x) ? esc(x[0].name)+(x[1]==='△'?'(△)':'') : esc(x.name)).join(', ');
   return `<section class="p"><h2>반별 출석 <span class="muted">· ${mdw(date)}</span></h2>
     <label class="fld" style="margin-top:0"><span>주일 날짜</span><input type="date" id="bDate" value="${date}"></label>
-    ${rows.map(([k,o]) => { const r = o.p.length + o.x.length ? Math.round(o.p.length/(o.p.length+o.x.length)*100) : null;
+    ${rows.map(([k,o]) => { const q = dayRate(o), r = q === null ? null : Math.round(q);
       return `<div class="row" style="flex-wrap:wrap"><div class="grow"><div><b>${clsLabel(k)}</b></div><div class="small">총 ${o.n}명 중 <b>${o.p.length}명</b> 출석${o.x.length?` · 결석 ${o.x.length}명`:''}</div>
-        ${o.x.length?`<div class="tiny" style="color:var(--red)">결석: ${nameList(o.x)}</div>`:''}${o.none.length && o.p.length?`<div class="tiny muted">미기록: ${nameList(o.none)}</div>`:''}${o.h.length?`<div class="tiny muted">휴강 ${o.h.length}명</div>`:''}</div>
+        ${o.x.length?`<div class="tiny" style="color:var(--red)">결석: ${nameList(o.x)}</div>`:''}${!o.none.length?'':o.p.length||o.x.length?`<div class="tiny muted">미기록: ${nameList(o.none)}</div>`:'<div class="tiny muted">아직 기록이 없습니다</div>'}${o.h.length?`<div class="tiny muted">휴강 ${o.h.length}명</div>`:''}</div>
         <div style="width:30%"><div class="bar"><b style="width:${r||0}%"></b></div></div><b style="width:46px;text-align:right">${r===null?'-':r+'%'}</b></div>`; }).join('')}
-    <div class="totl">전체 <b>${all.n}명</b> 중 출석 <b>${all.p.length}명</b> · 결석 <b style="color:var(--red)">${all.x.length}명</b>${all.none.length?` · 미기록 ${all.none.length}명`:''}${all.h.length?` · 휴강 ${all.h.length}명`:''}</div>
-    <p class="muted small ex">출석률 = ○ ÷ (○ + X + △). 휴강과 미기록은 빼고 셉니다.</p></section>
+    <div class="totl">전체 <b>${all.n}명</b> 중 출석 <b>${all.p.length}명</b>${dayRate(all)===null?'':` (${Math.round(dayRate(all))}%)`} · 결석 <b style="color:var(--red)">${all.x.length}명</b>${all.none.length?` · 미기록 ${all.none.length}명`:''}${all.h.length?` · 휴강 ${all.h.length}명`:''}</div>
+    <p class="muted small ex">출석률 = 출석한 어린이 ÷ 반 총원입니다. 결석·휴강·미기록 어린이도 총원에 들어갑니다.</p></section>
   <section class="p"><h2>출석 그래프 <span class="muted">· ${y}년</span></h2>
     <div class="gschips"><button class="chip ${gk==='ALL'?'on':''}" data-gstat="ALL" aria-pressed="${gk==='ALL'}">전체</button>${ALL_CLS.map(k => { const [c, x] = k.split('-'); return `<button class="chip k-${x} ${gk===k?'on':''}" data-gstat="${k}" aria-pressed="${gk===k}" aria-label="${esc(clsName(k))}"><small>${c}</small>${x}</button>`; }).join('')}</div>
     <h3 class="gsub2">주별 출석률 (최근 ${weekly.length}주, 막대 안 숫자는 출석 인원)</h3>${weekly.length ? bars(weekly) : '<p class="muted small">출석 기록이 없습니다.</p>'}
