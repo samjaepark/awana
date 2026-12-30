@@ -6027,10 +6027,10 @@ function entryView(){const d=D(),R=roll(),KS=ALL_CLS.filter(k=>R.some(s=>clsKey(
  const chips=['SP','TT'].filter(x=>KS.some(k=>k.startsWith(x+'-'))).map(x=>'<div class="cg"><span class="cgl">'+CLUBS[x]+'</span><div class="chips">'+KS.filter(k=>k.startsWith(x+'-')).map(k=>{const n=k.split('-')[1];return chip(n,k===cls,'type="button" data-qz="cls|'+k+'"','k-'+n);}).join('')+'</div></div>').join('');
  return sec('출전 신청',chips+'<p class="small" style="margin:0"><b>'+(cls?clsLabel(cls):'')+'</b> 출전 '+c.y+' · 불참 '+c.n+' · 미회신 '+c.none+'</p>')+
  '<section class="p"><h2>'+(cls?clsHead(cls):'')+' 어린이</h2><p class="muted small ex" style="margin:0 0 6px">✓는 출전, ✕는 불참입니다. 같은 단추를 다시 누르면 지워집니다. 출전을 고른 어린이는 팀 구성과 회비 납부, 현황 표에 들어갑니다.'+(isAdmin()?' 이름을 누르면 회비 납부 칸이 열립니다.':'')+'</p>'+(rows||'<div class="empty">출전할 수 있는 어린이가 없습니다.</div>')+icons('cls','')+'</section>'+
- (isAdmin()?paySec()+sec('',sumTables()):'')+(applicants().length?sec('전체 신청 명단','<pre class="ntext">'+esc(entryText())+'</pre>'+icons('entry','','전체 전달')):'');}
-/* 팀 구성 탭: 회신 현황 + 팀 구성 */
+ (isAdmin()?paySec()+sec('',sumTables()):'');}
+/* 팀 구성 탭: 회신 현황 + 팀 구성 + 전체 신청 명단 글 */
 function teamView(){const d=D(),R=roll(),T=ALL_CLS.map(k=>[k,R.filter(s=>clsKey(s)===k)]).filter(x=>x[1].length).map(([k,l])=>{const y=l.filter(s=>d.resp[s.id]==='출전').length,n=l.filter(s=>d.resp[s.id]==='불참').length;return [k,y,n,l.length-y-n];}),t=i=>sum(T,x=>x[i]);
- return (T.length?sec('회신 현황',tbl([0,58,58,64],['반','출전','불참','미회신'],T.map(x=>'<tr><th scope="row">'+clsLabel(x[0])+'</th><td>'+x[1]+'</td><td>'+x[2]+'</td><td>'+x[3]+'</td></tr>').join(''),['합계',t(1),t(2),t(3)])):'')+teamSec();}
+ return (T.length?sec('회신 현황',tbl([0,58,58,64],['반','출전','불참','미회신'],T.map(x=>'<tr><th scope="row">'+clsLabel(x[0])+'</th><td>'+x[1]+'</td><td>'+x[2]+'</td><td>'+x[3]+'</td></tr>').join(''),['합계',t(1),t(2),t(3)])):'')+teamSec()+(applicants().length?sec('전체 신청 명단','<pre class="ntext">'+esc(entryText())+'</pre>'+icons('entry','','전체 전달')):'');}
 /* 팀 구성: 이름을 누르면 팀을 옮기고, 코치를 누르면 뺌 */
 function teamSec(){const T=teamList(),A=applicants(),un=A.filter(p=>!p.team),ed=canEd(),busyC={};T.forEach(x=>x.coaches.forEach(n=>{busyC[n]=(busyC[n]?busyC[n]+'·':'')+x.n;}));
  const rg=l=>{const g=[...new Set(l.map(k=>k.g))].sort((a,b)=>a-b),f=x=>x?x+'':'7세';return !g.length?'':' · '+(g.length>1?f(g[0])+'~':'')+f(g[g.length-1])+(g[g.length-1]?'학년':'');};
