@@ -88,7 +88,7 @@ function handle_(req) {
   var by = String(req.by || '관리자').slice(0, 20);
   var now = stamp_();
 
-  if (a === 'olympicStatus') return {ok:true,version:9};
+  if (a === 'olympicStatus') return {ok:true,version:9,quiz:1};
   if (a === 'load') return load_(role, req.fresh === true);
   if (a === 'photoGet') {
     var okIds = {};
@@ -101,6 +101,7 @@ function handle_(req) {
   try {   // 시트가 없으면 sheet_()가 만듦
     if (a === 'olympicPay') return olympicPay_(req, role);
     if (a === 'olympicUpdate') return olympicUpdate_(req, role);
+    if (a === 'quizSave') return quizSave_(req);
     if (a === 'rec') {
       var rows = (req.items || []).map(function (it) {
         return [now, s_(it.sid), s_(it.book), s_(it.cell), s_(it.date), by];
@@ -499,6 +500,36 @@ function sameValue_(a,b) {
     return v === undefined ? null : v;
   }
   return JSON.stringify(stable(a)) === JSON.stringify(stable(b));
+}
+/* 성경퀴즈대회 신청·참석자·설명회 글: 코치도 고칠 수 있음 (회비 내역은 여기서 다루지 않고 관리자만).
+   회신은 한 사람 것만 바꿔 여러 코치가 함께 눌러도 서로 지워지지 않음 */
+function quizSave_(req) {
+  var year = String(req.year || ''), op = req.op, v = req.value;
+  if (!/^20\d\d$/.test(year)) throw new Error('퀴즈대회 연도 오류');
+  var key = 'quiz:' + year, d = { classes: [], no: {}, attend: [], brief: '' };
+  var row = readAll_('settings').filter(function (r) { return r.key === key; })[0];
+  if (row) { var old; try { old = JSON.parse(row.value); } catch (e) { throw new Error('퀴즈대회 자료를 읽지 못했습니다'); } Object.keys(d).forEach(function (k) { if (old && old[k]) d[k] = old[k]; }); }
+  var ids = function () { var o = {}; d.classes.forEach(function (c) { c.kids.forEach(function (k) { o[c.n + '|' + k.n] = 1; }); }); return o; };
+  var person = function (x) { var n = s_(x && x.n).trim(); if (!n) throw new Error('이름이 비어 있습니다'); return x.no ? { n: n, no: 1 } : { n: n }; };
+  var same = function (cur) { if (!sameValue_(cur, req.base)) throw new Error('다른 회원이 먼저 저장했습니다. 최신 내용을 확인한 뒤 다시 입력해 주세요.'); };
+  if (op === 'kid') {
+    if (!Object.prototype.hasOwnProperty.call(ids(), String(req.id))) throw new Error('신청 명단이 바뀌었습니다. 다시 확인해 주세요');
+    if (req.no) d.no[req.id] = 1; else delete d.no[req.id];
+  } else if (op === 'att') {
+    var p = person(req), at = -1; d.attend.forEach(function (x, i) { if (x.n === p.n) at = i; });
+    if (at >= 0) d.attend[at] = p; else if (req.add && d.attend.length < 300) d.attend.push(p); else throw new Error('참석자 명단이 바뀌었습니다. 다시 확인해 주세요');
+  } else if (op === 'classes') {
+    same(d.classes); if (!Array.isArray(v) || !v.length || v.length > 30) throw new Error('신청 명단 오류');
+    d.classes = v.map(function (c) { return { n: s_(c.n), coaches: (c.coaches || []).slice(0, 30).map(s_), kids: (c.kids || []).slice(0, 200).map(function (k) { return { n: s_(k.n), g: Number(k.g) || 0 }; }) }; });
+    var ok = ids(); Object.keys(d.no).forEach(function (k) { if (!ok[k]) delete d.no[k]; });
+  } else if (op === 'attend') {
+    same(d.attend); if (!Array.isArray(v) || v.length > 300) throw new Error('참석자 명단 오류'); d.attend = v.map(person);
+  } else if (op === 'brief') {
+    same(d.brief); d.brief = String(v || '').slice(0, 5000);
+  } else throw new Error('알 수 없는 퀴즈대회 요청입니다');
+  var text = JSON.stringify(d); if (text.length > 45000) throw new Error('명단이 너무 큽니다');
+  upsert_('settings', { key: key, value: text }, 'key');
+  return { ok: true, state: d };
 }
 function checkSettingBase_(key, base) {
   var row = readAll_('settings').filter(function(r){return r.key===key;})[0], current = null;
