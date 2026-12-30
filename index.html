@@ -3168,8 +3168,8 @@ function rsvpDate(){
   const up = S.meetings.find(m => m.date >= today());
   return up ? up.date : nextSunday();
 }
-/* 출석 탭 위의 [팀원 | 코치] 단추와 두 탭이 함께 쓰는 모임 날짜 칸 */
-const rsvpTabs = () => `<div class="seg" style="margin-top:0">${[['st','팀원'],['co','코치']].map(([k,n]) => `<button data-rtab="${k}" class="${(U.rTab||'st')===k?'on':''}" aria-pressed="${(U.rTab||'st')===k}">${n}</button>`).join('')}</div>`;
+/* 출석 탭 위의 [클럽원 | 코치] 단추와 두 탭이 함께 쓰는 모임 날짜 칸 */
+const rsvpTabs = () => `<div class="seg" style="margin-top:0">${[['st','클럽원'],['co','코치']].map(([k,n]) => `<button data-rtab="${k}" class="${(U.rTab||'st')===k?'on':''}" aria-pressed="${(U.rTab||'st')===k}">${n}</button>`).join('')}</div>`;
 const rsvpDay = date => { const m = meeting(date); return `<label class="fld" style="margin-top:0"><span>모임 날짜${m?' · '+esc(m.no)+' 모임':''}</span><input type="date" id="rDate" value="${date}"></label>`; };
 /* 코치 출석 한 줄 */
 function coachRow(t, date){
@@ -4075,7 +4075,7 @@ function edCoach(){
     <div class="btns"><button class="btn pri" id="saveCoach">저장</button></div></section>`;
 }
 function viewCoachAtt(){
-  const date = rsvpDate(), y = date.slice(0,4), all = activeTeachers();   // 날짜는 팀원 탭과 함께 씀
+  const date = rsvpDate(), y = date.slice(0,4), all = activeTeachers();   // 날짜는 클럽원 탭과 함께 씀
   const hasCls = t => ALL_CLS.includes(t.grade+'-'+t.cls);
   const groups = [...CLASSES.map(c => [c, all.filter(t => hasCls(t) && t.cls === c).sort((a,b) => a.grade.localeCompare(b.grade) || byName(a,b))]), ['', all.filter(t => !hasCls(t))]].filter(([,l]) => l.length);
   const row = t => coachRow(t, date);
