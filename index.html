@@ -461,10 +461,10 @@ p.ex:not(.exo){display:none!important}.exB{display:inline-flex;align-items:cente
 .onx{display:block;font-size:11px;line-height:1.1;font-weight:400;color:var(--red)}
 .oc{display:flex;align-items:center;justify-content:center;width:100%;height:42px;border:0;background:none;padding:0}.oc i{width:20px;height:20px;border-radius:50%;border:1.5px solid #c3cad4;display:flex;align-items:center;justify-content:center;color:transparent}.oc svg{width:11px;height:11px}.oc.on i{background:var(--navy);border-color:var(--navy);color:#fff}
 /* 암송핀 도전 소제목 */
-.pinH{display:flex;align-items:center;gap:9px;min-height:50px;margin:20px 0 10px;padding:6px 10px;background:linear-gradient(90deg,#5b3fa6,#7d5fd0);border-radius:12px;font-size:17px;font-weight:800;color:#fff}
-.pinH i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#fff;color:#5b3fa6}.pinH i svg{width:20px;height:20px}
-.pinH em{font-style:normal;font-size:13px;font-weight:700;color:#fff;background:rgba(255,255,255,.22);border-radius:99px;padding:2px 9px}
-.pinH .cbtn{margin:0 0 0 auto;width:36px;height:36px;min-height:0;background:#fff;border-color:#fff;color:#5b3fa6}.pinH .cbtn svg{width:15px;height:15px}
+.pinH{display:flex;align-items:center;gap:9px;min-height:50px;margin:20px 0 10px;padding:6px 10px;background:#dfe9f8;border-radius:var(--r);font-size:17px;font-weight:800;color:var(--navy)}
+.pinH i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff}.pinH i svg{width:20px;height:20px}
+.pinH em{font-style:normal;font-size:13px;font-weight:700;color:var(--navy);background:#fff;border-radius:99px;padding:2px 9px}
+.pinH .cbtn{margin:0 0 0 auto;width:36px;height:36px;min-height:0;background:var(--navy);border-color:var(--navy);color:#fff}.pinH .cbtn svg{width:15px;height:15px}
 /* 암송핀 도전 표 */
 .rvT{display:block;flex:1;min-width:0;white-space:nowrap;overflow:hidden}.rct td.rx{padding:0}.rxb{display:flex;align-items:center;justify-content:center;width:100%;height:42px;border:0;background:none;padding:0}.rxb i{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1px solid #e3e7ed;background:#fff}.rxb svg{width:10px;height:10px}.rxb.o.on{color:#1e7a3c}.rxb.o.on i{border-color:#8cc9a0}.rxb.x.on{color:#d3222a}.rxb.x.on i{border-color:#f0a3a8}.rct .rcn{margin-right:0}
 .retry{display:inline-block;padding:1px 6px;border-radius:8px;background:#fff0f0;color:#b3261e;font-size:12px;font-weight:700}
@@ -2900,7 +2900,7 @@ const ICO = {
   students:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
   settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'};
 /* 물품 탭 안의 고르기 */
-/* 암송핀 도전 소제목: 보라색 띠(반 색과 겹치지 않음) + 핀 + 인원 */
+/* 암송핀 도전 소제목: 앱 기본색에 맞춘 연한 파란 띠 + 핀 + 인원 */
 const pinHead = (n, btn = '') => `<h3 class="pinH"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5.500"/><path d="M8.500 13.500L7 21l5-2.500L17 21l-1.500-7.500"/></svg></i><span>암송핀 도전</span><em>${n}명</em>${btn}</h3>`;
 const STK_ICO = {pin:'<circle cx="12" cy="9" r="5.500"/><path d="M8.500 13.500L7 21l5-2.500L17 21l-1.500-7.500"/>', etc:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/>'};
 const stockTabs = cur => `<div class="stkTabs" role="navigation" aria-label="물품 구분">${[['items','물품 재고','items'],['sp','스팍스','items/sp'],['tt','티엔티','items/tt'],['pin','암송핀','items/pin'],['etc','교사·기타','items/etc'],['tee','티 주문','tee'],['workbook','워크북 주문','workbook']].map(([k,n,h]) => `<a href="#${h}" class="stkTab${k===cur?' on':''}"${k===cur?' aria-current="page"':''}>${k === 'sp' ? VEST : k === 'tt' ? POLO : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${STK_ICO[k] || ICO[k]}</svg>`}${n}</a>`).join('')}</div>`;
