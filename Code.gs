@@ -88,7 +88,7 @@ function handle_(req) {
   var by = String(req.by || '관리자').slice(0, 20);
   var now = stamp_();
 
-  if (a === 'olympicStatus') return {ok:true,version:9,quiz:3};
+  if (a === 'olympicStatus') return {ok:true,version:9,quiz:3,camp:1};
   if (a === 'load') return load_(role, req.fresh === true);
   if (a === 'photoGet') {
     var okIds = {};
@@ -101,7 +101,8 @@ function handle_(req) {
   try {   // 시트가 없으면 sheet_()가 만듦
     if (a === 'olympicPay') return olympicPay_(req, role);
     if (a === 'olympicUpdate') return olympicUpdate_(req, role);
-    if (a === 'quizSave') return quizSave_(req);
+    if (a === 'quizSave') return quizSave_(req, 'quiz');
+    if (a === 'campSave') return quizSave_(req, 'camp');
     if (a === 'rec') {
       var rows = (req.items || []).map(function (it) {
         return [now, s_(it.sid), s_(it.book), s_(it.cell), s_(it.date), by];
@@ -503,19 +504,21 @@ function sameValue_(a,b) {
 }
 /* 성경퀴즈대회 신청·참석자·설명회 글: 코치도 고칠 수 있음 (회비 내역은 여기서 다루지 않고 관리자만).
    회신은 한 사람 것만 바꿔 여러 코치가 함께 눌러도 서로 지워지지 않음 */
-function quizSave_(req) {
+/* kind: quiz 퀴즈대회, camp 영어캠프 (자료 모양은 같고 저장하는 칸만 다름) */
+function quizSave_(req, kind) {
+  var name = kind === 'camp' ? '영어캠프' : '퀴즈대회';
   var year = String(req.year || ''), op = req.op, v = req.value;
-  if (!/^20\d\d$/.test(year)) throw new Error('퀴즈대회 연도 오류');
-  var key = 'quiz:' + year, d = { classes: [], no: {}, resp: {}, team: {}, lead: {}, attend: [], brief: '' };
+  if (!/^20\d\d$/.test(year)) throw new Error(name + ' 연도 오류');
+  var key = kind + ':' + year, d = { classes: [], no: {}, resp: {}, team: {}, lead: {}, attend: [], brief: '' };
   var row = readAll_('settings').filter(function (r) { return r.key === key; })[0];
-  if (row) { var old; try { old = JSON.parse(row.value); } catch (e) { throw new Error('퀴즈대회 자료를 읽지 못했습니다'); } Object.keys(d).forEach(function (k) { if (old && old[k]) d[k] = old[k]; }); }
+  if (row) { var old; try { old = JSON.parse(row.value); } catch (e) { throw new Error(name + ' 자료를 읽지 못했습니다'); } Object.keys(d).forEach(function (k) { if (old && old[k]) d[k] = old[k]; }); }
   var ids = function () { var o = {}; d.classes.forEach(function (c) { c.kids.forEach(function (k) { o[c.n + '|' + k.n] = 1; }); }); return o; };
   var person = function (x) { var n = s_(x && x.n).trim(); if (!n) throw new Error('이름이 비어 있습니다'); return x.no ? { n: n, no: 1 } : { n: n }; };
   var same = function (cur) { if (!sameValue_(cur, req.base)) throw new Error('다른 회원이 먼저 저장했습니다. 최신 내용을 확인한 뒤 다시 입력해 주세요.'); };
   if (op === 'resp') {
     var sid = s_(req.id), st = readAll_('students').filter(function (x) { return x.id === sid && x.active !== '0' && x.club !== 'TC'; })[0];
-    if (!st) throw new Error('출전할 수 있는 어린이가 아닙니다');
-    if (['출전', '불참', ''].indexOf(v) < 0) throw new Error('출전 표시 오류');
+    if (!st) throw new Error((kind === 'camp' ? '참가' : '출전') + '할 수 있는 어린이가 아닙니다');
+    if (['출전', '불참', ''].indexOf(v) < 0) throw new Error('신청 표시 오류');
     if (v) d.resp[sid] = v; else delete d.resp[sid];
   } else if (op === 'team') {
     var items = req.items || {};
@@ -540,7 +543,7 @@ function quizSave_(req) {
     same(d.attend); if (!Array.isArray(v) || v.length > 300) throw new Error('참석자 명단 오류'); d.attend = v.map(person);
   } else if (op === 'brief') {
     same(d.brief); d.brief = String(v || '').slice(0, 5000);
-  } else throw new Error('알 수 없는 퀴즈대회 요청입니다');
+  } else throw new Error('알 수 없는 ' + name + ' 요청입니다');
   var text = JSON.stringify(d); if (text.length > 45000) throw new Error('명단이 너무 큽니다');
   upsert_('settings', { key: key, value: text }, 'key');
   return { ok: true, state: d };
